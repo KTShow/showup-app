@@ -30,7 +30,7 @@
 <body>
 <div class="wrap">
   <h1>ShowUp icon test</h1>
-  <p>Temporary page, not linked from the app. Four candidates in the app's colors. Look at the small ones: that's the real size on an iPhone Home Screen.</p>
+  <p>Temporary page, not linked from the app. Five candidates in the app's colors. Look at the small ones: that's the real size on an iPhone Home Screen.</p>
 
   <h2>Up close</h2>
   <div class="big" id="big"></div>
@@ -99,6 +99,11 @@ function icon(kind, dark) {
     body = '<path d="M 330 220 H 694 A 140 140 0 0 1 834 360 V 580 A 140 140 0 0 1 694 720 H 440 L 300 830 L 330 720 A 140 140 0 0 1 190 580 V 360 A 140 140 0 0 1 330 220 Z" fill="' + C.cream + '"/>'
       + '<path d="M 445 355 L 640 470 L 445 585 Z" fill="' + C.terra + '" stroke="' + C.terra + '" stroke-width="40" stroke-linejoin="round"/>';
   }
+  if (kind === 'E3') {
+    // same bubble, play button cut out so the background shows through
+    body = '<path fill-rule="evenodd" fill="' + C.cream + '" d="M 330 220 H 694 A 140 140 0 0 1 834 360 V 580 A 140 140 0 0 1 694 720 H 440 L 300 830 L 330 720 A 140 140 0 0 1 190 580 V 360 A 140 140 0 0 1 330 220 Z '
+      + 'M 452 362 Q 430 350 430 375 V 565 Q 430 590 452 578 L 622 482 Q 642 470 622 458 Z"/>';
+  }
   return '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Candidate ' + kind + '">'
     + '<rect width="1024" height="1024" fill="' + bg + '"/>' + body + '</svg>';
 }
@@ -107,15 +112,16 @@ var notes = {
   A: 'Remote',
   D: 'Remote + speech bubble',
   S: 'The S, arrow removed',
-  E: 'Speech bubble with a play button'
+  E: 'Speech bubble with a play button',
+  E3: 'Bubble, play button cut out'
 };
-document.getElementById('big').innerHTML = ['A', 'D', 'S', 'E'].map(function (k) {
+document.getElementById('big').innerHTML = ['A', 'D', 'S', 'E', 'E3'].map(function (k) {
   return '<figure>' + icon(k, false) + '<figcaption>' + k + '<span>' + notes[k] + '</span></figcaption></figure>';
 }).join('');
 
 var others = ['#4a7bd0', '#e0a43b', '#5aa469', '#d65a5a', '#8b6fd1', '#3fa7b5', '#9a9a9a', '#e07b39', '#2f2f2f', '#c94f8a', '#6b8e23'];
 function screen(dark) {
-  return ['A', 'D', 'S', 'E'].map(function (k, i) {
+  return ['A', 'D', 'S', 'E', 'E3'].map(function (k, i) {
     var cells = '';
     for (var n = 0; n < 8; n++) {
       if (n === 5) cells += '<div class="app">' + icon(k, dark) + '<div class="lbl">ShowUp</div></div>';
