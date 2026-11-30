@@ -4448,6 +4448,7 @@ async function showFriend(id) {
   if(!isSelf) frvMenuItems.push(
     { label: 'Block '+fFirst, call: "blockUser('"+f.id+"','"+fSafeName+"')", danger: true },
     { label: 'Report '+fFirst, call: "openReport('user','"+f.id+"','"+f.id+"','"+fSafeName+"')" });
+  if(!isSelf&&state.user&&state.user.isAdmin) frvMenuItems.push({ label: 'Suspend from ShowUp', call: "suspendUser('"+f.id+"','"+fSafeName+"')", danger: true });
   var muteBtn=isSelf?'':itemMenuBtnHTML(frvMenuItems, 'More options');
   // RLS only actually permits the room OWNER to remove a member (invited_by
   // is never set by join_living_room, so that alternate path never applies)
@@ -8346,6 +8347,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 // AUTH
 // ============================================================
 
+var SUSPENDED_MSG = 'This account has been suspended. Questions? Email admin@showuproom.com.';
+
 async function sendMagicLink(email) {
   const { error } = await sb.auth.signInWithOtp({ email });
   if (error) throw error;
@@ -9307,7 +9310,7 @@ window.handleMagicLink = async function() {
     document.getElementById('login-form-view').style.display = 'none';
     document.getElementById('login-sent-view').style.display = 'block';
   } catch(e) {
-    errEl.textContent = 'Something went wrong. Please try again.';
+    errEl.textContent = /banned|suspended/i.test((e && e.message) || '') ? SUSPENDED_MSG : 'Something went wrong. Please try again.';
     errEl.style.display = 'block';
     btn.disabled = false;
     btn.textContent = 'Pull up a chair \u2192';
@@ -9339,7 +9342,7 @@ window.handleVerifyOtp = async function() {
       btn.onclick = function() { window.location.reload(); };
     }, 4000);
   } catch(e) {
-    errEl.textContent = 'Invalid or expired code. Please try again.';
+    errEl.textContent = /banned|suspended/i.test((e && e.message) || '') ? SUSPENDED_MSG : 'Invalid or expired code. Please try again.';
     errEl.style.display = 'block';
     btn.disabled = false;
     btn.textContent = 'Verify \u2192';
@@ -9378,7 +9381,8 @@ window.handlePasswordLogin = async function() {
     // onAuthStateChange takes it from here, same as the code flow.
   } catch(e) {
     var msg = (e && e.message) || '';
-    errEl.textContent = /invalid|credential/i.test(msg) ? 'That email and password didn’t match.' : 'Couldn’t sign in. Check your connection and try again.';
+    errEl.textContent = /banned|suspended/i.test(msg) ? SUSPENDED_MSG
+      : /invalid|credential/i.test(msg) ? 'That email and password didn’t match.' : 'Couldn’t sign in. Check your connection and try again.';
     errEl.style.display = 'block';
     btn.disabled = false;
     btn.textContent = 'Sign in →';
@@ -13532,12 +13536,58 @@ window.submitReport = async function() {
   }
 };
 
+// ---- Admin: suspend a member from all of ShowUp (Apple 1.2) ------------
+// sql/add_c5_suspend_member.sql: blocks sign-in and new posts; their existing
+// posts stay until removed through Reports. Undo from the list in Reports.
+window.suspendUser = async function(userId, name) {
+  if (!userId) return;
+  var first = (name || '').split(' ')[0] || 'this person';
+  if (!await appConfirm('Suspend ' + first + ' from ShowUp? They won’t be able to sign in or post anything new. Their existing posts stay until you remove them. You can undo this in Admin > Reports.')) return;
+  try {
+    var res = await sb.rpc('admin_suspend_user', { p_user_id: userId, p_reason: null });
+    if (res.error) throw res.error;
+    showToast(first + ' is suspended.');
+    if (document.getElementById('reports-modal').classList.contains('active')) openReportsAdmin();
+  } catch (e) {
+    console.error('suspendUser error:', e);
+    showToast('Couldn’t suspend — ' + ((e && e.message) || 'try again in a moment.'));
+  }
+};
+window.unsuspendUser = async function(userId, name) {
+  if (!await appConfirm('Lift the suspension for ' + (name || 'this person') + '? They can sign in and post again.')) return;
+  try {
+    var res = await sb.rpc('admin_unsuspend_user', { p_user_id: userId });
+    if (res.error) throw res.error;
+    showToast('Suspension lifted.');
+    loadSuspendedList();
+  } catch (e) {
+    console.error('unsuspendUser error:', e);
+    showToast('Couldn’t do that — try again in a moment.');
+  }
+};
+async function loadSuspendedList() {
+  var el = document.getElementById('suspended-list');
+  if (!el) return;
+  try {
+    var res = await sb.rpc('admin_get_suspended_users');
+    if (res.error) throw res.error;
+    var list = res.data || [];
+    el.innerHTML = list.length
+      ? '<div class="report-head" style="margin:4px 0 6px;"><b>Suspended people</b></div>' + list.map(function(s) {
+          return '<div class="report-card"><div class="report-meta"><b>' + escAttr(s.name) + '</b> &middot; since ' + timeAgo(s.suspended_at) + '</div>'
+            + '<div class="report-actions"><button type="button" class="rank-act-btn" onclick="unsuspendUser(\'' + s.user_id + '\',\'' + escAttr(s.name).replace(/'/g, '') + '\')">Lift suspension</button></div></div>';
+        }).join('')
+      : '';
+  } catch (e) { el.innerHTML = ''; }
+}
+
 // ---- Admin: Reports ----------------------------------------------------
 var REPORT_REASON_LABELS = { spam: 'Spam', harassment: 'Harassment or bullying', hate: 'Hate speech', sexual: 'Sexual content', other: 'Something else' };
 window.openReportsAdmin = async function() {
   var body = document.getElementById('reports-list');
   body.innerHTML = '<div class="empty">Loading…</div>';
   document.getElementById('reports-modal').classList.add('active');
+  loadSuspendedList();
   try {
     var res = await sb.rpc('get_reports', { p_status: 'open' });
     if (res.error) throw res.error;
@@ -13553,6 +13603,7 @@ window.openReportsAdmin = async function() {
         + '<div class="report-actions">'
         + (r.target_type !== 'user' ? '<button type="button" class="rank-act-btn primary" onclick="resolveReport(\'' + r.id + '\',\'remove\')">Remove it</button>' : '')
         + '<button type="button" class="rank-act-btn" onclick="resolveReport(\'' + r.id + '\',\'dismiss\')">Dismiss</button>'
+        + (r.reported_user_id ? '<button type="button" class="rank-act-btn" style="color:#c0392b;" onclick="suspendUser(\'' + r.reported_user_id + '\',\'' + escAttr(r.reported).replace(/'/g, '') + '\')">Suspend ' + escAttr((r.reported || '').split(' ')[0]) + '</button>' : '')
         + '</div></div>';
     }).join('') : '<div class="empty">Nothing flagged right now.</div>';
   } catch (e) {
@@ -13954,6 +14005,7 @@ bootstrap();
     <div class="invite-modal-title">Flagged content</div>
     <div class="invite-modal-sub">Comments and people someone reported, newest first.</div>
     <div id="reports-list" style="max-height:420px;overflow-y:auto;margin-bottom:12px;"></div>
+    <div id="suspended-list" style="max-height:220px;overflow-y:auto;margin-bottom:12px;"></div>
     <button type="button" class="btn-invite-close" onclick="closeReportsAdmin()" style="width:100%;">Close</button>
   </div>
 </div>
