@@ -30,7 +30,7 @@
 <body>
 <div class="wrap">
   <h1>ShowUp icon test</h1>
-  <p>Temporary page, not linked from the app. Five candidates in the app's colors. Look at the small ones: that's the real size on an iPhone Home Screen.</p>
+  <p>Temporary page, not linked from the app. Seven candidates in the app's colors; the speech-bubble ideas are first. Look at the small ones: that's the real size on an iPhone Home Screen.</p>
 
   <h2>Up close</h2>
   <div class="big" id="big"></div>
@@ -104,6 +104,28 @@ function icon(kind, dark) {
     body = '<path fill-rule="evenodd" fill="' + C.cream + '" d="M 330 220 H 694 A 140 140 0 0 1 834 360 V 580 A 140 140 0 0 1 694 720 H 440 L 300 830 L 330 720 A 140 140 0 0 1 190 580 V 360 A 140 140 0 0 1 330 220 Z '
       + 'M 452 362 Q 430 350 430 375 V 565 Q 430 590 452 578 L 622 482 Q 642 470 622 458 Z"/>';
   }
+  function bubble(x1, y1, x2, y2, rr, tail, fill) {
+    // rounded box with a tail; tail = [baseStartX, tipX, tipY, baseEndX] on the bottom edge
+    return '<path fill="' + fill + '" d="M ' + (x1 + rr) + ' ' + y1 + ' H ' + (x2 - rr) + ' A ' + rr + ' ' + rr + ' 0 0 1 ' + x2 + ' ' + (y1 + rr)
+      + ' V ' + (y2 - rr) + ' A ' + rr + ' ' + rr + ' 0 0 1 ' + (x2 - rr) + ' ' + y2 + ' H ' + tail[3] + ' L ' + tail[1] + ' ' + tail[2] + ' L ' + tail[0] + ' ' + y2
+      + ' H ' + (x1 + rr) + ' A ' + rr + ' ' + rr + ' 0 0 1 ' + x1 + ' ' + (y2 - rr) + ' V ' + (y1 + rr) + ' A ' + rr + ' ' + rr + ' 0 0 1 ' + (x1 + rr) + ' ' + y1 + ' Z"/>';
+  }
+  function play(cx, cy, size, fill) {
+    var h = size, w = size * 0.87;
+    return '<path d="M ' + (cx - w / 3) + ' ' + (cy - h / 2) + ' L ' + (cx + 2 * w / 3) + ' ' + cy + ' L ' + (cx - w / 3) + ' ' + (cy + h / 2) + ' Z" fill="' + fill + '" stroke="' + fill + '" stroke-width="' + (size * 0.16) + '" stroke-linejoin="round"/>';
+  }
+  if (kind === 'E1') {
+    // two overlapping bubbles = people talking together; play button on the front one
+    body = bubble(400, 170, 860, 520, 110, [700, 800, 610, 770], C.terra)
+      + bubble(165, 320, 665, 735, 120, [270, 230, 850, 360], C.cream)
+      + play(415, 528, 180, ink);
+  }
+  if (kind === 'E2') {
+    // round bubble (far from YouTube's rectangle) with the play button
+    body = '<circle cx="530" cy="480" r="315" fill="' + C.cream + '"/>'
+      + '<path d="M 300 680 L 215 850 L 420 760 Z" fill="' + C.cream + '" stroke="' + C.cream + '" stroke-width="30" stroke-linejoin="round"/>'
+      + play(515, 480, 250, C.terra);
+  }
   return '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Candidate ' + kind + '">'
     + '<rect width="1024" height="1024" fill="' + bg + '"/>' + body + '</svg>';
 }
@@ -113,15 +135,17 @@ var notes = {
   D: 'Remote + speech bubble',
   S: 'The S, arrow removed',
   E: 'Speech bubble with a play button',
-  E3: 'Bubble, play button cut out'
+  E3: 'Bubble, play button cut out',
+  E1: 'Two bubbles, play button',
+  E2: 'Round bubble, play button'
 };
-document.getElementById('big').innerHTML = ['A', 'D', 'S', 'E', 'E3'].map(function (k) {
+document.getElementById('big').innerHTML = ['E', 'E3', 'E1', 'E2', 'D', 'S', 'A'].map(function (k) {
   return '<figure>' + icon(k, false) + '<figcaption>' + k + '<span>' + notes[k] + '</span></figcaption></figure>';
 }).join('');
 
 var others = ['#4a7bd0', '#e0a43b', '#5aa469', '#d65a5a', '#8b6fd1', '#3fa7b5', '#9a9a9a', '#e07b39', '#2f2f2f', '#c94f8a', '#6b8e23'];
 function screen(dark) {
-  return ['A', 'D', 'S', 'E', 'E3'].map(function (k, i) {
+  return ['E', 'E3', 'E1', 'E2', 'D', 'S', 'A'].map(function (k, i) {
     var cells = '';
     for (var n = 0; n < 8; n++) {
       if (n === 5) cells += '<div class="app">' + icon(k, dark) + '<div class="lbl">ShowUp</div></div>';
