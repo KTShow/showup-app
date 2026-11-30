@@ -50,40 +50,42 @@
 <script>
 var C = { plum:'#6B2D4E', cream:'#FBF7F2', terra:'#C4622D', butter:'#F2C46B', black:'#111111' };
 
-// The app's own rating remote (16 x 28 drawing), scaled up.
-function remote(cx, cy, scale, rot, panel, bigBtn, btn, power) {
+// Remote (16 x 28 drawing units), scaled up: power button on top, a big
+// pause button, then rewind and fast-forward. No screen panel.
+function remote(cx, cy, scale, rot, ink) {
   var w = 16 * scale, h = 28 * scale, x = cx - w / 2, y = cy - h / 2, s = scale;
+  function P(ux, uy) { return (x + ux * s) + ' ' + (y + uy * s); }
   var g = '<g transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')">'
     + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (4.6 * s) + '" fill="' + C.cream + '"/>';
-  if (!power) g += '<rect x="' + (x + 3 * s) + '" y="' + (y + 3 * s) + '" width="' + (10 * s) + '" height="' + (5 * s) + '" rx="' + (1.6 * s) + '" fill="' + panel + '"/>';
-  var by = power ? y + 7.5 * s : y + 13 * s, br = power ? 3.6 * s : 3 * s;
-  g += '<circle cx="' + cx + '" cy="' + by + '" r="' + br + '" fill="' + bigBtn + '"/>';
-  if (power) {
-    var r = br * 0.5, sw = br * 0.2;
-    g += '<path d="M ' + (cx - r * 0.72) + ' ' + (by - r * 0.62) + ' A ' + r + ' ' + r + ' 0 1 0 ' + (cx + r * 0.72) + ' ' + (by - r * 0.62) + '" fill="none" stroke="' + C.cream + '" stroke-width="' + sw + '" stroke-linecap="round"/>'
-      + '<line x1="' + cx + '" y1="' + (by - r * 1.15) + '" x2="' + cx + '" y2="' + (by - r * 0.1) + '" stroke="' + C.cream + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
-  }
-  var rows = power ? [15.5, 20.5] : [19, 24];
-  rows.forEach(function (ry) {
-    [4.5, 11.5].forEach(function (rx) {
-      g += '<circle cx="' + (x + rx * s) + '" cy="' + (y + ry * s) + '" r="' + (1.7 * s) + '" fill="' + btn + '"/>';
-    });
-  });
-  if (power) g += '<rect x="' + (x + 4 * s) + '" y="' + (y + 24 * s) + '" width="' + (8 * s) + '" height="' + (1.6 * s) + '" rx="' + (0.8 * s) + '" fill="' + btn + '"/>';
+  // power: terracotta circle with a cream power symbol
+  var pr = 2.7, py = 5.6, r = pr * 0.52, sw = pr * 0.22;
+  g += '<circle cx="' + (x + 8 * s) + '" cy="' + (y + py * s) + '" r="' + (pr * s) + '" fill="' + C.terra + '"/>'
+    + '<path d="M ' + P(8 - r * 0.72, py - r * 0.6) + ' A ' + (r * s) + ' ' + (r * s) + ' 0 1 0 ' + P(8 + r * 0.72, py - r * 0.6) + '" fill="none" stroke="' + C.cream + '" stroke-width="' + (sw * s) + '" stroke-linecap="round"/>'
+    + '<line x1="' + (x + 8 * s) + '" y1="' + (y + (py - r * 1.15) * s) + '" x2="' + (x + 8 * s) + '" y2="' + (y + (py - r * 0.15) * s) + '" stroke="' + C.cream + '" stroke-width="' + (sw * s) + '" stroke-linecap="round"/>';
+  // pause: big ink circle with two cream bars
+  var qy = 13.6;
+  g += '<circle cx="' + (x + 8 * s) + '" cy="' + (y + qy * s) + '" r="' + (4.1 * s) + '" fill="' + ink + '"/>'
+    + '<rect x="' + (x + 6.35 * s) + '" y="' + (y + (qy - 1.9) * s) + '" width="' + (1.25 * s) + '" height="' + (3.8 * s) + '" rx="' + (0.35 * s) + '" fill="' + C.cream + '"/>'
+    + '<rect x="' + (x + 8.4 * s) + '" y="' + (y + (qy - 1.9) * s) + '" width="' + (1.25 * s) + '" height="' + (3.8 * s) + '" rx="' + (0.35 * s) + '" fill="' + C.cream + '"/>';
+  // rewind (left) and fast-forward (right): two triangles each
+  var ty = 21.8, tw = 1.9, th = 1.7;
+  function tri(tipX, dir) { return P(tipX, ty) + ' L ' + P(tipX - dir * tw, ty - th) + ' L ' + P(tipX - dir * tw, ty + th) + ' Z'; }
+  g += '<path d="M ' + tri(2.6, -1) + ' M ' + tri(4.5, -1) + '" fill="' + ink + '"/>'
+    + '<path d="M ' + tri(13.4, 1) + ' M ' + tri(11.5, 1) + '" fill="' + ink + '"/>';
   return g + '</g>';
 }
 
 function icon(kind, dark) {
   var bg = dark ? C.black : C.plum, ink = dark ? '#3a2a33' : C.plum, body = '';
-  if (kind === 'A') body = remote(512, 512, 23, 0, ink, C.terra, ink, false);
-  if (kind === 'B') body = remote(512, 525, 23, -18, ink, C.terra, ink, true);
+  if (kind === 'A') body = remote(512, 512, 23, 0, ink);
+  if (kind === 'B') body = remote(512, 525, 23, -18, ink);
   if (kind === 'C') {
     var d = 'M 720 300 H 432 A 106 106 0 0 0 432 512 H 592 A 106 106 0 0 1 592 724 H 300';
     body = '<path d="' + d + '" transform="translate(16 16)" fill="none" stroke="' + C.terra + '" stroke-width="128"/>'
       + '<path d="' + d + '" fill="none" stroke="' + C.cream + '" stroke-width="128"/>';
   }
   if (kind === 'D') {
-    body = remote(420, 560, 19.5, 0, ink, C.terra, ink, false)
+    body = remote(420, 560, 19.5, 0, ink)
       + '<path d="M 600 170 H 830 A 50 50 0 0 1 880 220 V 360 A 50 50 0 0 1 830 410 H 700 L 630 470 L 645 410 H 600 A 50 50 0 0 1 550 360 V 220 A 50 50 0 0 1 600 170 Z" fill="' + C.terra + '"/>'
       + [650, 715, 780].map(function (x) { return '<circle cx="' + x + '" cy="290" r="22" fill="' + C.cream + '"/>'; }).join('');
   }
@@ -92,8 +94,8 @@ function icon(kind, dark) {
 }
 
 var notes = {
-  A: 'The ShowUp remote, upright',
-  B: 'Remote, tilted, power button',
+  A: 'Remote, upright',
+  B: 'Remote, tilted',
   C: 'The S, arrow removed',
   D: 'Remote + speech bubble'
 };
