@@ -85,9 +85,9 @@ function icon(kind, dark) {
   if (kind === 'A') body = remote(512, 512, 27, 0, ink);
   if (kind === 'D') {
     // remote leads (bigger), bubble is the accent (smaller), top right
-    body = remote(430, 560, 24, 0, ink)
-      + '<path d="M 640 170 H 810 A 40 40 0 0 1 850 210 V 290 A 40 40 0 0 1 810 330 H 700 L 640 380 L 650 330 H 640 A 40 40 0 0 1 600 290 V 210 A 40 40 0 0 1 640 170 Z" fill="' + C.terra + '"/>'
-      + [670, 725, 780].map(function (x) { return '<circle cx="' + x + '" cy="250" r="18" fill="' + C.cream + '"/>'; }).join('');
+    body = remote(395, 575, 24, 0, ink)
+      + '<path d="M 625 150 H 835 A 45 45 0 0 1 880 195 V 315 A 45 45 0 0 1 835 360 H 705 L 630 420 L 645 360 H 625 A 45 45 0 0 1 580 315 V 195 A 45 45 0 0 1 625 150 Z" fill="' + C.terra + '"/>'
+      + [660, 730, 800].map(function (x) { return '<circle cx="' + x + '" cy="255" r="23" fill="' + C.cream + '"/>'; }).join('');
   }
   return '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Candidate ' + kind + '">'
     + '<rect width="1024" height="1024" fill="' + bg + '"/>' + body + '</svg>';
