@@ -8373,10 +8373,14 @@ async function getUserProfile() {
 // which would await _initializePromise and deadlock during Supabase initialization.
 async function fetchProfileById(userId) {
   return _shareProfileFetch(userId, async function() {
-    const { data, error } = await sb.from('users').select('*').eq('id', userId).single();
-    if (error && error.code === 'PGRST116') return null;
+    // Own profile only, via get_my_profile() (security definer, auth.uid()).
+    // Private columns (email, age, Tell Us More, My services...) are not
+    // readable through a plain select -- see sql/fix_c2_step3_lock_private_columns.sql.
+    const { data, error } = await sb.rpc('get_my_profile');
     if (error) throw error;
-    return data;
+    var row = Array.isArray(data) ? data[0] : data;
+    if (!row || row.id !== userId) return null;
+    return row;
   });
 }
 // App open: bootstrap and each auth event all want the same profile at the same
@@ -8438,7 +8442,7 @@ async function createUserProfile(profileData) {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) throw new Error('Not authenticated');
   const username = generateUsername(profileData.firstName, profileData.lastInitial);
-  const { data, error } = await sb.from('users').insert({
+  const { error } = await sb.from('users').insert({
     id: user.id,
     email: user.email,
     username: username,
@@ -8451,8 +8455,11 @@ async function createUserProfile(profileData) {
     room: 'tuscany',
     session_count: 1,
     last_active: new Date().toISOString(),
-  }).select().single();
+  });
   if (error) throw error;
+  // Read back through get_my_profile(): a plain .select() can't return the
+  // private columns once they're locked.
+  const data = await fetchProfileById(user.id);
   // No longer auto-creating a personal "X's Living Room" here -- new users
   // start owning zero rooms. They land in Beta1 (or whichever room) via
   // whatever invite link brought them in, and can create their own rooms
@@ -8485,9 +8492,9 @@ async function updateUserProfile(profileData) {
     gender: profileData.gender,
     room: profileData.room,
     last_active: new Date().toISOString(),
-  }).eq('id', user.id).select().single();
+  }).eq('id', user.id);
   if (error) throw error;
-  return data;
+  return await fetchProfileById(user.id);
 }
 
 async function updateRoom(roomKey) {
