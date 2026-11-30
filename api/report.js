@@ -44,7 +44,8 @@ module.exports = async (req, res) => {
     const ids = [r.reporter_id, r.target_user_id].filter(Boolean).join(',');
     const people = ids ? await sb('/rest/v1/users?select=id,first_name,last_initial&id=in.(' + ids + ')') : [];
     const nameOf = (uid) => { const u = people.find((p) => p.id === uid); return u ? (u.first_name + ' ' + (u.last_initial || '')).trim() : 'Unknown'; };
-    const what = r.target_type === 'user' ? 'a person' : r.target_type === 'comment' ? 'a comment' : 'a Lounge post';
+    const what = r.target_type === 'user' ? 'a person' : r.target_type === 'comment' ? 'a comment'
+      : r.target_type === 'recommendation' ? 'a recommendation note' : r.target_type === 'room' ? 'a room name' : 'a Lounge post';
 
     const html = '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;color:#3A3A3A;">'
       + '<p><b>New ShowUp report:</b> ' + esc(REASONS[r.reason] || r.reason) + '</p>'
