@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["Q63VLYFZY4.com.showuproom.app"],
+        "appID": "Q63VLYFZY4.com.showuproom.app",
+        "components": [
+          { "/": "/join/*", "comment": "personal invite links" },
+          { "/": "/join-room/*", "comment": "room invite links" }
+        ],
+        "paths": ["/join/*", "/join-room/*"]
+      }
+    ]
+  }
+}

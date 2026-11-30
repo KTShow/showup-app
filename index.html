@@ -12674,6 +12674,36 @@ window.switchInstallGuidePlatform = function(platform) {
 // Admins still get it there, so they can walk other people through it.
 var IS_NATIVE_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
+// Invite links (showuproom.com/join/..., /join-room/...) open the iPhone app via
+// universal links (.well-known/apple-app-site-association + the app's
+// associated-domains entitlement). The app always starts at showuproom.com, so
+// hand the tapped link's path to this page: on a cold start via getLaunchUrl(),
+// while running via 'appUrlOpen'. Needs @capacitor/app in the native build;
+// older builds don't have it and skip this.
+(function() {
+  var AppPlugin = IS_NATIVE_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (!AppPlugin) return;
+  function openLink(url) {
+    try {
+      var u = new URL(url);
+      if (!/(^|\.)showuproom\.com$/i.test(u.hostname)) return;
+      var target = u.pathname + u.search;
+      if (target === location.pathname + location.search) return;
+      location.href = target;
+    } catch (e) {}
+  }
+  try { AppPlugin.addListener('appUrlOpen', function(ev) { if (ev && ev.url) openLink(ev.url); }); } catch (e) {}
+  try {
+    AppPlugin.getLaunchUrl().then(function(r) {
+      // Only act once per launch link, so reloading the page can't bounce back.
+      if (!r || !r.url) return;
+      var seen = null;
+      try { seen = sessionStorage.getItem('showup_launch_url'); sessionStorage.setItem('showup_launch_url', r.url); } catch (e) {}
+      if (seen !== r.url) openLink(r.url);
+    }).catch(function() {});
+  } catch (e) {}
+})();
+
 window.openInstallGuide = function() {
   if (IS_NATIVE_APP && !(state.user && state.user.isAdmin)) return;
   renderInstallGuideSteps();
