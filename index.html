@@ -87,7 +87,9 @@ body{font-family:var(--sans);background:var(--sand);color:var(--charcoal);min-he
 /* Arrow-only back buttons next to page titles: a true circle. */
 .page-title .nav-back{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:18px;vertical-align:middle;}
 .nav-back:active,.back-btn:active,.rank-close:active{transform:scale(0.95);}
-.nav-settings{background:none;border:none;font-size:20px;cursor:pointer;padding:2px;}
+.nav-settings{position:relative;background:none;border:none;font-size:20px;cursor:pointer;padding:2px;}
+.admin-flag-dot{position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#C0392B;color:#fff;font-size:10px;font-weight:700;font-family:var(--sans);display:flex;align-items:center;justify-content:center;border:1.5px solid #EDE8DC;line-height:1;}
+.admin-flag-pill{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#C0392B;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;}
 .nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--olive);color:white;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;flex-shrink:0;}
 .nav-bell{position:relative;background:none;border:none;font-size:19px;cursor:pointer;padding:2px;line-height:1;}
 .nav-bell-dot{position:absolute;top:0;right:0;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--terra);color:#fff;font-size:9px;font-weight:700;font-family:var(--sans);display:flex;align-items:center;justify-content:center;border:1.5px solid #EDE8DC;}
@@ -1436,7 +1438,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
     <div class="nav-logo">ShowUp</div>
     <div class="nav-right">
       <button class="nav-bell" id="nav-bell" onclick="toggleNotifPanel(event)" title="Notifications" aria-label="Notifications"><span class="lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-bell"/></svg><span class="nav-bell-dot" id="nav-bell-dot" style="display:none">0</span></button>
-      <button class="nav-settings" onclick="goToSettings()" title="Settings" aria-label="Settings"><span class="lg-old">&#9881;&#65039;</span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-dials"/></svg></button>
+      <button class="nav-settings" onclick="goToSettings()" title="Settings" aria-label="Settings"><span class="lg-old">&#9881;&#65039;</span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-dials"/></svg><span class="admin-flag-dot" id="nav-flag-dot" style="display:none" title="Open reports">0</span></button>
       <button class="nav-avatar" id="user-avatar" onclick="goToProfile()">?</button>
     </div>
     <div class="notif-panel" id="notif-panel" hidden>
@@ -1870,7 +1872,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-mail"/></svg></span><span class="settings-row-label">Feedback inbox</span><span class="settings-row-arrow">&#8250;</span>
         </button>
         <button class="settings-row" onclick="openReportsAdmin()">
-          <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-flag"/></svg></span><span class="settings-row-label">Flagged content<span class="settings-row-sub">Comments and people someone reported</span></span><span class="settings-row-arrow">&#8250;</span>
+          <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-flag"/></svg></span><span class="settings-row-label">Flagged content<span class="admin-flag-pill" id="flag-row-pill" style="display:none">0</span><span class="settings-row-sub">Comments and people someone reported</span></span><span class="settings-row-arrow">&#8250;</span>
         </button>
       </div>
     </div>
@@ -9060,7 +9062,7 @@ async function loadUserIntoState(profile) {
 // Phones mostly resume ShowUp from the background rather than reloading it,
 // so check again whenever the app comes back to the front (still once a day).
 document.addEventListener('visibilitychange', function() {
-  if (document.visibilityState === 'visible' && state.user) setTimeout(maybeShowDailyPrompt, 1500);
+  if (document.visibilityState === 'visible' && state.user) { setTimeout(maybeShowDailyPrompt, 1500); refreshReportBadge(); }
 });
 
 // ============================================================
@@ -10396,6 +10398,7 @@ window.goToSettings = function() {
   renderAlertsUI();
   var adminSection = document.getElementById('settings-admin-section');
   if (adminSection) adminSection.style.display = (state.user && state.user.isAdmin) ? 'block' : 'none';
+  refreshReportBadge();
 };
 window.backFromSettings = function() { showScreen('app'); };
 
@@ -11873,7 +11876,28 @@ function _notifEsc(s) {
   });
 }
 
+// Admins only: red count of open reports on the Settings button and the
+// Flagged content row, so a report can't sit unseen (Apple 1.2, 24 hours).
+function _setReportBadge(n) {
+  var dot = document.getElementById('nav-flag-dot');
+  var pill = document.getElementById('flag-row-pill');
+  var txt = n > 9 ? '9+' : String(n);
+  [dot, pill].forEach(function(el) {
+    if (!el) return;
+    el.textContent = n > 0 ? (el === pill ? txt + ' open' : txt) : '';
+    el.style.display = n > 0 ? (el === dot ? 'flex' : 'inline-block') : 'none';
+  });
+}
+async function refreshReportBadge() {
+  if (!(state.user && state.user.isAdmin)) { _setReportBadge(0); return; }
+  try {
+    var res = await sb.rpc('get_reports', { p_status: 'open' });
+    if (!res.error) _setReportBadge((res.data || []).length);
+  } catch (e) { console.error('refreshReportBadge error:', e); }
+}
+
 async function loadNotifications() {
+  refreshReportBadge(); // fire-and-forget, admins only
   if (!state.user) return;
   try {
     var res = await sb.from('notifications')
@@ -13595,6 +13619,7 @@ window.openReportsAdmin = async function() {
     var res = await sb.rpc('get_reports', { p_status: 'open' });
     if (res.error) throw res.error;
     var list = res.data || [];
+    _setReportBadge(list.length);
     body.innerHTML = list.length ? list.map(function(r) {
       var what = r.target_type === 'user' ? 'a person' : r.target_type === 'comment' ? 'a comment'
         : r.target_type === 'recommendation' ? 'a recommendation note' : r.target_type === 'room' ? 'a room name' : 'a Lounge post';
