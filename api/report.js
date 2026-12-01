@@ -46,11 +46,14 @@ module.exports = async (req, res) => {
     const nameOf = (uid) => { const u = people.find((p) => p.id === uid); return u ? (u.first_name + ' ' + (u.last_initial || '')).trim() : 'Unknown'; };
     const what = r.target_type === 'user' ? 'a person' : r.target_type === 'comment' ? 'a comment'
       : r.target_type === 'recommendation' ? 'a recommendation note' : r.target_type === 'room' ? 'a room name' : 'a Lounge post';
+    // Room reports: name the room right in the sentence and subject.
+    const roomName = r.target_type === 'room' && r.content_snapshot ? String(r.content_snapshot).replace(/^Room name:\s*/, '') : '';
+    const whatFull = roomName ? 'the room name "' + roomName + '"' : what;
 
     const html = '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;color:#3A3A3A;">'
       + '<p><b>New ShowUp report:</b> ' + esc(REASONS[r.reason] || r.reason) + '</p>'
-      + '<p>' + esc(nameOf(r.reporter_id)) + ' reported ' + what + ' by <b>' + esc(nameOf(r.target_user_id)) + '</b>.</p>'
-      + (r.content_snapshot ? '<p style="background:#FBF7F2;padding:10px 12px;border-radius:8px;">&ldquo;' + esc(r.content_snapshot) + '&rdquo;</p>' : '')
+      + '<p>' + esc(nameOf(r.reporter_id)) + ' reported ' + esc(whatFull) + ' by <b>' + esc(nameOf(r.target_user_id)) + '</b>.</p>'
+      + (r.content_snapshot && !roomName ? '<p><b>What they reported:</b><br>&ldquo;' + esc(r.content_snapshot) + '&rdquo;</p>' : '')
       + (r.note ? '<p>Note: ' + esc(r.note) + '</p>' : '')
       + '<p>Review it in ShowUp: Settings &gt; Admin &gt; Reports. Apple expects a response within 24 hours.</p></div>';
 
@@ -60,7 +63,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         from: 'ShowUp <reports@showuproom.com>',
         to: ['admin@showuproom.com'],
-        subject: 'ShowUp report: ' + (REASONS[r.reason] || r.reason) + ' (' + what + ')',
+        subject: 'ShowUp report: ' + (REASONS[r.reason] || r.reason) + ' (' + whatFull + ')',
         html,
       }),
     });

@@ -10400,7 +10400,7 @@ window.goToSettings = function() {
   if (adminSection) adminSection.style.display = (state.user && state.user.isAdmin) ? 'block' : 'none';
   refreshReportBadge();
 };
-window.backFromSettings = function() { showScreen('app'); };
+window.backFromSettings = function() { showScreen('app'); refreshReportBadge(); };
 
 // ============================================================
 // ROOM — override to persist to Supabase
