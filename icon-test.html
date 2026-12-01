@@ -80,6 +80,7 @@ function remote(cx, cy, scale, rot, ink) {
   return g + '</g>';
 }
 
+var _uid = 0;
 function icon(kind, dark) {
   var bg = dark ? C.black : C.plum, ink = dark ? '#3a2a33' : C.plum, body = '';
   if (kind === 'A') body = remote(512, 512, 27, 0, ink);
@@ -126,6 +127,28 @@ function icon(kind, dark) {
       + '<path d="M 300 680 L 215 850 L 420 760 Z" fill="' + C.cream + '" stroke="' + C.cream + '" stroke-width="30" stroke-linejoin="round"/>'
       + play(515, 480, 250, C.terra);
   }
+  var tri = function (pts, fill) {
+    return '<path d="M ' + pts.join(' L ') + ' Z" fill="' + fill + '" stroke="' + fill + '" stroke-width="30" stroke-linejoin="round"/>';
+  };
+  if (kind === 'F1') {
+    // two round bubbles, no play button; where they overlap, the background shows (two voices, one conversation)
+    var cid = 'f1clip' + (dark ? 'd' : 'l') + (++_uid);
+    body = '<defs><clipPath id="' + cid + '"><circle cx="400" cy="430" r="250"/></clipPath></defs>'
+      + '<circle cx="630" cy="590" r="250" fill="' + C.terra + '"/>' + tri(['800 760', '880 900', '690 830'], C.terra)
+      + '<circle cx="400" cy="430" r="250" fill="' + C.cream + '"/>' + tri(['250 610', '170 770', '360 680'], C.cream)
+      + '<circle cx="630" cy="590" r="250" fill="' + bg + '" clip-path="url(#' + cid + ')"/>';
+  }
+  if (kind === 'F2') {
+    // big cream bubble with a small terracotta reply bubble tucked at its lower right
+    body = '<circle cx="470" cy="450" r="290" fill="' + C.cream + '"/>' + tri(['270 650', '190 820', '390 730'], C.cream)
+      + '<circle cx="745" cy="745" r="150" fill="' + bg + '"/>'
+      + '<circle cx="745" cy="745" r="122" fill="' + C.terra + '"/>' + tri(['830 830', '880 915', '780 860'], C.terra);
+  }
+  if (kind === 'F3') {
+    // the E2 bubble as a ring: most abstract, nothing inside
+    body = '<path fill-rule="evenodd" fill="' + C.cream + '" d="M 215 480 A 315 315 0 1 0 845 480 A 315 315 0 1 0 215 480 Z M 375 480 A 155 155 0 1 1 685 480 A 155 155 0 1 1 375 480 Z"/>'
+      + tri(['300 680', '215 850', '420 760'], C.cream);
+  }
   return '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Candidate ' + kind + '">'
     + '<rect width="1024" height="1024" fill="' + bg + '"/>' + body + '</svg>';
 }
@@ -137,15 +160,18 @@ var notes = {
   E: 'Speech bubble with a play button',
   E3: 'Bubble, play button cut out',
   E1: 'Two bubbles, play button',
-  E2: 'Round bubble, play button'
+  E2: 'Round bubble, play button',
+  F1: 'Two round bubbles, overlap open (no play)',
+  F2: 'Bubble + small reply bubble (no play)',
+  F3: 'Bubble ring (no play)'
 };
-document.getElementById('big').innerHTML = ['E', 'E3', 'E1', 'E2', 'D', 'S', 'A'].map(function (k) {
+document.getElementById('big').innerHTML = ['E2', 'F1', 'F2', 'F3', 'E', 'E3', 'E1', 'D', 'S', 'A'].map(function (k) {
   return '<figure>' + icon(k, false) + '<figcaption>' + k + '<span>' + notes[k] + '</span></figcaption></figure>';
 }).join('');
 
 var others = ['#4a7bd0', '#e0a43b', '#5aa469', '#d65a5a', '#8b6fd1', '#3fa7b5', '#9a9a9a', '#e07b39', '#2f2f2f', '#c94f8a', '#6b8e23'];
 function screen(dark) {
-  return ['E', 'E3', 'E1', 'E2', 'D', 'S', 'A'].map(function (k, i) {
+  return ['E2', 'F1', 'F2', 'F3', 'E', 'E3', 'E1', 'D', 'S', 'A'].map(function (k, i) {
     var cells = '';
     for (var n = 0; n < 8; n++) {
       if (n === 5) cells += '<div class="app">' + icon(k, dark) + '<div class="lbl">ShowUp</div></div>';
