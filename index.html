@@ -12045,6 +12045,7 @@ window.openNotification = async function(id) {
   // room), so open the current room -- or your first -- and show it.
   if (n.type === 'recommendation') { _openRecommendationNotification(); return; }
   if (n.type === 'feedback') { openFeedbackInbox('open'); return; }
+  if (n.type === 'report') { openReportsAdmin(); return; }
   // Someone joined your room: open that room's Lounge to say hi.
   if (n.type === 'room_join' && n.room_id) {
     var rjBtn = document.getElementById('btab-living-room');
@@ -13526,6 +13527,8 @@ window.submitReport = async function() {
     try {
       var sess = await sb.auth.getSession();
       var token = sess && sess.data && sess.data.session && sess.data.session.access_token;
+      // Phone alert to admins: the database queued it (sql/add_report_phone_alert.sql).
+      fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function() {});
       if (token) fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ report_id: res.data }) }).catch(function() {});
     } catch (e2) {}
   } catch (e) {
