@@ -1528,7 +1528,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         </div>
         <div class="textsize-tip rooms-only" id="textsize-tip" style="display:none;"><b>Want bigger text?</b><button type="button" class="tip-go" onclick="textSizeTip(true)">Show me</button><button type="button" class="tip-no" onclick="textSizeTip(false)">No thanks</button></div>
         <div class="page-title rooms-only"><span class="lg-old"></span>Your Living Rooms</div>
-        <div class="page-sub rooms-only">Pick a room to enter, or start a new one.</div>
+        <div class="page-sub rooms-only">Choose a room to enter, or start a new one.</div>
         <div class="room-picker-grid rooms-only" id="room-picker-grid"></div>
         <div class="page-title find-only">Find Shows</div>
         <div class="page-sub find-only">Look anything up, or see what&rsquo;s hot and what ShowUp loves.</div>
@@ -1603,11 +1603,11 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div class="page-title"><button class="nav-back" onclick="backToRoomPicker()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span><span id="current-room-name">The Living Room</span><button id="rename-room-btn" onclick="renameCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Rename this room">&#9998;&#65049;</button><button id="delete-room-btn" onclick="deleteCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Delete this room" aria-label="Delete this room"><svg class="lg-ico" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;" aria-hidden="true"><use href="#lg-trash"/></svg></button><button id="leave-room-btn" onclick="leaveCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Leave this room"><span class="lg-old"></span>Leave Room</button><button id="report-room-btn" onclick="reportCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:10px;color:var(--muted);vertical-align:middle;" title="Report this room name">Report</button></div>
         <div id="recommendations-banner"></div>
         <div class="lr-toggle">
-          <button class="lr-toggle-btn active" id="toggle-crew" onclick="switchLRView('crew')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-crowd"/></svg>Your Crowd<span class="toggle-sub">Who's watching what</span></button>
-          <button class="lr-toggle-btn" id="toggle-picks" onclick="switchLRView('picks')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-star"/></svg>Friends' Favorites<span class="toggle-sub">Top rated in this room</span></button>
-          <button class="lr-toggle-btn" id="toggle-showtalk" onclick="_showTalkScope='room';switchLRView('showtalk')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-talk"/></svg>Show Talk<span class="toggle-sub">Comments, show by show</span></button>
-          <button class="lr-toggle-btn" id="toggle-conversations" onclick="switchLRView('conversations')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-feed"/></svg>Around the Room<span class="toggle-sub">Adds and comments</span><span class="conv-badge" id="conv-badge" style="display:none;"></span></button>
-          <button class="lr-toggle-btn" id="toggle-lounge" onclick="switchLRView('lounge')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-cup"/></svg>The Lounge<span class="toggle-sub">Ask the room anything</span><span class="conv-badge" id="lounge-badge" style="display:none;"></span></button>
+          <button class="lr-toggle-btn active" id="toggle-crew" onclick="countTile('crew');switchLRView('crew')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-crowd"/></svg>Your Crowd<span class="toggle-sub">Who's watching what</span></button>
+          <button class="lr-toggle-btn" id="toggle-picks" onclick="countTile('picks');switchLRView('picks')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-star"/></svg>Friends' Favorites<span class="toggle-sub">Top rated in this room</span></button>
+          <button class="lr-toggle-btn" id="toggle-showtalk" onclick="countTile('showtalk');_showTalkScope='room';switchLRView('showtalk')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-talk"/></svg>Show Talk<span class="toggle-sub">Comments, show by show</span></button>
+          <button class="lr-toggle-btn" id="toggle-conversations" onclick="countTile('conversations');switchLRView('conversations')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-feed"/></svg>Around the Room<span class="toggle-sub">What's new in this room</span><span class="conv-badge" id="conv-badge" style="display:none;"></span></button>
+          <button class="lr-toggle-btn" id="toggle-lounge" onclick="countTile('lounge');switchLRView('lounge')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-cup"/></svg>The Lounge<span class="toggle-sub">Ask the room anything</span><span class="conv-badge" id="lounge-badge" style="display:none;"></span></button>
         </div>
         <div class="lr-tab-desc" id="lr-tab-desc"></div>
         <div id="lr-crew-view">
@@ -4588,6 +4588,17 @@ function backToFriends(){
 }
 
 var _currentLRView = 'crew';
+// Tile counts for the Monday admin email (sql/add_tile_opens.sql): one row
+// per tap on a room tile, plus 'room' per room entered. Totals only in the
+// email, admins left out. Never blocks or breaks anything if it fails.
+function countTile(tile){
+  try {
+    if (!state.user) return;
+    sb.from('tile_opens').insert({ tile: tile })
+      .then(function(r){ if (r && r.error) console.warn('[tiles] log:', r.error.message); });
+  } catch (e) {}
+}
+
 function switchLRView(view){
   _currentLRView = view;
   document.getElementById('lr-crew-view').style.display=view==='crew'?'block':'none';
@@ -5373,6 +5384,7 @@ window.enterLivingRoom = async function(roomId, roomName, isOwner, isAdminView, 
   if (reportRoomBtn) reportRoomBtn.style.display = (isOwner || isAdminView) ? 'none' : 'inline';
   var inviteLink = document.getElementById('invite-someone-link');
   if (inviteLink) inviteLink.style.display = isAdminView ? 'none' : 'inline-flex';
+  if (!isAdminView) countTile('room');
   switchLRView('crew');
   renderFriends();
   await loadAndRenderFriends();
