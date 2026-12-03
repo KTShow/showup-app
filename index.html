@@ -9122,14 +9122,20 @@ async function bootstrap() {
     // Fetch profile via raw HTTP — bypasses sb.from() which may also await
     // _initializePromise before auth headers are ready.
     var profile = await _shareProfileFetch(stored.user.id, async function() {
+      // Own profile via get_my_profile(): a plain select=* on users is refused
+      // since the private columns were locked (2026-11-30), and that refusal
+      // used to read as "no profile" and send signed-in members to the
+      // first-name page (seen 2026-12-03 opening an invite link in the app).
       var profileRes = await fetch(
-        SUPABASE_URL + '/rest/v1/users?id=eq.' + stored.user.id + '&select=*&limit=1',
-        { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + stored.access_token } }
+        SUPABASE_URL + '/rest/v1/rpc/get_my_profile',
+        { method: 'POST', headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + stored.access_token, 'Content-Type': 'application/json' }, body: '{}' }
       );
-      // A server hiccup mustn't read as "no profile" once the app is on screen.
-      if (!profileRes.ok && _paintedFromDevice) throw new Error('profile fetch failed: ' + profileRes.status);
-      var profileRows = profileRes.ok ? await profileRes.json() : [];
-      return profileRows.length > 0 ? profileRows[0] : null;
+      // Any failure is an error, never "no profile": only a real empty answer
+      // may open the first-name page.
+      if (!profileRes.ok) throw new Error('profile fetch failed: ' + profileRes.status);
+      var profileRows = await profileRes.json();
+      var row = Array.isArray(profileRows) ? profileRows[0] : profileRows;
+      return row && row.id === stored.user.id ? row : null;
     });
     window._mark('profile-fetched');
 
