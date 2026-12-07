@@ -3,9 +3,9 @@ name: Send Monday admin numbers
 # Headline numbers to ShowUp admins (Tracey + George). No names or emails.
 # See scripts/send-admin-summary.mjs.
 
+# The Monday send is a Vercel timer now (api/cron-admin-summary.js), because
+# GitHub schedules started 5-14 hours late. This workflow is for BY-HAND runs.
 on:
-  schedule:
-    - cron: '0 11 * * 1' # Mondays 11:00 UTC (6am ET winter, 7am ET summer); GitHub often starts late
   workflow_dispatch:
     inputs:
       dry_run:
