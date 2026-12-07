@@ -4502,7 +4502,7 @@ async function showFriend(id) {
   // One switch at the top for every category (the per-category ones stay).
   var anyFrvShows = onItems.length || seatItems.length || waitingItems.length || bingedItems.length || dnfItems.length;
   var frvAllControls = anyFrvShows
-    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar"><b class="frv-namebar-name"><i style="background:'+fColor+'"></i><span class="frv-nb-who" data-who="'+(isSelf?'Your':escAttr((f.name||'').split(' ')[0])+'&#39;s')+'">'+(isSelf?'Your shows':escHtml((f.name||'').split(' ')[0])+'&#39;s shows')+'</span></b><span onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
+    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar"><span onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
     : '';
   dv.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><button class="back-btn" style="white-space:nowrap;margin-bottom:0;" aria-label="'+escAttr(backLabel.replace(/^← */,''))+'" onclick="backToFriends()">'+escAttr(backLabel.replace(/^← *Back to */,'‹ '))+'</button><div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
     +'<div class="friend-header"><div class="friend-header-av" style="background:'+fColor+';font-size:18px;font-weight:700;font-family:var(--sans);">'+fInitials+'</div>'
