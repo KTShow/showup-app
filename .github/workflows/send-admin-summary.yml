@@ -5,7 +5,7 @@ name: Send Monday admin numbers
 
 on:
   schedule:
-    - cron: '0 13 * * 1' # Mondays 13:00 UTC (9am ET summer, 8am ET winter)
+    - cron: '0 11 * * 1' # Mondays 11:00 UTC (6am ET winter, 7am ET summer); GitHub often starts late
   workflow_dispatch:
     inputs:
       dry_run:
