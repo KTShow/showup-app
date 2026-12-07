@@ -1180,7 +1180,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
     <div class="invite-modal-sub">Where does it go?</div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
       <button class="picker-option-btn" onclick="chooseAddDestination('watching')">Watching</button>
-      <button class="picker-option-btn" onclick="chooseAddDestination('watchlist')">My List</button>
+      <button class="picker-option-btn" onclick="chooseAddDestination('watchlist')">To Watch</button>
       <button class="picker-option-btn" onclick="chooseAddDestination('watched')">Binged</button>
       <button class="picker-option-btn" onclick="chooseAddDestination('waiting')">Caught Up: Waiting for New Season</button>
       <button class="picker-option-btn" onclick="chooseAddDestination('dnf')">Didn&#39;t Finish</button>
@@ -1471,7 +1471,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div id="watching-list"></div>
     </div>
     <div id="tab-watchlist" class="tab-pane" style="display:none">
-      <div class="page-title">My List</div>
+      <div class="page-title">To Watch</div>
       <div class="page-sub">Saving a seat for these.</div>
       <div class="add-form">
         <div class="form-row">
@@ -1648,7 +1648,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
     <button class="nav-tab active" id="btab-living-room" onclick="showTab('living-room',this)"><span class="nav-tab-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-home"/></svg><span class="nav-tab-label">Living Room</span></button>
     <button class="nav-tab" id="btab-find" onclick="showTab('find',this)"><span class="nav-tab-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-search"/></svg><span class="nav-tab-label">Find Shows</span></button>
     <button class="nav-tab" id="btab-watching" onclick="showTab('watching',this)"><span class="nav-tab-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-tv"/></svg><span class="nav-tab-label">Watching</span></button>
-    <button class="nav-tab" id="btab-watchlist" onclick="showTab('watchlist',this)"><span class="nav-tab-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-list"/></svg><span class="nav-tab-label">My List</span></button>
+    <button class="nav-tab" id="btab-watchlist" onclick="showTab('watchlist',this)"><span class="nav-tab-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-list"/></svg><span class="nav-tab-label">To Watch</span></button>
     <button class="nav-tab" id="btab-watched" onclick="showTab('watched',this)"><span class="nav-tab-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-remote"/></svg><span class="nav-tab-label">Binged</span></button>
   </div>
 </div>
@@ -3586,7 +3586,7 @@ function getNewestActivity(f) {
   var cutoff = new Date(state.lastVisitAt).getTime();
   var lists = [
     { arr: f.watching, label: 'Watching' },
-    { arr: f.watchlist, label: 'My List' },
+    { arr: f.watchlist, label: 'To Watch' },
     { arr: f.watched, label: 'Binged' }
   ];
   var newest = null;
@@ -3967,7 +3967,7 @@ window.handleNewThisWeekAdd = function(idx){
 
 function statusLabelForSharedTaste(s, lk){
   if (lk==='w') return 'Watching';
-  if (lk==='wl') return s.waitingForSeason ? 'Waiting' : 'My List';
+  if (lk==='wl') return s.waitingForSeason ? 'Waiting' : 'To Watch';
   if (lk==='wd') return s.dnf ? "Didn't Finish" : 'Binged';
   return '';
 }
@@ -4485,7 +4485,7 @@ async function showFriend(id) {
     +cityLine+'</div></div>'
     +frvAllControls
     +'<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Watching</div>'+frvSectionToggleControls(f.id,'on',onItems)+fGrouped(onItems,'w','on')
-    +'<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">My List</div>'+mustHTML+frvSectionToggleControls(f.id,'seat',seatItems)+fGrouped(seatItems,'wl','seat')
+    +'<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">To Watch</div>'+mustHTML+frvSectionToggleControls(f.id,'seat',seatItems)+fGrouped(seatItems,'wl','seat')
   +(waitingItems.length
     ? '<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Caught Up: Waiting for New Season</div>'+frvSectionToggleControls(f.id,'waiting',waitingItems)+fGrouped(waitingItems,'wl','waiting')
     : '')
@@ -7967,7 +7967,7 @@ function renderRecommendationBanners(){
       + (r.note ? '<div class="rec-banner-note">&#8220;'+escAttr(r.note)+'&#8221;</div>'
           + '<button type="button" class="rec-report-link" onclick="openReport(\'recommendation\',\''+r.id+'\',\''+r.from_user_id+'\',\''+escAttr(senderName).replace(/\'/g,'')+'\')">Report this note</button>' : '')
       + '</div></div>'
-      + '<div class="rec-banner-actions"><button class="btn-start" onclick="acceptRecommendation(\''+r.id+'\')">+ Add to My List</button><button class="btn-invite-close" onclick="dismissRecommendation(\''+r.id+'\')" style="flex:0 0 auto;padding:8px 14px;">Dismiss</button></div>'
+      + '<div class="rec-banner-actions"><button class="btn-start" onclick="acceptRecommendation(\''+r.id+'\')">+ To Watch</button><button class="btn-invite-close" onclick="dismissRecommendation(\''+r.id+'\')" style="flex:0 0 auto;padding:8px 14px;">Dismiss</button></div>'
       + '</div>';
   }).join('');
 }
@@ -7989,13 +7989,13 @@ window.acceptRecommendation = async function(recId){
         renderList(existing.list);
       }
       renderList('watchlist');
-      showToast('Already had it — kept it in My List.');
+      showToast('Already had it — kept it in To Watch.');
       await updateShowStatus(s.id, 'watchlist', { waiting_for_season:false, source:'recommendation', influenced_by:rec.from_user_id });
     } else {
       var row = await dbAddShow({ title:rec.title, platform:rec.platform||'None', status:'watchlist', dnf:false, source:'recommendation', influencedBy:rec.from_user_id, tmdb_id:rec.tmdb_id, poster_path:rec.poster_path });
       state.watchlist.push({ id:row.id, title:rec.title, platform:rec.platform||'None', rating:0, hidden:false, dnf:false, waitingForSeason:false, source:'recommendation', influencedBy:rec.from_user_id, addedAt:row.added_at, reactions:[], showReact:false, poster_path:rec.poster_path||null, tmdb_id:rec.tmdb_id||null });
       renderList('watchlist');
-      showToast('Added to My List!');
+      showToast('Added to To Watch!');
     }
     rec.status='added'; rec.resolved_at=new Date().toISOString();
     renderRecommendationBanners();
@@ -9446,7 +9446,7 @@ window.resetLoginForm = function() {
 var FS_CHOICES = [
   // Same order as the app's tabs: Watching, My List, Binged.
   { key: 'watching', label: 'Watching' },
-  { key: 'want',     label: 'My List' },
+  { key: 'want',     label: 'To Watch' },
   { key: 'binged',   label: 'Binged' },
   { key: 'waiting',  label: 'Caught Up' },
   { key: 'dnf',      label: 'Didn’t Finish' },
@@ -10009,7 +10009,7 @@ function _dpRowHTML(it, i) {
   function chip(label, on, fn, off) {
     return '<button type="button" class="fs-chip' + (on ? ' dp-on' : '') + (off ? ' dp-dim' : '') + '" onclick="' + fn + '(' + i + ')">' + label + '</button>';
   }
-  var chips = (friend ? chip('Add to My List', want, 'dpWant', rated || it.snoozed) : '')
+  var chips = (friend ? chip('+ To Watch', want, 'dpWant', rated || it.snoozed) : '')
     + chip(it.nopeLabel, it.snoozed, 'dpNope', rated || want)
     + chip('Comment', it.commentOpen, 'dpOpenComment', !rated);
   return '<div class="fs-row dp-row"><div class="dp-head">' + poster + '<div class="fs-main">'
@@ -10470,7 +10470,7 @@ window.setRoomAndSave = async function(roomKey) {
 // ============================================================
 
 var _addConfirmPending = null;
-var ADD_LIST_LABELS = { watching: 'Watching', watchlist: 'My List', watched: 'Binged' };
+var ADD_LIST_LABELS = { watching: 'Watching', watchlist: 'To Watch', watched: 'Binged' };
 
 // Same icon vocabulary as the nav tabs (watching/watchlist/watched), plus
 // waiting/dnf which aren't tabs -- they're flags layered on watchlist/watched.
@@ -13092,7 +13092,7 @@ function findMyShowByTitle(title) {
 var ADD_DEST_STATUS = { watching: 'watching', waiting: 'watchlist', watchlist: 'watchlist', dnf: 'watched', watched: 'watched' };
 var ADD_DEST_LIST = { watching: 'watching', waiting: 'watchlist', watchlist: 'watchlist', dnf: 'watched', watched: 'watched' };
 var ADD_DEST_RATES = { waiting: true, dnf: true, watched: true };
-var ADD_DEST_DISPLAY_LABELS = { watching: 'Watching', waiting: 'Caught Up', watchlist: 'My List', dnf: "Didn't Finish", watched: 'Binged' };
+var ADD_DEST_DISPLAY_LABELS = { watching: 'Watching', waiting: 'Caught Up', watchlist: 'To Watch', dnf: "Didn't Finish", watched: 'Binged' };
 
 // In-app replacements for confirm() and prompt(). The button takes the message's
 // first word where that's the action ("Delete this comment?" gives "Delete").
@@ -14132,7 +14132,7 @@ bootstrap();
 <div class="invite-modal-overlay" id="tastemakers-modal">
   <div class="invite-modal">
     <div class="invite-modal-title">Tastemakers</div>
-    <div class="invite-modal-sub">All-time leaderboard &mdash; recommendations your crowd accepted into Watching or My List.</div>
+    <div class="invite-modal-sub">All-time leaderboard &mdash; recommendations your crowd accepted into Watching or To Watch.</div>
     <div id="tastemakers-list" style="max-height:320px;overflow-y:auto;margin-bottom:14px;"></div>
     <button class="btn-invite-close" onclick="closeTastemakersModal()" style="width:100%;">Close</button>
   </div>
