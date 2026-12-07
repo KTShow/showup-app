@@ -182,7 +182,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .frv-namebar-name{margin-right:auto;display:flex;align-items:center;gap:6px;min-width:0;font-family:var(--serif);font-size:14px;font-weight:700;color:var(--charcoal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .frv-namebar-name i{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .frv-nb-who{overflow:hidden;text-overflow:ellipsis;}
-.frv-nb-who b{color:var(--fig);}
+.frv-sec-head{position:sticky;top:calc(var(--safe-top) + var(--frv-nb-h, 40px));z-index:4;box-shadow:0 4px 10px rgba(0,0,0,0.12);}
 
 .show-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;box-shadow:var(--shadow);transition:box-shadow 0.2s;}
 .show-card:hover{box-shadow:0 4px 20px rgba(100,50,20,0.14);}
@@ -3077,27 +3077,17 @@ window.setAllFriendCategories = function(fid, collapse){
   saveCollapsedSections();
   showFriend(fid);
 };
-// "Where am I?" on a friend's page (2026-12-07, Tracey): the sticky name bar
-// at the top says which section you're scrolled into -- "Sam's To Watch",
-// "Sam's Binged" -- instead of just "Sam's shows". Updates on every scroll,
-// including the jump when you're taken straight to one of their shows.
+// "Where am I?" on a friend's page (2026-12-07, Tracey, option D): each plum
+// section bar (Watching / To Watch / Caught Up / Binged) sticks just under the
+// "Sam's shows" name bar while you're in that section; the next one slides
+// over it. CSS .frv-sec-head; this only measures the name bar so the plum bar
+// sits right under it (Text size setting changes its height).
 function updateFriendSectionLabel() {
   var bars = document.querySelectorAll('.frv-namebar');
   for (var i = 0; i < bars.length; i++) {
-    var bar = bars[i];
-    if (!bar.offsetParent) continue; // that friend page isn't showing
-    var who = bar.querySelector('.frv-nb-who');
-    if (!who) continue;
-    var line = bar.getBoundingClientRect().bottom + 4;
-    var sec = '';
-    var heads = bar.parentElement.querySelectorAll('.frv-sec-head');
-    for (var j = 0; j < heads.length; j++) {
-      if (heads[j].getBoundingClientRect().top <= line) sec = heads[j].getAttribute('data-sec');
-      else break;
-    }
-    var base = who.getAttribute('data-who') || '';
-    var html = sec ? escHtml(base) + ' <b>' + escHtml(sec) + '</b>' : escHtml(base) + ' shows';
-    if (who.innerHTML !== html) who.innerHTML = html;
+    if (!bars[i].offsetParent) continue;
+    var h = bars[i].offsetHeight + 'px';
+    if (document.documentElement.style.getPropertyValue('--frv-nb-h') !== h) document.documentElement.style.setProperty('--frv-nb-h', h);
   }
 }
 (function() {
@@ -11931,8 +11921,10 @@ var NOTIF_ICON = { new_season: '<svg class="lg-ico" aria-hidden="true"><use href
 var BELL_TYPES = ['new_season', 'season_upcoming', 'new_episode', 'recommendation', 'room_join', 'shared_add', 'lounge_reply'];
 var BELL_PUSHED_TYPES = ['comment', 'lounge_post'];
 var BELL_PUSHED_DAYS = 7;
+var BELL_PUSHED_START = '2026-12-07'; // Tracey: no older history, only from the day this went live
 function _bellPushedSince() {
-  return new Date(Date.now() - BELL_PUSHED_DAYS * 864e5).toISOString().slice(0, 10);
+  var d = new Date(Date.now() - BELL_PUSHED_DAYS * 864e5).toISOString().slice(0, 10);
+  return d > BELL_PUSHED_START ? d : BELL_PUSHED_START;
 }
 function _isBellItem(n) {
   if (BELL_TYPES.indexOf(n.type) >= 0) return true;
