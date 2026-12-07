@@ -93,7 +93,7 @@ body{font-family:var(--sans);background:var(--sand);color:var(--charcoal);min-he
 .nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--olive);color:white;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;flex-shrink:0;}
 .nav-bell{position:relative;background:none;border:none;font-size:19px;cursor:pointer;padding:2px;line-height:1;}
 .nav-bell-dot{position:absolute;top:0;right:0;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--terra);color:#fff;font-size:9px;font-weight:700;font-family:var(--sans);display:flex;align-items:center;justify-content:center;border:1.5px solid #EDE8DC;}
-.notif-panel{position:absolute;top:52px;right:12px;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,0.18);z-index:400;}
+.notif-panel{position:absolute;top:52px;right:12px;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,0.18);z-index:400;}
 .notif-panel-head{padding:12px 14px;font-family:var(--serif);font-size:15px;font-weight:700;color:var(--charcoal);border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;}
 .notif-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13px;}
 .notif-item{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;align-items:flex-start;}
@@ -102,8 +102,8 @@ body{font-family:var(--sans);background:var(--sand);color:var(--charcoal);min-he
 .notif-item.is-unread{background:rgba(196,98,45,0.06);}
 .notif-ico{font-size:16px;flex-shrink:0;line-height:1.3;}
 .notif-body{flex:1;min-width:0;}
-.notif-title{font-size:13px;font-weight:700;color:var(--charcoal);}
-.notif-sub{font-size:13px;color:var(--muted);margin-top:1px;}
+.notif-title{font-size:13px;font-weight:700;color:var(--charcoal);overflow-wrap:anywhere;}
+.notif-sub{font-size:13px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .notif-time{font-size:13px;color:var(--muted);margin-top:3px;}
 .notif-dismiss{flex-shrink:0;align-self:flex-start;margin:-2px -4px 0 0;border:none;background:none;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px;opacity:0.55;}
 .notif-dismiss:hover{opacity:1;background:var(--border);color:var(--charcoal);}
@@ -11972,15 +11972,23 @@ async function loadNotifications() {
   refreshReportBadge(); // fire-and-forget, admins only
   if (!state.user) return;
   try {
-    var res = await sb.from('notifications')
-      .select('*')
-      .eq('user_id', state.user.id)
-      .is('dismissed_at', null)
-      .or('type.in.(' + BELL_TYPES.join(',') + '),and(type.in.(' + BELL_PUSHED_TYPES.join(',') + '),pushed_at.not.is.null,created_at.gte.' + _bellPushedSince() + ')')
-      .order('created_at', { ascending: false })
-      .limit(100);
-    if (res.error) throw res.error;
-    var rows = res.data || [];
+    // Two lookups so a busy week of comments can never push a season or
+    // episode alert out of the bell: those stay until dismissed, while
+    // comments / Lounge posts show for the last 7 days.
+    var both = await Promise.all([
+      sb.from('notifications').select('*')
+        .eq('user_id', state.user.id).is('dismissed_at', null)
+        .in('type', BELL_TYPES)
+        .order('created_at', { ascending: false }).limit(50),
+      sb.from('notifications').select('*')
+        .eq('user_id', state.user.id).is('dismissed_at', null)
+        .in('type', BELL_PUSHED_TYPES).not('pushed_at', 'is', null).gte('created_at', _bellPushedSince())
+        .order('created_at', { ascending: false }).limit(50)
+    ]);
+    if (both[0].error) throw both[0].error;
+    if (both[1].error) console.error('bell comments lookup error:', both[1].error);
+    var rows = (both[0].data || []).concat(both[1].data || [])
+      .sort(function(a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
     // A tapped phone alert (?notif=) may be a comment, which the bell query
     // above leaves out -- fetch that one row so it can still be opened.
     if (TAPPED_NOTIF_ID && !rows.some(function(n) { return n.id === TAPPED_NOTIF_ID; })) {
