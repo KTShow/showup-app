@@ -181,6 +181,8 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .mem-tools input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:16px;background:#fff;}
 .frv-namebar-name{margin-right:auto;display:flex;align-items:center;gap:6px;min-width:0;font-family:var(--serif);font-size:14px;font-weight:700;color:var(--charcoal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .frv-namebar-name i{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.frv-nb-who{overflow:hidden;text-overflow:ellipsis;}
+.frv-nb-who b{color:var(--fig);}
 
 .show-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;box-shadow:var(--shadow);transition:box-shadow 0.2s;}
 .show-card:hover{box-shadow:0 4px 20px rgba(100,50,20,0.14);}
@@ -3075,6 +3077,39 @@ window.setAllFriendCategories = function(fid, collapse){
   saveCollapsedSections();
   showFriend(fid);
 };
+// "Where am I?" on a friend's page (2026-12-07, Tracey): the sticky name bar
+// at the top says which section you're scrolled into -- "Sam's To Watch",
+// "Sam's Binged" -- instead of just "Sam's shows". Updates on every scroll,
+// including the jump when you're taken straight to one of their shows.
+function updateFriendSectionLabel() {
+  var bars = document.querySelectorAll('.frv-namebar');
+  for (var i = 0; i < bars.length; i++) {
+    var bar = bars[i];
+    if (!bar.offsetParent) continue; // that friend page isn't showing
+    var who = bar.querySelector('.frv-nb-who');
+    if (!who) continue;
+    var line = bar.getBoundingClientRect().bottom + 4;
+    var sec = '';
+    var heads = bar.parentElement.querySelectorAll('.frv-sec-head');
+    for (var j = 0; j < heads.length; j++) {
+      if (heads[j].getBoundingClientRect().top <= line) sec = heads[j].getAttribute('data-sec');
+      else break;
+    }
+    var base = who.getAttribute('data-who') || '';
+    var html = sec ? escHtml(base) + ' <b>' + escHtml(sec) + '</b>' : escHtml(base) + ' shows';
+    if (who.innerHTML !== html) who.innerHTML = html;
+  }
+}
+(function() {
+  var queued = false;
+  function onScroll() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function() { queued = false; updateFriendSectionLabel(); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true }); // scrolling inside a panel
+})();
 function frvSectionToggleControls(fid, sectionKey, arr){
   if (Object.keys(groupByService(arr)).length < 2) return '';
   return '<div class="section-toggle-all"><span onclick="setAllFriendSections(\''+fid+'\',\''+sectionKey+'\',true)">Collapse all</span><span onclick="setAllFriendSections(\''+fid+'\',\''+sectionKey+'\',false)">Expand all</span></div>';
@@ -4477,20 +4512,20 @@ async function showFriend(id) {
   // One switch at the top for every category (the per-category ones stay).
   var anyFrvShows = onItems.length || seatItems.length || waitingItems.length || bingedItems.length || dnfItems.length;
   var frvAllControls = anyFrvShows
-    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar"><b class="frv-namebar-name"><i style="background:'+fColor+'"></i>'+(isSelf?'Your shows':escHtml((f.name||'').split(' ')[0])+'&#39;s shows')+'</b><span onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
+    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar"><b class="frv-namebar-name"><i style="background:'+fColor+'"></i><span class="frv-nb-who" data-who="'+(isSelf?'Your':escAttr((f.name||'').split(' ')[0])+'&#39;s')+'">'+(isSelf?'Your shows':escHtml((f.name||'').split(' ')[0])+'&#39;s shows')+'</span></b><span onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
     : '';
   dv.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><button class="back-btn" style="white-space:nowrap;margin-bottom:0;" aria-label="'+escAttr(backLabel.replace(/^← */,''))+'" onclick="backToFriends()">'+escAttr(backLabel.replace(/^← *Back to */,'‹ '))+'</button><div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
     +'<div class="friend-header"><div class="friend-header-av" style="background:'+fColor+';font-size:18px;font-weight:700;font-family:var(--sans);">'+fInitials+'</div>'
     +'<div><div style="font-family:var(--serif);font-size:20px;font-weight:700">'+roomTitle+'</div>'
     +cityLine+'</div></div>'
     +frvAllControls
-    +'<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Watching</div>'+frvSectionToggleControls(f.id,'on',onItems)+fGrouped(onItems,'w','on')
-    +'<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">To Watch</div>'+mustHTML+frvSectionToggleControls(f.id,'seat',seatItems)+fGrouped(seatItems,'wl','seat')
+    +'<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Watching</div>'+frvSectionToggleControls(f.id,'on',onItems)+fGrouped(onItems,'w','on')
+    +'<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">To Watch</div>'+mustHTML+frvSectionToggleControls(f.id,'seat',seatItems)+fGrouped(seatItems,'wl','seat')
   +(waitingItems.length
-    ? '<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Caught Up: Waiting for New Season</div>'+frvSectionToggleControls(f.id,'waiting',waitingItems)+fGrouped(waitingItems,'wl','waiting')
+    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Caught Up: Waiting for New Season</div>'+frvSectionToggleControls(f.id,'waiting',waitingItems)+fGrouped(waitingItems,'wl','waiting')
     : '')
   +(f.watched&&f.watched.length
-    ? '<div style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Binged</div>'+_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems)+fGrouped(bingedItems,'wd','binged')
+    ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Binged</div>'+_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems)+fGrouped(bingedItems,'wd','binged')
       +(dnfItems.length
         ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')">'+(dnfCollapsed?'&#9656;':'&#9662;')+' Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
           + '<div class="shows-grid">' + dnfItems.sort(function(a,b){return a.title.localeCompare(b.title);}).map(function(s){
@@ -4526,6 +4561,7 @@ async function showFriend(id) {
   + top5HTML
   + '<div style="margin-top:24px;text-align:center;"><button class="back-btn" onclick="backToFriends()">'+escAttr(backLabel)+'</button></div>';
   if (!_rerender) window.scrollTo(0, 0);
+  requestAnimationFrame(updateFriendSectionLabel); // a re-render mid-page keeps "Sam's To Watch"
 }
 
 function frShowArr(fid,lk){var isSelf=!!(state.user&&fid===state.user.id);var src=isSelf?{watching:state.watching,watchlist:state.watchlist,watched:state.watched}:state.friends.find(function(x){return x.id===fid;});if(!src)return null;return lk==='w'?src.watching:lk==='wl'?src.watchlist:src.watched;}
@@ -11888,9 +11924,22 @@ var NOTIF_ICON = { new_season: '<svg class="lg-ico" aria-hidden="true"><use href
 // tapped alert opens its row via ?notif=) and the weekly email recap -- but
 // they're room-wide and would bury season drops, so they stay out of the
 // bell's list and dot; the Living Room's own unread counts cover them.
+// CHANGED 2026-12-07 (Tracey): a comment / new Lounge post that was actually
+// SENT TO YOUR PHONE (pushed_at set) now shows in the bell too, so an alert
+// you didn't tap during the day is still there at night. Last 7 days only,
+// so the first load doesn't pull in months of old alerts.
 var BELL_TYPES = ['new_season', 'season_upcoming', 'new_episode', 'recommendation', 'room_join', 'shared_add', 'lounge_reply'];
+var BELL_PUSHED_TYPES = ['comment', 'lounge_post'];
+var BELL_PUSHED_DAYS = 7;
+function _bellPushedSince() {
+  return new Date(Date.now() - BELL_PUSHED_DAYS * 864e5).toISOString().slice(0, 10);
+}
+function _isBellItem(n) {
+  if (BELL_TYPES.indexOf(n.type) >= 0) return true;
+  return BELL_PUSHED_TYPES.indexOf(n.type) >= 0 && !!n.pushed_at && String(n.created_at) >= _bellPushedSince();
+}
 function _bellItems() {
-  return (state.notifications || []).filter(function(n) { return BELL_TYPES.indexOf(n.type) >= 0; });
+  return (state.notifications || []).filter(_isBellItem);
 }
 
 function _notifEsc(s) {
@@ -11927,9 +11976,9 @@ async function loadNotifications() {
       .select('*')
       .eq('user_id', state.user.id)
       .is('dismissed_at', null)
-      .in('type', BELL_TYPES)
+      .or('type.in.(' + BELL_TYPES.join(',') + '),and(type.in.(' + BELL_PUSHED_TYPES.join(',') + '),pushed_at.not.is.null,created_at.gte.' + _bellPushedSince() + ')')
       .order('created_at', { ascending: false })
-      .limit(50);
+      .limit(100);
     if (res.error) throw res.error;
     var rows = res.data || [];
     // A tapped phone alert (?notif=) may be a comment, which the bell query
@@ -12017,7 +12066,7 @@ async function _markNotifsSeen() {
   renderNotifBell();
   try {
     await sb.from('notifications').update({ seen_at: now })
-      .eq('user_id', state.user.id).is('seen_at', null).in('type', BELL_TYPES);
+      .in('id', unseen.map(function(n) { return n.id; }));
   } catch (e) { console.error('_markNotifsSeen error:', e); }
 }
 
