@@ -7885,6 +7885,11 @@ function _anotherPopupIsOpen() {
   });
 }
 function maybeAskToRecommend(show, rating) {
+  // TURNED OFF 2026-12-07 (Tracey): the "Who else would love X?" popup after
+  // a 4-5 rating stacked on top of the daily show questions -- too many
+  // popups. Recommending is still there on purpose (Recommend button on a
+  // show). Delete this line to bring the prompt back.
+  return;
   if (!show || !show.title || rating < 4 || show.hidden) return;
   if (!state.user || state.currentRoomIsAdminView) return;
   var p = _recPromptPrefs();
