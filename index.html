@@ -11960,6 +11960,21 @@ async function refreshReportBadge() {
   } catch (e) { console.error('refreshReportBadge error:', e); }
 }
 
+// Keep the bell current while the app stays open (2026-12-07, Tracey: new
+// alerts only showed after closing and reopening): refresh when the app
+// comes back to the front, and every 2 minutes while it's on screen.
+(function() {
+  var last = 0;
+  function bellRefresh() {
+    if (!state.user || document.hidden) return;
+    if (Date.now() - last < 20000) return; // not more than every 20s
+    last = Date.now();
+    loadNotifications();
+  }
+  document.addEventListener('visibilitychange', bellRefresh);
+  window.addEventListener('focus', bellRefresh);
+  setInterval(bellRefresh, 120000);
+})();
 async function loadNotifications() {
   refreshReportBadge(); // fire-and-forget, admins only
   if (!state.user) return;
@@ -12039,6 +12054,9 @@ window.toggleNotifPanel = function(ev) {
     panel.hidden = false;
     setTimeout(function() { document.addEventListener('click', _closeNotifOnOutside); }, 0);
     _markNotifsSeen();
+    // Fetch fresh on every open so new alerts show without closing the app
+    // (2026-12-07, Tracey). loadNotifications re-renders the open panel.
+    loadNotifications().then(_markNotifsSeen);
   } else {
     _closeNotifPanel();
   }
