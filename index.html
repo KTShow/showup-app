@@ -11905,7 +11905,7 @@ function mapProviderToPlatform(name) {
 // date, ~2-3 weeks out). The table and this code are shaped so comment /
 // invite types can be added without a rework.
 
-var NOTIF_ICON = { new_season: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-tv"/></svg>', season_upcoming: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-cal"/></svg>', new_episode: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-play"/></svg>', lounge_reply: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-cup"/></svg>', lounge_post: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-cup"/></svg>', comment: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-talk"/></svg>', recommendation: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-target"/></svg>', room_join: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-crowd"/></svg>', shared_add: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-share"/></svg>' };
+var NOTIF_ICON = { new_season: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-tv"/></svg>', season_upcoming: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-cal"/></svg>', new_episode: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-play"/></svg>', lounge_reply: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-cup"/></svg>', lounge_post: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-cup"/></svg>', comment: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-talk"/></svg>', room_add: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-list"/></svg>', recommendation: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-target"/></svg>', room_join: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-crowd"/></svg>', shared_add: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-share"/></svg>' };
 
 // The bell is for things meant for you personally: new seasons/episodes,
 // recommendations, joins, shared adds, and Lounge replies (one row per
@@ -11921,6 +11921,9 @@ var NOTIF_ICON = { new_season: '<svg class="lg-ico" aria-hidden="true"><use href
 var BELL_TYPES = ['new_season', 'season_upcoming', 'new_episode', 'recommendation', 'room_join', 'shared_add', 'lounge_reply'];
 var BELL_PUSHED_TYPES = ['comment', 'lounge_post'];
 var BELL_PUSHED_DAYS = 7;
+// "George L. added 3 shows" (sql/add_room_show_add_alerts.sql, 2026-12-07):
+// bell only, never pushed, one row per person per day; same 7-day window.
+var BELL_RECENT_TYPES = ['room_add'];
 var BELL_PUSHED_START = '2026-12-07'; // Tracey: no older history, only from the day this went live
 function _bellPushedSince() {
   var d = new Date(Date.now() - BELL_PUSHED_DAYS * 864e5).toISOString().slice(0, 10);
@@ -11928,7 +11931,9 @@ function _bellPushedSince() {
 }
 function _isBellItem(n) {
   if (BELL_TYPES.indexOf(n.type) >= 0) return true;
-  return BELL_PUSHED_TYPES.indexOf(n.type) >= 0 && !!n.pushed_at && String(n.created_at) >= _bellPushedSince();
+  if (String(n.created_at) < _bellPushedSince()) return false;
+  if (BELL_RECENT_TYPES.indexOf(n.type) >= 0) return true;
+  return BELL_PUSHED_TYPES.indexOf(n.type) >= 0 && !!n.pushed_at;
 }
 function _bellItems() {
   return (state.notifications || []).filter(_isBellItem);
@@ -11989,7 +11994,8 @@ async function loadNotifications() {
         .order('created_at', { ascending: false }).limit(50),
       sb.from('notifications').select('*')
         .eq('user_id', state.user.id).is('dismissed_at', null)
-        .in('type', BELL_PUSHED_TYPES).not('pushed_at', 'is', null).gte('created_at', _bellPushedSince())
+        .or('type.in.(' + BELL_RECENT_TYPES.join(',') + '),and(type.in.(' + BELL_PUSHED_TYPES.join(',') + '),pushed_at.not.is.null)')
+        .gte('created_at', _bellPushedSince())
         .order('created_at', { ascending: false }).limit(50)
     ]);
     if (both[0].error) throw both[0].error;
@@ -12161,6 +12167,16 @@ window.openNotification = async function(id) {
   if (n.type === 'feedback') { openFeedbackInbox('open'); return; }
   if (n.type === 'report') { openReportsAdmin(); return; }
   // Someone joined your room: open that room's Lounge to say hi.
+  // Someone added shows: open their page (in the room you share).
+  if (n.type === 'room_add' && n.entity_id) {
+    var raBtn = document.getElementById('btab-living-room');
+    if (raBtn) showTab('living-room', raBtn);
+    setTimeout(async function() {
+      if (n.room_id && n.room_id !== state.currentRoomId) await enterLivingRoom(n.room_id);
+      showFriend(n.entity_id);
+    }, 40);
+    return;
+  }
   if (n.type === 'room_join' && n.room_id) {
     var rjBtn = document.getElementById('btab-living-room');
     if (rjBtn) showTab('living-room', rjBtn);
