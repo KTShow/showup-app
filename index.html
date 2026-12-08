@@ -6225,9 +6225,9 @@ function _lineupTotal() {
 function _renderLineupCount() {
   var n = _lineupTotal();
   if (!n) return;
-  var txt = 'All ' + n.toLocaleString('en-US') + ' shows on ShowUp, and how they’re rated';
-  var a = document.getElementById('lineup-sub'); if (a) a.textContent = txt + ', A to Z.';
-  var b = document.getElementById('lineup-card-sub'); if (b) b.textContent = txt;
+  var all = 'All ' + n.toLocaleString('en-US') + ' shows on ShowUp';
+  var a = document.getElementById('lineup-sub'); if (a) a.textContent = all + ', A to Z, and how they’re rated.';
+  var b = document.getElementById('lineup-card-sub'); if (b) b.textContent = all + ', and how they’re rated';
 }
 function renderLineup() {
   var el = document.getElementById('lineup-list');
