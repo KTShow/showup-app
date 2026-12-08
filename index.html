@@ -331,7 +331,8 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .lineup-letter:first-child{margin-top:0;}
 .lineup-az{position:fixed;top:50%;right:2px;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;height:min(520px, calc(100vh - 190px));width:24px;padding:4px 0;border-radius:12px;background:rgba(251,247,242,0.85);box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;}
 .lineup-az span{flex:1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--burnt);cursor:pointer;}
-.lineup-az span.off{color:var(--muted);opacity:0.4;}
+.lineup-az{overflow:hidden;}
+.lineup-az span{min-height:0;line-height:1;}
 @media (max-width:820px){#lineup-list.has-az{padding-right:22px;}}
 .lounge-replyto{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px;}
 .lounge-link{background:none;border:none;padding:0;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;}
@@ -1231,7 +1232,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <label class="login-label">Enter your email to get started</label>
           <input class="login-input" id="login-email" type="email" placeholder="you@example.com" />
           <button class="btn-magic" id="login-btn" onclick="handleMagicLink()">Pull up a chair &rarr;</button>
-          <div class="login-note" style="margin-bottom:-8px;">We'll send you a 6-digit code — no password needed.</div>
+          <div class="login-note" style="margin-bottom:-8px;">We'll send you a 6-digit code. No password needed.</div>
         </div>
         <div class="login-note">By continuing, you agree to our <a href="/terms.html" target="_blank" style="color:var(--burnt);">Terms of Use</a> and <a href="/privacy.html" target="_blank" style="color:var(--burnt);">Privacy Policy</a>.</div>
         <button type="button" onclick="showReviewerLogin()" style="display:block;margin:14px auto 0;background:none;border:none;font-family:var(--sans);font-size:13px;color:var(--muted);opacity:0.7;cursor:pointer;text-decoration:underline;">Reviewer sign-in</button>
@@ -1293,7 +1294,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <option value="" disabled selected>Select your age range...</option>
           <option>18-21</option><option>22-29</option><option>30-39</option><option>40-49</option><option>50-59</option><option>60-69</option><option>70+</option>
         </select>
-        <div class="ob-private">Private &mdash; never visible to others</div>
+        <div class="ob-private">Private, never visible to others</div>
       </div>
       <div class="ob-field">
         <label class="ob-label">Gender</label>
@@ -1301,7 +1302,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <option value="" disabled selected>Select...</option>
           <option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
         </select>
-        <div class="ob-private">Private &mdash; never visible to others</div>
+        <div class="ob-private">Private, never visible to others</div>
       </div>
       <button class="btn-join" onclick="completeOnboard()">Pull up a chair &rarr;</button>
       <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.5;">By joining ShowUp, you agree to our <a href="/terms.html" target="_blank" style="color:var(--burnt);">Terms of Use</a> and <a href="/privacy.html" target="_blank" style="color:var(--burnt);">Privacy Policy</a>.<br>All private data is never visible to other users.</div>
@@ -1333,7 +1334,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
   <div class="nav"><div class="nav-logo">ShowUp</div><div style="display:flex;align-items:center;gap:8px;"><button class="nav-back" onclick="backFromTellMore()">&#8592; Back</button></div></div>
   <div class="content" style="padding-top:20px;padding-bottom:100px;">
     <div class="page-title" style="font-family:var(--serif);font-weight:700;">Tell us a little more</div>
-    <div class="page-sub">Helps us make ShowUp more personal. All private &mdash; never visible to others.</div>
+    <div class="page-sub">Helps us make ShowUp more personal. All private, never visible to others.</div>
 
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);">
       <div class="ob-label" style="margin-bottom:12px;">What do you do for work? <span style="font-weight:400;text-transform:none;font-size:13px;color:var(--muted);">Pick 1</span></div>
@@ -1362,7 +1363,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
     </div>
 
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);">
-      <div class="ob-label" style="margin-bottom:4px;">What are your hobbies? <span style="font-weight:400;text-transform:none;font-size:13px;color:var(--muted);">Pick up to 7</span> <span id="hobby-limit-msg" style="display:none;font-weight:600;text-transform:none;font-size:13px;color:#C4622D;">You've picked 7 — remove one to swap it out</span></div>
+      <div class="ob-label" style="margin-bottom:4px;">What are your hobbies? <span style="font-weight:400;text-transform:none;font-size:13px;color:var(--muted);">Pick up to 7</span> <span id="hobby-limit-msg" style="display:none;font-weight:600;text-transform:none;font-size:13px;color:#C4622D;">You've picked 7. Remove one to swap it out</span></div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:10px;font-style:italic;">Active</div>
       <div class="pill-grid" style="margin-bottom:14px;">
         <button class="pill-btn" onclick="togglePill(this,'hobby')">Cycling</button>
@@ -1541,7 +1542,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-flame"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Hot Right Now</div>
-            <div class="tastemakers-banner-sub">Today's big shows &mdash; not the classics</div>
+            <div class="tastemakers-banner-sub">Today's big shows, not the classics</div>
           </div>
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
@@ -1560,7 +1561,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-feed"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">The Full Lineup</div>
-            <div class="tastemakers-banner-sub">Every show on ShowUp, and how it's rated</div>
+            <div class="tastemakers-banner-sub" id="lineup-card-sub">Every show on ShowUp, and how it's rated</div>
           </div>
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
@@ -1569,7 +1570,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-eye"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Browse All Rooms</div>
-            <div class="tastemakers-banner-sub">Admin view &mdash; read-only, every room in ShowUp</div>
+            <div class="tastemakers-banner-sub">Admin view: read-only, every room in ShowUp</div>
           </div>
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
@@ -1590,13 +1591,13 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       </div>
       <div id="full-lineup-view" style="display:none">
         <div class="page-title"><button class="nav-back" onclick="backFromFullLineupView()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>Hot Right Now</div>
-        <div class="page-sub">Current shows with a season out in the last year &mdash; what people are watching now.</div>
+        <div class="page-sub">Forget the classics, this is what is hot right now.</div>
         <div id="full-lineup-list"></div>
         <div id="full-lineup-detail-view" style="display:none"></div>
       </div>
       <div id="lineup-view" style="display:none">
         <div class="page-title"><button class="nav-back" onclick="backFromLineupView()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>The Full Lineup</div>
-        <div class="page-sub">Every show on ShowUp, A to Z, and how it's rated.</div>
+        <div class="page-sub" id="lineup-sub">Every show on ShowUp, A to Z, and how it's rated.</div>
         <div class="lr-search-wrap" id="lineup-search-wrap"><input type="text" id="lineup-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or platforms..." oninput="renderLineup();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('lineup-search')">&#10005;</button></div>
         <div id="lineup-list"></div>
         <div id="lineup-detail-view" style="display:none"></div>
@@ -1706,7 +1707,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <option value="" disabled selected>Select...</option>
           <option>18-21</option><option>22-29</option><option>30-39</option><option>40-49</option><option>50-59</option><option>60-69</option><option>70+</option>
         </select>
-        <div class="ob-private">Private &mdash; never visible to others</div>
+        <div class="ob-private">Private, never visible to others</div>
       </div>
       <div class="ob-field" style="margin-bottom:0">
         <label class="ob-label">Gender</label>
@@ -1714,7 +1715,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <option value="" disabled selected>Select...</option>
           <option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
         </select>
-        <div class="ob-private">Private &mdash; never visible to others</div>
+        <div class="ob-private">Private, never visible to others</div>
       </div>
     </div>
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:16px;box-shadow:var(--shadow);">
@@ -1783,7 +1784,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         </div>
         <div class="settings-row" id="settings-email-digest-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-mail"/></svg></span>
-          <span class="settings-row-label">Weekly email recap<span class="settings-row-sub">A Sunday email of comments you missed &mdash; sent only if phone alerts are off</span></span>
+          <span class="settings-row-label">Weekly email recap<span class="settings-row-sub">A Sunday email of comments you missed, sent only if phone alerts are off</span></span>
           <button type="button" class="switch" id="pref-email-digest" role="switch" aria-checked="true" aria-label="Weekly email recap" onclick="toggleNotifPref('email_digest')"></button>
         </div>
         <div class="settings-row" style="cursor:default;">
@@ -1902,7 +1903,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div style="padding:16px;">
           <div style="font-family:var(--serif);font-size:18px;color:var(--burnt);font-weight:700;margin-bottom:6px;">ShowUp</div>
           <div style="font-size:13px;color:var(--muted);line-height:1.6;">Your living room for great TV. Track what you're watching, save what's next, and share it all with your crowd. Good taste lives here.</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:12px;">Version 1.0 &mdash; Built with good taste.</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:12px;">Version 1.0. Built with good taste.</div>
         </div>
       </div>
     </div>
@@ -2065,7 +2066,7 @@ function renderTop5() {
   if (!list) return;
   var shows = state.user && state.user.top5 ? state.user.top5 : [];
   if (!shows.length) {
-    list.innerHTML = '<div style="font-size:13px;color:var(--muted);font-style:italic;">None added yet — add up to 5</div>';
+    list.innerHTML = '<div style="font-size:13px;color:var(--muted);font-style:italic;">None added yet. Add up to 5</div>';
     return;
   }
   list.innerHTML = shows.map(function(s, i) {
@@ -2117,7 +2118,7 @@ function renderBingedTop5() {
   }
   var shows = state.user && state.user.top5 ? state.user.top5 : [];
   if (!shows.length) {
-    list.innerHTML = '<div style="font-size:13px;color:var(--muted);font-style:italic;">None added yet — add up to 5</div>';
+    list.innerHTML = '<div style="font-size:13px;color:var(--muted);font-style:italic;">None added yet. Add up to 5</div>';
     return;
   }
   list.innerHTML = shows.map(function(s, i) {
@@ -2246,7 +2247,7 @@ window.openTastemakersModal = function() {
   var rows = buildTastemakersLeaderboard();
   var body = document.getElementById('tastemakers-list');
   if (!rows.length) {
-    body.innerHTML = '<div class="empty"><div class="empty-icon"></div>No accepted recommendations yet &mdash; be the first Tastemaker!</div>';
+    body.innerHTML = '<div class="empty"><div class="empty-icon"></div>No accepted recommendations yet. Be the first Tastemaker!</div>';
   } else {
     body.innerHTML = rows.map(function(r, i){
       var rank = i===0 ? '&#129351;' : i===1 ? '&#129352;' : i===2 ? '&#129353;' : (i+1)+'.';
@@ -2762,7 +2763,7 @@ window.submitCardCommentEdit = async function(btn, reactionId){
       + commentMenuBtnHTML('editCardComment(\''+reactionId+'\')', 'deleteCardComment(\''+reactionId+'\')');
   });
   try { await dbUpdateReaction(reactionId, text, sentiment); showToast('Comment updated.'); }
-  catch (e) { console.error('submitCardCommentEdit error:', e); showToast('Couldn’t save that — try again in a moment.'); }
+  catch (e) { console.error('submitCardCommentEdit error:', e); showToast('Couldn’t save that. Try again in a moment.'); }
 };
 
 // Delete one of YOUR comments straight from a show tile's comment preview.
@@ -2785,7 +2786,7 @@ window.deleteCardComment = async function(reactionId){
   var fdv = document.getElementById('friend-detail-view');
   if (fdv && fdv.style.display === 'block' && state.lastViewedFriend) { try { showFriend(state.lastViewedFriend); } catch (e) {} }
   try { await dbDeleteReaction(reactionId); showToast('Comment deleted.'); }
-  catch (e) { console.error('deleteCardComment error:', e); showToast('Couldn’t delete that — try again in a moment.'); }
+  catch (e) { console.error('deleteCardComment error:', e); showToast('Couldn’t delete that. Try again in a moment.'); }
 };
 
 // Jumps to this show's Show Talk detail panel from anywhere in the app.
@@ -3165,7 +3166,7 @@ function renderList(list) {
 function _renderListInner(list) {
   var el=document.getElementById(list+'-list');
   var items=state[list];
-  var emptyMsgs={watching:"Nothing on yet — add a show to get started.",watchlist:"Save your next binge.",watched:'No credits have rolled yet. Get watching.'};
+  var emptyMsgs={watching:"Nothing on yet. Add a show to get started.",watchlist:"Save your next binge.",watched:'No credits have rolled yet. Get watching.'};
   if(!items.length){el.innerHTML='<div class="empty"><div class="empty-icon"></div>'+emptyMsgs[list]+'</div>';return;}
 
   if (list === 'watched') {
@@ -3494,7 +3495,7 @@ window.toggleWatchNext = async function(sid) {
     console.error('[watchNext]', e);
     s.watchNext = !on;
     renderList('watchlist');
-    showToast('Couldn’t save that — try again.');
+    showToast('Couldn’t save that. Try again.');
   }
 };
 
@@ -3817,6 +3818,7 @@ async function showFindShows() {
   await _loadHotFreshness((_lgTrending || []).slice(0, 30));
   _findTried = true;
   _paintFindRows();
+  _renderLineupCount();
 }
 function _findPosterHTML(kind, i, s, sub) {
   var art = s.poster_path ? '<img src="https://image.tmdb.org/t/p/w185' + s.poster_path + '" alt="" loading="lazy" />' : '<span class="find-ph"></span>';
@@ -3974,7 +3976,7 @@ window.handleNewThisWeekAdd = function(idx){
   if(!item) return;
   var existing = findMyShowByTitle(item.title);
   if(existing){
-    showToast('Already on your list — '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
     return;
   }
   _currentShowDetails = {
@@ -4055,7 +4057,7 @@ function renderSharedTasteList(friendId){
   var friendFirstName = f ? f.name.split(' ')[0] : 'Them';
   var list = buildSharedTasteList(friendId);
   if (!list.length){
-    el.innerHTML = '<div class="empty"><div class="empty-icon"></div>No overlap yet &mdash; nothing you both have.</div>';
+    el.innerHTML = '<div class="empty"><div class="empty-icon"></div>No overlap yet. Nothing you both have.</div>';
     return;
   }
   el.innerHTML = list.map(function(s){
@@ -4071,8 +4073,8 @@ function renderSharedTasteList(friendId){
       +(s.platform?'<span class="rank-platform">'+escAttr(s.platform)+'</span>':'')
       +'</div></div>'
       +'<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;gap:12px;">'
-      +'<div><div style="color:var(--fig);font-weight:700;margin-bottom:2px;">You &mdash; '+escAttr(s.myStatus)+'</div>'+myR+'</div>'
-      +'<div style="text-align:right;"><div style="color:var(--burnt);font-weight:700;margin-bottom:2px;">'+escAttr(friendFirstName)+' &mdash; '+escAttr(s.theirStatus)+'</div>'+theirR+'</div>'
+      +'<div><div style="color:var(--fig);font-weight:700;margin-bottom:2px;">You: '+escAttr(s.myStatus)+'</div>'+myR+'</div>'
+      +'<div style="text-align:right;"><div style="color:var(--burnt);font-weight:700;margin-bottom:2px;">'+escAttr(friendFirstName)+': '+escAttr(s.theirStatus)+'</div>'+theirR+'</div>'
       +'</div></div>';
   }).join('');
 }
@@ -4226,7 +4228,7 @@ window.handlePlatformShowAdd = function(idx){
   var s=_platformShowsCache[idx];
   if(!s) return;
   var existing=findMyShowByTitle(s.title);
-  if(existing){ showToast('Already on your list — '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.'); return; }
+  if(existing){ showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.'); return; }
   _currentShowDetails = {
     tmdb_id: s.tmdb_id||null, title: s.title, poster_path: s.poster_path||null, platform: s.platform||null,
     genre: null, original_network: null, first_air_year: null,
@@ -4871,7 +4873,7 @@ function _roomCardHTML(r, single) {
   var posters = a.posters || [];
   var art = posters.length
     ? '<div class="rc-art">' + posters.map(function(p) { return '<img src="https://image.tmdb.org/t/p/w185' + p + '" alt="" loading="lazy" />'; }).join('') + '</div>'
-    : '<div class="rc-art rc-art-empty">Nothing on yet &mdash; add what you&rsquo;re watching</div>';
+    : '<div class="rc-art rc-art-empty">Nothing on yet. Add what you&rsquo;re watching</div>';
   var dots = (a.people || []).slice(0, 4).map(function(pp) {
     return '<span class="rc-dot" style="background:' + escAttr(pp.c) + '">' + escAttr((pp.n || '?').charAt(0).toUpperCase()) + '</span>';
   }).join('');
@@ -5282,7 +5284,7 @@ window.lookupAdd = function(id) {
   if (!s) return;
   var existing = findMyShowByTitle(s.title);
   if (existing) {
-    showToast('Already on your list — ' + (ADD_LIST_LABELS[existing.list] || 'My Lists') + '.');
+    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list] || 'My Lists') + '.');
     return;
   }
   var known = s.platform && s.platform !== 'None' ? s.platform : (_lookupPlatforms[s.tmdb_id] || null);
@@ -6018,7 +6020,7 @@ function renderFullLineup(){
   if (!_fullLineupListCache.length && _hotTab !== 'service' && _hotTab !== 'new') {
     el.innerHTML = q
       ? _notInListHTML(q, 'Hot Right Now')
-      : '<div class="empty"><div class="empty-icon"></div>Nothing to show right now &mdash; check back soon.</div>';
+      : '<div class="empty"><div class="empty-icon"></div>Nothing to show right now. Check back soon.</div>';
     return;
   }
   // Two tabs instead of one long scroll (people rarely got past 25 rows to
@@ -6216,6 +6218,17 @@ window.backFromLineupView = function() {
   document.getElementById('room-picker-view').style.display = 'block';
 };
 
+// Total shows on ShowUp, shown on the Full Lineup page and its Find Shows card.
+function _lineupTotal() {
+  return _lineupData ? (_lineupData.shows || []).filter(function(s){ return s.title; }).length : 0;
+}
+function _renderLineupCount() {
+  var n = _lineupTotal();
+  if (!n) return;
+  var txt = 'All ' + n.toLocaleString('en-US') + ' shows on ShowUp, and how they’re rated';
+  var a = document.getElementById('lineup-sub'); if (a) a.textContent = txt + ', A to Z.';
+  var b = document.getElementById('lineup-card-sub'); if (b) b.textContent = txt;
+}
 function renderLineup() {
   var el = document.getElementById('lineup-list');
   if (!el || !_lineupData) return;
@@ -6239,9 +6252,10 @@ function renderLineup() {
   var az = !q;
   var seen = {};
   el.classList.toggle('has-az', az);
+  _renderLineupCount();
   el.innerHTML = matchLabel + list.map(function(s, i){
     var L = _lineupLetter(s.title), head = '';
-    if (az && !seen[L]) { seen[L] = true; head = '<div class="lineup-letter" id="lineup-L-' + L + '">' + L + '</div>'; }
+    if (az && !seen[L]) { seen[L] = true; head = '<div id="lineup-L-' + L + '" style="scroll-margin-top:10px;"></div>'; }
     return head + '<div class="rank-card" onclick="showLineupDetail('+i+')">'
       + rankThumbHTML(s)
       + '<div class="rank-info">'
@@ -6254,7 +6268,7 @@ function renderLineup() {
       + '</div>';
   }).join('')
     + (az ? '<div class="lineup-az" id="lineup-az" aria-label="Jump to letter">'
-        + _LINEUP_LETTERS.map(function(L){ return '<span data-l="' + L + '"' + (seen[L] ? '' : ' class="off"') + '>' + L + '</span>'; }).join('')
+        + _LINEUP_LETTERS.map(function(L){ return '<span data-l="' + L + '">' + L + '</span>'; }).join('')
         + '</div>' : _beyondListHTML(q, list, 'The Full Lineup'));
   if (az) _wireLineupAZ();
 }
@@ -6272,6 +6286,10 @@ function _lineupJump(L){
     var h = document.getElementById('lineup-L-' + _LINEUP_LETTERS[i]);
     if (h){ window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 10); return; }
   }
+  for (i = _LINEUP_LETTERS.indexOf(L) - 1; i >= 0; i--){
+    var g = document.getElementById('lineup-L-' + _LINEUP_LETTERS[i]);
+    if (g){ window.scrollTo(0, g.getBoundingClientRect().top + window.scrollY - 10); return; }
+  }
 }
 
 // Wide screens: sit just right of the list instead of at the window edge.
@@ -6284,6 +6302,9 @@ function _placeLineupAZ(){
   var room = document.documentElement.clientWidth - right;
   var scale = (bar.getBoundingClientRect().width / bar.offsetWidth) || 1; // Text size zoom
   bar.style.right = room > 40 * scale ? Math.max(2, (room - 34 * scale) / scale) + 'px' : '2px';
+  // Letters shrink to fit a short window or a larger Text size, so none spill out of the box.
+  var fs = Math.max(7, Math.min(10, (bar.offsetHeight - 8) / _LINEUP_LETTERS.length * 0.75));
+  bar.querySelectorAll('span').forEach(function(s){ s.style.fontSize = fs + 'px'; });
 }
 window.addEventListener('resize', _placeLineupAZ);
 
@@ -6457,7 +6478,7 @@ window.handlePrimeTimeAdd = function(idx){
   if(!s)return;
   var existing=findMyShowByTitle(s.title);
   if(existing){
-    showToast('Already on your list — '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
     return;
   }
   _currentShowDetails = {
@@ -6552,7 +6573,7 @@ window.renameCurrentRoom = async function() {
 
 window.deleteCurrentRoom = async function() {
   if (!state.currentRoomId || !state.currentRoomIsOwner) return;
-  if (!await appConfirm('Delete "' + state.currentRoomName + '"? Everyone in it will lose this grouping — their own shows and ratings are untouched, they just won\'t see this room anymore. This can\'t be undone.')) return;
+  if (!await appConfirm('Delete "' + state.currentRoomName + '"? Everyone in it will lose this grouping. Their own shows and ratings are untouched; they just won\'t see this room anymore. This can\'t be undone.')) return;
   try {
     const { error } = await sb.rpc('delete_living_room', { p_room_id: state.currentRoomId });
     if (error) throw error;
@@ -6660,7 +6681,7 @@ function buildConversationsFeed(){
         if(inWindow(s.added_at)){
           var titleKey=(s.title||'').toLowerCase().trim();
           var isNewToRoom = titleKey && earliestByTitle[titleKey]===new Date(s.added_at).getTime();
-          addedPrefix = isNewToRoom ? '<span class="lg-old">&#127381; </span><b>New to the room</b> &mdash; ' : '';
+          addedPrefix = isNewToRoom ? '<span class="lg-old">&#127381; </span><b>New to the room:</b> ' : '';
           togetherF=_feedCommentWithAdd(s,s.added_at,f.id);
           if(!togetherF) events.push({type:'added',friendId:f.id,showId:s.id,text:addedPrefix+'<b>'+escAttr(f.name)+'</b> added '+escAttr(s.title),ts:s.added_at,isNew:isNew(s.added_at)});
         }
@@ -6928,7 +6949,7 @@ function renderShowTalk(){
   if(!list.length){
     el.innerHTML = q
       ? _notInListHTML(q, 'Show Talk yet')
-      : '<div class="empty"><div class="empty-icon"></div>No comments yet &mdash; be the first to say something about a show.</div>';
+      : '<div class="empty"><div class="empty-icon"></div>No comments yet. Be the first to say something about a show.</div>';
     return;
   }
   // Same row as Hot Right Now: the whole row opens the detail (Add lives
@@ -7084,7 +7105,7 @@ window.handleShowTalkAdd = function(idx){
   if(!s)return;
   var existing=findMyShowByTitle(s.title);
   if(existing){
-    showToast('Already on your list — '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
     return;
   }
   _currentShowDetails = {
@@ -7444,7 +7465,7 @@ function renderLounge(){
   if (posts.length) _loungeEnsureCatalog();
   if (!posts.length){
     list.innerHTML = '<div class="empty"><div class="empty-icon"></div>'
-      + (state.currentRoomIsAdminView ? 'Nothing in the Lounge yet.' : 'The Lounge is quiet — be the first to say something.')
+      + (state.currentRoomIsAdminView ? 'Nothing in the Lounge yet.' : 'The Lounge is quiet. Be the first to say something.')
       + '</div>';
     return;
   }
@@ -7607,7 +7628,7 @@ window.submitLoungePost = async function(){
     console.error('submitLoungePost error:', e);
     state.lounge.posts = state.lounge.posts.filter(function(x){ return x.id !== tmpId; });
     renderLounge();
-    showToast('Couldn’t post that — try again.');
+    showToast('Couldn’t post that. Try again.');
   }
 };
 
@@ -7661,7 +7682,7 @@ window.submitLoungeReply = async function(postId){
     console.error('submitLoungeReply error:', e);
     state.lounge.replies = state.lounge.replies.filter(function(x){ return x.id !== tmpId; });
     renderLounge();
-    showToast('Couldn’t send that reply — try again.');
+    showToast('Couldn’t send that reply. Try again.');
   }
 };
 
@@ -7774,7 +7795,7 @@ window.addFromFriendCard = function(showId){
   var s = found.show;
   var existing = findMyShowByTitle(s.title);
   if (existing) {
-    showToast('Already on your list — ' + (ADD_LIST_LABELS[existing.list]||'My Lists') + '.');
+    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list]||'My Lists') + '.');
     return;
   }
   _currentShowDetails = {
@@ -7817,7 +7838,7 @@ window.addFromFriendTop5 = function(friendId, idx){
   if (!s.title) return;
   var existing = findMyShow(s.title, s.tmdb_id);
   if (existing) {
-    showToast('Already on your list — ' + (ADD_LIST_LABELS[existing.list]||'My Lists') + '.');
+    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list]||'My Lists') + '.');
     return;
   }
   _currentShowDetails = {
@@ -7975,7 +7996,7 @@ window.sendRecommendation = async function(){
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function() {});
   } catch(e) {
     console.error('sendRecommendation error:', e);
-    showToast("Couldn't send — try again in a moment.");
+    showToast("Couldn't send. Try again in a moment.");
   }
 };
 
@@ -8020,7 +8041,7 @@ window.acceptRecommendation = async function(recId){
         renderList(existing.list);
       }
       renderList('watchlist');
-      showToast('Already had it — kept it in To Watch.');
+      showToast('Already had it, so it stays in To Watch.');
       await updateShowStatus(s.id, 'watchlist', { waiting_for_season:false, source:'recommendation', influenced_by:rec.from_user_id });
     } else {
       var row = await dbAddShow({ title:rec.title, platform:rec.platform||'None', status:'watchlist', dnf:false, source:'recommendation', influencedBy:rec.from_user_id, tmdb_id:rec.tmdb_id, poster_path:rec.poster_path });
@@ -8035,7 +8056,7 @@ window.acceptRecommendation = async function(recId){
     await sb.from('recommendations').update({ status:'added', resolved_at:new Date().toISOString() }).eq('id', recId);
   } catch(e) {
     console.error('acceptRecommendation error:', e);
-    showToast("Couldn't add — try again in a moment.");
+    showToast("Couldn't add. Try again in a moment.");
   }
 };
 
@@ -8188,7 +8209,7 @@ window.handleRankAdd = function(idx){
   if(!s)return;
   var existing=findMyShowByTitle(s.title);
   if(existing){
-    showToast('Already on your list — '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
     return;
   }
   _currentShowDetails = {
@@ -9683,7 +9704,7 @@ async function _showPickChoose(items, i, choice, rerender) {
     console.error('[firstShows] save error:', e);
     it.choice = prev;
     rerender();
-    showToast('Couldn’t save that — try again.');
+    showToast('Couldn’t save that. Try again.');
   }
   it.busy = false;
 }
@@ -9703,7 +9724,7 @@ async function _showPickRate(items, i, n, rerender) {
   rerender();
   if (!it.id) return; // first save still in flight; _showPickChoose applies it.rating when it lands
   try { await updateShowRating(it.id, it.rating); }
-  catch (e) { console.error('[firstShows] rate error:', e); it.rating = prev; rerender(); showToast('Couldn’t save that rating — try again.'); }
+  catch (e) { console.error('[firstShows] rate error:', e); it.rating = prev; rerender(); showToast('Couldn’t save that rating. Try again.'); }
 }
 
 // Search is optional and stays closed: after the easy taps, an open search box
@@ -10549,10 +10570,10 @@ function addConfirmSubtext(list, title, platform) {
   var existing = findMyShowByTitle(title);
   if (existing) {
     return existing.list === destList
-      ? 'Already in ' + destLabel + ' — update it?'
-      : 'Already in ' + ADD_LIST_LABELS[existing.list] + ' — move to ' + destLabel + '?';
+      ? 'Already in ' + destLabel + '. Update it?'
+      : 'Already in ' + ADD_LIST_LABELS[existing.list] + '. Move to ' + destLabel + '?';
   }
-  return 'Add to ' + destLabel + ' — ' + platform + '?';
+  return 'Add to ' + destLabel + ' (' + platform + ')?';
 }
 
 // Jumps straight to a show that's already on one of the three lists,
@@ -10565,7 +10586,7 @@ function goToExistingShow(existing) {
   var list = existing.list, showId = existing.show.id;
   showTab(list, document.getElementById(TAB_BTN_ID[list]));
   scrollToShowCard(showId);
-  showToast('Already in ' + (ADD_LIST_LABELS[list] || 'My Lists') + ' — here it is.');
+  showToast('Already in ' + (ADD_LIST_LABELS[list] || 'My Lists') + '. Here it is.');
 }
 
 // Tappable "On My List" badge on the discovery surfaces -> jump to that
@@ -11337,7 +11358,7 @@ window.toggleMuteFriend = async function(friendId) {
     f.muted = wasMuted;
     renderFriends();
     if (detailOpen) showFriend(friendId);
-    showToast("Couldn't save that — try again in a moment.");
+    showToast("Couldn't save that. Try again in a moment.");
   }
 };
 
@@ -12278,7 +12299,7 @@ window.toggleNotifPref = async function(key) {
     console.error('toggleNotifPref error:', e);
     state.notificationPrefs[key] = !next; // revert
     renderNotifPrefs();
-    showToast("Couldn't save that — try again in a moment.");
+    showToast("Couldn't save that. Try again in a moment.");
   }
 };
 
@@ -12576,7 +12597,7 @@ window.tmdbSelect = async function(prefix, idx) {
     if (pEl) { pEl.value = ''; resetPlatformOther(pId); }
     _tmdbPending = {};
     _clearDupHint(prefix);
-    showToast('Already in ' + (ADD_LIST_LABELS[curList] || 'this list') + ' — here it is.');
+    showToast('Already in ' + (ADD_LIST_LABELS[curList] || 'this list') + '. Here it is.');
     scrollToShowCard(mine.show.id, "It's on this list but I can't find the card.");
     return;
   }
@@ -12917,7 +12938,7 @@ function renderAlertsUI() {
         ? 'Know when your friends are talking shows' : 'Want an alert when friends comment?';
       document.getElementById('alerts-card-sub').textContent = mode === 'enable'
         ? 'Get an alert when someone in your Living Room comments on a show, or a show you follow gets a new season.'
-        : 'Add ShowUp to your Home Screen and open it from there — then you can turn on alerts.';
+        : 'Add ShowUp to your Home Screen and open it from there. Then you can turn on alerts.';
       var btn = document.getElementById('alerts-card-btn');
       btn.textContent = mode === 'enable' ? 'Turn on alerts' : 'Show me how';
       btn.onclick = mode === 'enable' ? enablePushAlerts : openInstallGuide;
@@ -12937,8 +12958,8 @@ function renderAlertsUI() {
     sbtn.style.display = 'none';
     if (!_nativePushPlugin()) sub.textContent = 'Update ShowUp to the newest version to turn these on';
     else if (_nativePushPerm === 'granted') sub.textContent = 'On';
-    else if (_nativePushPerm === 'denied') sub.textContent = 'Off — turn on in iPhone Settings → ShowUp → Notifications';
-    else { sub.textContent = 'Off — get a ping when friends comment or a new season drops'; sbtn.style.display = 'inline-block'; }
+    else if (_nativePushPerm === 'denied') sub.textContent = 'Off. Turn on in iPhone Settings → ShowUp → Notifications';
+    else { sub.textContent = 'Off. Get a ping when friends comment or a new season drops'; sbtn.style.display = 'inline-block'; }
     return;
   }
   var isPhone = _isIOSDevice() || /Android|Mobi/i.test(navigator.userAgent || '');
@@ -12952,8 +12973,8 @@ function renderAlertsUI() {
     if (Notification.permission === 'granted') sub.textContent = _isIOSDevice()
       ? 'On. Alerts vanish too fast? iPhone Settings → Notifications → ShowUp → Banner Style → Persistent'
       : 'On';
-    else if (Notification.permission === 'denied') sub.textContent = 'Blocked — allow notifications for ShowUp in your ' + where + '’s settings';
-    else { sub.textContent = 'Off — get a ping on this ' + where + ' when friends comment or a new season drops'; sbtn.style.display = 'inline-block'; }
+    else if (Notification.permission === 'denied') sub.textContent = 'Blocked. Allow notifications for ShowUp in your ' + where + '’s settings';
+    else { sub.textContent = 'Off. Get a ping on this ' + where + ' when friends comment or a new season drops'; sbtn.style.display = 'inline-block'; }
   } else if (_isIOSBrowserTab()) {
     sub.textContent = 'Add ShowUp to your Home Screen and open it from there to turn these on';
   } else {
@@ -12978,13 +12999,13 @@ window.enablePushAlerts = function() {
     try {
       await navigator.serviceWorker.register('/sw.js');
       await _subscribeThisDevice(await navigator.serviceWorker.ready);
-      showToast('Alerts are on — we’ll let you know when friends comment or a new season drops.');
+      showToast('Alerts are on. We’ll let you know when friends comment or a new season drops.');
       var r = await sb.auth.getSession();
       var token = r && r.data && r.data.session && r.data.session.access_token;
       if (token) fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ test: true }) }).catch(function() {});
     } catch (e) {
       console.error('enablePushAlerts error:', e);
-      showToast('Couldn’t turn on alerts — try again in a moment.');
+      showToast('Couldn’t turn on alerts. Try again in a moment.');
     }
   });
 };
@@ -13046,7 +13067,7 @@ function _wireNativePush(P) {
       try { localStorage.setItem(NATIVE_TOKEN_KEY, t.value); } catch (e) {}
       if (_nativePushJustEnabled) {
         _nativePushJustEnabled = false;
-        showToast('Alerts are on — we’ll let you know when friends comment or a new season drops.');
+        showToast('Alerts are on. We’ll let you know when friends comment or a new season drops.');
         var r = await sb.auth.getSession();
         var token = r && r.data && r.data.session && r.data.session.access_token;
         if (token) fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ test: true, native: true }) }).catch(function() {});
@@ -13055,7 +13076,7 @@ function _wireNativePush(P) {
   });
   P.addListener('registrationError', function(e) {
     console.error('native push registration error:', e);
-    if (_nativePushJustEnabled) { _nativePushJustEnabled = false; showToast('Couldn’t turn on alerts — try again in a moment.'); }
+    if (_nativePushJustEnabled) { _nativePushJustEnabled = false; showToast('Couldn’t turn on alerts. Try again in a moment.'); }
   });
   // Tapped an alert. The plugin holds the tap until we listen, so a cold
   // start from an alert lands here too.
@@ -13093,7 +13114,7 @@ async function _enableNativePush() {
     await P.register();
   } catch (e) {
     console.error('enableNativePush error:', e);
-    showToast('Couldn’t turn on alerts — try again in a moment.');
+    showToast('Couldn’t turn on alerts. Try again in a moment.');
   }
 }
 
@@ -13515,7 +13536,7 @@ window.copyInvite = function() {
 var OBJECTIONABLE_RE = /\b(n[i1]gg(er|a|ah|az|ers|as)|ch[i1]nks?|g[o0][o0]ks?|sp[i1]cs?|k[i1]kes?|wetbacks?|beaners?|ragheads?|towelheads?|f[a@]gg?[o0]ts?|f[a@]gs|trann(y|ies)|retards?|retarded|c[u*]nts?|cocksuckers?|motherfuckin|whores?|sluts?|blowjobs?|cumshots?|gangbangs?|porn(o|hub)?)\b/i;
 function _isObjectionable(text, what) {
   if (!text || !OBJECTIONABLE_RE.test(text)) return false;
-  showToast('Let’s keep it friendly — please edit your ' + (what || 'comment') + '.');
+  showToast('Let’s keep it friendly. Please edit your ' + (what || 'comment') + '.');
   return true;
 }
 
@@ -13578,7 +13599,7 @@ window.blockUser = async function(userId, name) {
     showToast(first + ' is blocked.');
   } catch (e) {
     console.error('blockUser error:', e);
-    showToast('Couldn’t block — try again in a moment.');
+    showToast('Couldn’t block. Try again in a moment.');
   }
 };
 
@@ -13596,7 +13617,7 @@ window.openBlockedList = async function() {
     }).join('') : '<div class="empty">You haven’t blocked anyone.</div>';
   } catch (e) {
     console.error('openBlockedList error:', e);
-    body.innerHTML = '<div class="empty">Couldn’t load the list — try again in a moment.</div>';
+    body.innerHTML = '<div class="empty">Couldn’t load the list. Try again in a moment.</div>';
   }
 };
 window.closeBlockedList = function() { document.getElementById('blocked-modal').classList.remove('active'); };
@@ -13609,7 +13630,7 @@ window.unblockUser = async function(userId) {
     openBlockedList();
   } catch (e) {
     console.error('unblockUser error:', e);
-    showToast('Couldn’t unblock — try again in a moment.');
+    showToast('Couldn’t unblock. Try again in a moment.');
   }
 };
 
@@ -13663,7 +13684,7 @@ window.submitReport = async function() {
     } catch (e2) {}
   } catch (e) {
     console.error('submitReport error:', e);
-    showToast('Couldn’t send the report — try again in a moment.');
+    showToast('Couldn’t send the report. Try again in a moment.');
   } finally {
     btn.disabled = false;
   }
@@ -13683,7 +13704,7 @@ window.suspendUser = async function(userId, name) {
     if (document.getElementById('reports-modal').classList.contains('active')) openReportsAdmin();
   } catch (e) {
     console.error('suspendUser error:', e);
-    showToast('Couldn’t suspend — ' + ((e && e.message) || 'try again in a moment.'));
+    showToast('Couldn’t suspend: ' + ((e && e.message) || 'try again in a moment.'));
   }
 };
 window.unsuspendUser = async function(userId, name) {
@@ -13695,7 +13716,7 @@ window.unsuspendUser = async function(userId, name) {
     loadSuspendedList();
   } catch (e) {
     console.error('unsuspendUser error:', e);
-    showToast('Couldn’t do that — try again in a moment.');
+    showToast('Couldn’t do that. Try again in a moment.');
   }
 };
 async function loadSuspendedList() {
@@ -13742,7 +13763,7 @@ window.openReportsAdmin = async function() {
     }).join('') : '<div class="empty">Nothing flagged right now.</div>';
   } catch (e) {
     console.error('openReportsAdmin error:', e);
-    body.innerHTML = '<div class="empty">Couldn’t load reports — try again in a moment.</div>';
+    body.innerHTML = '<div class="empty">Couldn’t load reports. Try again in a moment.</div>';
   }
 };
 window.closeReportsAdmin = function() { document.getElementById('reports-modal').classList.remove('active'); };
@@ -13755,7 +13776,7 @@ window.resolveReport = async function(id, action) {
     openReportsAdmin();
   } catch (e) {
     console.error('resolveReport error:', e);
-    showToast('Couldn’t do that — try again in a moment.');
+    showToast('Couldn’t do that. Try again in a moment.');
   }
 };
 
@@ -13807,7 +13828,7 @@ window.pickFeedbackShot = function(input) {
     _fbShot = c.toDataURL('image/jpeg', 0.75);
     _renderFeedbackShot();
   };
-  img.onerror = function() { URL.revokeObjectURL(url); showToast("Couldn't read that image — try another."); };
+  img.onerror = function() { URL.revokeObjectURL(url); showToast("Couldn't read that image. Try another."); };
   img.src = url;
 };
 
@@ -13843,7 +13864,7 @@ window.submitFeedback = async function() {
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function() {});
   } catch (e) {
     console.error('submitFeedback error:', e);
-    showToast("Couldn't send that — try again in a moment.");
+    showToast("Couldn't send that. Try again in a moment.");
   } finally {
     btn.disabled = false; btn.textContent = 'Send';
   }
@@ -13867,7 +13888,7 @@ window.openMembersAdmin = async function() {
     _loadAdminTeam();
   } catch (e) {
     console.error('get_admin_members error:', e);
-    document.getElementById('members-list').innerHTML = '<div class="empty">Couldn’t load members — try again in a moment.</div>';
+    document.getElementById('members-list').innerHTML = '<div class="empty">Couldn’t load members. Try again in a moment.</div>';
   }
 };
 // Team box (sql/add_admin_team.sql): George etc. -- when they were last in,
@@ -13997,7 +14018,7 @@ window.openFeedbackInbox = async function(status) {
     }).join('') : '<div class="empty">' + (_fbInboxStatus === 'open' ? 'Nothing open.' : 'Nothing marked done yet.') + '</div>';
   } catch (e) {
     console.error('openFeedbackInbox error:', e);
-    body.innerHTML = '<div class="empty">Couldn’t load feedback — try again in a moment.</div>';
+    body.innerHTML = '<div class="empty">Couldn’t load feedback. Try again in a moment.</div>';
   }
 };
 window.closeFeedbackInbox = function() { document.getElementById('feedback-inbox-modal').classList.remove('active'); };
@@ -14027,7 +14048,7 @@ window.setFeedbackStatus = async function(id, status) {
     if (list && !list.querySelector('.report-card')) list.innerHTML = '<div class="empty">' + (_fbInboxStatus === 'open' ? 'Nothing open.' : 'Nothing marked done yet.') + '</div>';
   } catch (e) {
     console.error('setFeedbackStatus error:', e);
-    showToast('Couldn’t update that — try again in a moment.');
+    showToast('Couldn’t update that. Try again in a moment.');
   }
 };
 
@@ -14062,7 +14083,7 @@ bootstrap();
 <div class="invite-modal-overlay" id="report-modal">
   <div class="invite-modal">
     <div class="invite-modal-title" id="report-title">Report</div>
-    <div class="invite-modal-sub">What’s wrong? Reports are private — the person won’t know who reported them.</div>
+    <div class="invite-modal-sub">What’s wrong? Reports are private. The person won’t know who reported them.</div>
     <div class="report-reasons">
       <label><input type="radio" name="report-reason" value="spam"> Spam</label>
       <label><input type="radio" name="report-reason" value="harassment"> Harassment or bullying</label>
@@ -14208,7 +14229,7 @@ bootstrap();
     <div class="invite-modal-title"><span id="rec-picker-lead">Recommend </span><span id="rec-picker-title"></span><span id="rec-picker-tail"></span></div>
     <div class="invite-modal-sub" id="rec-picker-sub">Who should see this? Tap as many as you want.</div>
     <div id="rec-picker-friends" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:200px;overflow-y:auto;"></div>
-    <textarea id="rec-picker-note" placeholder="Add a note (optional) — why they'd like it" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--sans);font-size:13px;color:var(--charcoal);resize:none;margin-bottom:14px;" rows="2"></textarea>
+    <textarea id="rec-picker-note" placeholder="Add a note (optional): why they'd like it" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--sans);font-size:13px;color:var(--charcoal);resize:none;margin-bottom:14px;" rows="2"></textarea>
     <div style="display:flex;gap:10px;">
       <button class="btn-invite-copy" id="rec-picker-send-btn" onclick="sendRecommendation()" style="flex:1;">Send</button>
       <button class="btn-invite-close" id="rec-picker-close-btn" onclick="closeRecommendPicker()" style="flex:1;">Cancel</button>
@@ -14220,7 +14241,7 @@ bootstrap();
 <div class="invite-modal-overlay" id="tastemakers-modal">
   <div class="invite-modal">
     <div class="invite-modal-title">Tastemakers</div>
-    <div class="invite-modal-sub">All-time leaderboard &mdash; recommendations your crowd accepted into Watching or To Watch.</div>
+    <div class="invite-modal-sub">All-time leaderboard: recommendations your crowd accepted into Watching or To Watch.</div>
     <div id="tastemakers-list" style="max-height:320px;overflow-y:auto;margin-bottom:14px;"></div>
     <button class="btn-invite-close" onclick="closeTastemakersModal()" style="width:100%;">Close</button>
   </div>
