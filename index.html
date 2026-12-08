@@ -1542,7 +1542,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-flame"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Hot Right Now</div>
-            <div class="tastemakers-banner-sub">Today's big shows, not the classics</div>
+            <div class="tastemakers-banner-sub">Shows with seasons out within the last year</div>
           </div>
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
@@ -5494,6 +5494,10 @@ async function loadPrimeTimeData() {
   return _primeTimeData || { shows: [], people: [] }; // a failed load isn't kept, so the next try can work
 }
 
+// Top lists pull shows with few ratings toward the ShowUp-wide average C, as if
+// each show started with 10 average ratings: score = (sum + 10*C) / (n + 10).
+var WEIGHT_PRIOR = 10;
+function _weightedScore(sum, n, C) { return (sum + WEIGHT_PRIOR * C) / (n + WEIGHT_PRIOR); }
 function buildPrimeTimeLeaderboard(data) {
   var peopleById = {};
   (data.people||[]).forEach(function(p){ peopleById[p.id] = p; });
@@ -5527,7 +5531,11 @@ function buildPrimeTimeLeaderboard(data) {
     var avg = s.ratings.reduce(function(a,b){ return a+b; }, 0) / s.ratings.length;
     return { title: s.title, platform: s.platform, avg: Math.round(avg*10)/10, count: s.ratings.length, poster_path: s.poster_path, tmdb_id: s.tmdb_id, raters: s.raters };
   });
-  list.sort(function(a,b){ return b.avg - a.avg || b.count - a.count; });
+  // Weighted (2026-12-08): many great ratings beat a few perfect ones. Needs the
+  // server's ShowUp-wide average (sql/weighted_top_lists.sql); plain average until then.
+  var C = Number(data.showup_avg);
+  if (C > 0) list.forEach(function(s){ s.score = _weightedScore(s.raters.reduce(function(a,r){ return a + r.rating; }, 0), s.count, C); });
+  list.sort(function(a,b){ return C > 0 ? (b.score - a.score || b.count - a.count) : (b.avg - a.avg || b.count - a.count); });
   return list.slice(0, 25);
 }
 
@@ -5712,16 +5720,17 @@ window.setHotService = function(name) { _hotSvc = name; renderFullLineup(); };
 
 async function loadFullLineupData() {
   if (_fullLineupData) return _fullLineupData;
-  var crowd = [], trending = [];
+  var crowd = [], trending = [], showupAvg = 0;
   await Promise.all([
     sb.rpc('get_hot_right_now').then(function(r) {
       if (r.error) throw r.error;
       crowd = (r.data && r.data.shows) || [];
+      showupAvg = Number(r.data && r.data.showup_avg) || 0;
     }).catch(function(e) { console.error('get_hot_right_now error:', e); }),
     _loadTrendingUS().then(function(t) { trending = t; })
       .catch(function(e) { console.error('trending error:', e); }),
   ]);
-  _fullLineupData = { shows: crowd, trending: trending };
+  _fullLineupData = { shows: crowd, trending: trending, showupAvg: showupAvg };
   return _fullLineupData;
 }
 
@@ -5999,7 +6008,14 @@ function _hotRow(s, i, rankLabel) {
 function renderFullLineup(){
   if (!_fullLineupData) return;
   var el = document.getElementById('full-lineup-list');
-  var crowd = (_fullLineupData.shows || []).slice(0, HOT_TOTAL);
+  // On ShowUp = top-rated CURRENT shows (season in the last year), ranked like
+  // Prime Time: at least 3 ratings, weighted score. 4.25 = ShowUp's average on
+  // 2026-12-08, used only until the server sends the live one.
+  var hotC = _fullLineupData.showupAvg || 4.25;
+  var crowd = (_fullLineupData.shows || []).filter(function(s) { return s.rating_count >= 3 && s.avg_rating != null; })
+    .map(function(s) { s._score = _weightedScore(Number(s.avg_rating) * s.rating_count, s.rating_count, hotC); return s; })
+    .sort(function(a, b) { return b._score - a._score || b.rating_count - a.rating_count; })
+    .slice(0, HOT_TOTAL);
   var byTmdb = {};
   (_fullLineupData.shows || []).forEach(function(s) { if (s.tmdb_id) byTmdb[s.tmdb_id] = s; });
   var trending = (_fullLineupData.trending || []).filter(_hotIsFresh).slice(0, HOT_TOTAL);
@@ -6076,7 +6092,7 @@ function renderFullLineup(){
       ? trending.map(function(s, j) { return _hotRow(s, crowd.length + j, j + 1); }).join('')
       : (q ? _notInListHTML(q, 'this Hot Right Now list') : '<div class="empty"><div class="empty-icon"></div>' + 'Trending list unavailable right now.' + '</div>');
   } else {
-    html += sub('What people on ShowUp added, finished or talked about in the last 30 days');
+    html += sub('Top-rated current shows on ShowUp');
     html += crowd.length
       ? crowd.map(function(s, i) { return _hotRow(s, i, i + 1); }).join('')
       : (q ? _notInListHTML(q, 'this Hot Right Now list') : '<div class="empty"><div class="empty-icon"></div>' + 'Nothing yet.' + '</div>');
