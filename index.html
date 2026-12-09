@@ -12210,7 +12210,18 @@ window.openNotification = async function(id) {
     if (raBtn) showTab('living-room', raBtn);
     setTimeout(async function() {
       if (n.room_id && n.room_id !== state.currentRoomId) await enterLivingRoom(n.room_id);
-      showFriend(n.entity_id);
+      await showFriend(n.entity_id);
+      // Go to the show itself: the most recent title this alert names
+      // (several adds in a day share one row; the last one is newest).
+      var raTitles = (n.meta && Array.isArray(n.meta.titles)) ? n.meta.titles : [];
+      var raTitle = String(raTitles[raTitles.length - 1] || '').trim().toLowerCase();
+      var raF = (state.friends || []).find(function(x) { return x.id === n.entity_id; });
+      if (raF && raTitle) {
+        var raShow = [].concat(raF.watching || [], raF.watchlist || [], raF.watched || [])
+          .find(function(s) { return String(s.title || '').trim().toLowerCase() === raTitle; });
+        if (raShow && !raShow.hidden) scrollToShowCard(raShow.id);
+        else showToast('That show is no longer on their lists.');
+      }
     }, 40);
     return;
   }
