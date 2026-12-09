@@ -82,16 +82,21 @@ function upcomingSeason(tmdb, releasedCount) {
   return { season_number: nx.season_number, air_date: nx.air_date };
 }
 
-// The episode that aired yesterday (US date, as TMDB lists it), if it's a
-// weekly follow-up episode rather than a premiere or a binge drop.
-function yesterdaysEpisode(tmdb) {
+// The latest episode, if it aired in the last 3 days (US date, as TMDB
+// lists it) and is a weekly follow-up episode rather than a premiere or a
+// binge drop. 3 days, not just yesterday: GitHub's daily timer runs hours
+// late and sometimes skips a whole day (Tracker S4 E9, aired 2026-12-06,
+// was missed because no run happened on 12-07). Repeats are prevented by
+// alreadyAlerted() below, not by the window.
+const EP_LOOKBACK_DAYS = 3;
+function recentEpisode(tmdb) {
   const ep = tmdb.last_episode_to_air;
   if (!ep || !ep.air_date || ep.episode_number <= 1) return null;
-  const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  if (ep.air_date !== y) return null;
+  const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  if (ep.air_date > day(1) || ep.air_date < day(EP_LOOKBACK_DAYS)) return null;
   const season = (tmdb.seasons || []).find((x) => x.season_number === ep.season_number);
   if (season && season.air_date === ep.air_date) return null; // whole season out at once
-  return { season_number: ep.season_number, episode_number: ep.episode_number };
+  return { season_number: ep.season_number, episode_number: ep.episode_number, air_date: ep.air_date };
 }
 
 function fmtDate(iso) {
@@ -215,7 +220,7 @@ async function main() {
     const count = released.length;
     const latest = released[released.length - 1];
     const upcoming = upcomingSeason(tmdb, count);
-    const newEp = yesterdaysEpisode(tmdb);
+    const newEp = recentEpisode(tmdb);
     checked++;
 
     // 3. Upsert the shared registry row.
@@ -318,11 +323,31 @@ async function main() {
     await sleep(120); // be polite to TMDB
   }
 
-  // 4c. New episodes: one notification per user per day. The dedup key is
-  //     the date (season_count = yyyymmdd), so a re-run never repeats it.
-  const dayKey = Number(new Date(Date.now() - 86400000).toISOString().slice(0, 10).replace(/-/g, ''));
+  // 4c. New episodes: one notification per user per run, combining their
+  //     shows. Each row lists the episodes it covered in meta.eps
+  //     ("tmdb:season:episode"), so the 3-day lookback never repeats one.
+  //     Older rows (before meta.eps) used season_count = the air date they
+  //     covered, so any episode aired that day counts as already sent.
+  const todayKey = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ''));
+  const since = new Date(Date.now() - (EP_LOOKBACK_DAYS + 3) * 86400000).toISOString();
+  const sentRows = newEpisodes.size
+    ? await sbGet(`notifications?select=user_id,season_count,meta&type=eq.new_episode&created_at=gte.${since}`)
+    : [];
+  const sentEps = new Set();
+  const legacyDays = new Set();
+  for (const r of sentRows) {
+    const eps = r.meta && Array.isArray(r.meta.eps) ? r.meta.eps : null;
+    if (eps) eps.forEach((k) => sentEps.add(`${r.user_id}|${k}`));
+    else if (r.season_count) legacyDays.add(`${r.user_id}|${r.season_count}`);
+  }
+  const epKey = (x) => `${x.show.tmdb_id}:${x.ep.season_number}:${x.ep.episode_number}`;
+  const alreadyAlerted = (userId, x) =>
+    sentEps.has(`${userId}|${epKey(x)}`) ||
+    legacyDays.has(`${userId}|${Number(x.ep.air_date.replace(/-/g, ''))}`);
   let episodeAlerts = 0;
-  for (const [userId, list] of newEpisodes) {
+  for (const [userId, all] of newEpisodes) {
+    const list = all.filter((x) => !alreadyAlerted(userId, x));
+    if (!list.length) continue;
     list.sort((a, b) => a.show.title.localeCompare(b.show.title));
     const first = list[0];
     const titles = list.map((x) => x.show.title);
@@ -339,8 +364,9 @@ async function main() {
           body,
           show_id: first.show.id,
           tmdb_id: first.show.tmdb_id,
-          season_count: dayKey,
+          season_count: todayKey,
           season_number: first.ep.season_number,
+          meta: { eps: list.map(epKey) },
           push_pending: true,
         },
         { ignoreDuplicates: true, onConflict: 'user_id,type,tmdb_id,season_count' }
