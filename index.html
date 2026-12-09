@@ -342,6 +342,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .lounge-reply+.lounge-reply{border-top:1px solid var(--border);}
 .conv-badge{background:var(--terra);color:white;font-size:11px;font-weight:800;padding:1px 7px;border-radius:10px;margin-left:2px;}
 .lr-search-wrap{margin-bottom:14px;position:relative;}
+.lr-search-jump{text-align:left;cursor:pointer;color:var(--muted);display:block;}
 .lr-search-input{width:100%;box-sizing:border-box;background:var(--cream);border:2px solid var(--border);border-radius:var(--radius);padding:10px 36px 10px 14px;font-family:var(--sans);font-size:14px;color:var(--charcoal);outline:none;}
 .lr-search-clear{display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted);padding:4px;line-height:1;}
 .lr-search-wrap.has-text .lr-search-clear{display:block;}
@@ -1532,6 +1533,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div class="textsize-tip rooms-only" id="textsize-tip" style="display:none;"><b>Want bigger text?</b><button type="button" class="tip-go" onclick="textSizeTip(true)">Show me</button><button type="button" class="tip-no" onclick="textSizeTip(false)">No thanks</button></div>
         <div class="page-title rooms-only"><span class="lg-old"></span>Your Living Rooms</div>
         <div class="page-sub rooms-only">Choose a room to enter, or start a new one.</div>
+        <div class="lr-search-wrap rooms-only"><button type="button" class="lr-search-input lr-search-jump" onclick="goFindSearch()"><svg class="lg-ico" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;opacity:.6;"><use href="#lg-search"/></svg>Search shows or friends</button></div>
         <div class="room-picker-grid rooms-only" id="room-picker-grid"></div>
         <div class="page-title find-only">Find Shows</div>
         <div class="page-sub find-only">Look anything up, or see what&rsquo;s hot and what ShowUp loves.</div>
@@ -1578,14 +1580,14 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div id="prime-time-view" style="display:none">
         <div class="page-title"><button class="nav-back" onclick="backFromPrimeTimeView()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>Prime Time</div>
         <div class="page-sub">Top-rated shows across all of ShowUp.</div>
-        <div class="lr-search-wrap" id="prime-time-search-wrap"><input type="text" id="prime-time-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or platforms..." oninput="renderPrimeTimeList();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('prime-time-search')">&#10005;</button></div>
+        <div class="lr-search-wrap" id="prime-time-search-wrap"><input type="text" id="prime-time-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderPrimeTimeList();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('prime-time-search')">&#10005;</button></div>
         <div id="prime-time-list-view"></div>
         <div id="prime-time-detail-view" style="display:none"></div>
       </div>
       <div id="showtalk-hub-view" style="display:none">
         <div class="page-title"><button class="nav-back" onclick="backFromShowTalkHub()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>Show Talk</div>
         <div class="page-sub">What your crowd's saying, across every room.</div>
-        <div class="lr-search-wrap" id="showtalk-hub-search-wrap"><input type="text" id="showtalk-hub-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or platforms..." oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-hub-search')">&#10005;</button></div>
+        <div class="lr-search-wrap" id="showtalk-hub-search-wrap"><input type="text" id="showtalk-hub-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-hub-search')">&#10005;</button></div>
         <div id="showtalk-hub-list"></div>
         <div id="showtalk-hub-detail-panel" style="display:none"></div>
       </div>
@@ -1598,7 +1600,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div id="lineup-view" style="display:none">
         <div class="page-title"><button class="nav-back" onclick="backFromLineupView()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>The Full Lineup</div>
         <div class="page-sub" id="lineup-sub">Every show on ShowUp, A to Z, and how it's rated.</div>
-        <div class="lr-search-wrap" id="lineup-search-wrap"><input type="text" id="lineup-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or platforms..." oninput="renderLineup();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('lineup-search')">&#10005;</button></div>
+        <div class="lr-search-wrap" id="lineup-search-wrap"><input type="text" id="lineup-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderLineup();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('lineup-search')">&#10005;</button></div>
         <div id="lineup-list"></div>
         <div id="lineup-detail-view" style="display:none"></div>
       </div>
@@ -1627,12 +1629,12 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="friends-grid" id="friends-grid"></div>
         </div>
         <div id="lr-picks-view" style="display:none">
-          <div class="lr-search-wrap" id="rankings-search-wrap"><input type="text" id="rankings-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows..." oninput="renderRankings();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('rankings-search')">&#10005;</button></div>
+          <div class="lr-search-wrap" id="rankings-search-wrap"><input type="text" id="rankings-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show" oninput="renderRankings();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('rankings-search')">&#10005;</button></div>
           <div id="rankings-list"></div>
           <div id="rank-detail-panel" style="display:none"></div>
         </div>
         <div id="lr-showtalk-view" style="display:none">
-          <div class="lr-search-wrap" id="showtalk-search-wrap"><input type="text" id="showtalk-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows..." oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-search')">&#10005;</button></div>
+          <div class="lr-search-wrap" id="showtalk-search-wrap"><input type="text" id="showtalk-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-search')">&#10005;</button></div>
           <div id="showtalk-list"></div>
           <div id="showtalk-detail-panel" style="display:none"></div>
         </div>
@@ -4500,6 +4502,8 @@ async function showFriend(id) {
   var dnfItems=(f.watched||[]).filter(function(x){return x.dnf;});
   var dnfKey='frv:'+f.id+':dnf';
   var dnfCollapsed=_collapsedSections[dnfKey]!==false;
+  // Name on each pinned plum bar ("George's To Watch") so you always know whose page this is.
+  var frvSecOwner = isSelf ? 'Your ' : escHtml(fFirst)+'&#39;s ';
   var backLabel = (_friendDetailReturn && _friendDetailReturn.label) || '← Back to Living Room';
   // One switch at the top for every category (the per-category ones stay).
   var anyFrvShows = onItems.length || seatItems.length || waitingItems.length || bingedItems.length || dnfItems.length;
@@ -4511,13 +4515,13 @@ async function showFriend(id) {
     +'<div><div style="font-family:var(--serif);font-size:20px;font-weight:700">'+roomTitle+'</div>'
     +cityLine+'</div></div>'
     +frvAllControls
-    +'<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Watching</div>'+frvSectionToggleControls(f.id,'on',onItems)+fGrouped(onItems,'w','on')
-    +'<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">To Watch</div>'+mustHTML+frvSectionToggleControls(f.id,'seat',seatItems)+fGrouped(seatItems,'wl','seat')
+    +'<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Watching</div>'+frvSectionToggleControls(f.id,'on',onItems)+fGrouped(onItems,'w','on')
+    +'<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'To Watch</div>'+mustHTML+frvSectionToggleControls(f.id,'seat',seatItems)+fGrouped(seatItems,'wl','seat')
   +(waitingItems.length
-    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Caught Up: Waiting for New Season</div>'+frvSectionToggleControls(f.id,'waiting',waitingItems)+fGrouped(waitingItems,'wl','waiting')
+    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Caught Up: Waiting for New Season</div>'+frvSectionToggleControls(f.id,'waiting',waitingItems)+fGrouped(waitingItems,'wl','waiting')
     : '')
   +(f.watched&&f.watched.length
-    ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">Binged</div>'+_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems)+fGrouped(bingedItems,'wd','binged')
+    ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Binged</div>'+_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems)+fGrouped(bingedItems,'wd','binged')
       +(dnfItems.length
         ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')">'+(dnfCollapsed?'&#9656;':'&#9662;')+' Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
           + '<div class="shows-grid">' + dnfItems.sort(function(a,b){return a.title.localeCompare(b.title);}).map(function(s){
@@ -4781,6 +4785,15 @@ window.clearAnnouncementBanner = async function(){
 // a new one, before the existing Your Crowd/Favorites/Show Talk/Conversations
 // view (unchanged underneath, just now scoped to state.currentRoomId).
 // ============================================================
+
+// Living Room "Search shows or friends" box: the real search lives on Find
+// Shows, so this just takes you there with the box ready to type in.
+window.goFindSearch = function() {
+  var b = document.getElementById('btab-find');
+  if (b) showTab('find', b);
+  var q = document.getElementById('room-picker-search');
+  if (q) { q.focus(); setTimeout(function() { q.focus(); window.scrollTo(0, 0); }, 120); }
+};
 
 async function showRoomPicker() {
   _friendDetailReturn = null;
@@ -5435,7 +5448,11 @@ window.backToRoomPicker = async function() {
     await markLoungeSeen();
     _loungeViewed = false;
   }
-  showRoomPicker();
+  // Admin looking through other people's rooms: go back to the All Rooms
+  // list (usually viewing several in a row), not the room picker alone.
+  var wasAdminView = state.currentRoomIsAdminView;
+  await showRoomPicker();
+  if (wasAdminView && state.user && state.user.isAdmin) openAdminRoomsModal();
 };
 
 // New rooms no longer let the creator pick a theme (removed 2026-08-13) --
