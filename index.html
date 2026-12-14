@@ -153,6 +153,7 @@ body{font-family:var(--sans);background:var(--sand);color:var(--charcoal);min-he
 .service-group.collapsed .shows-grid{display:none;}
 .svc-shelf{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-top:-4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
 .svc-shelf::-webkit-scrollbar{display:none;}
+.service-group:not(.collapsed) > .svc-shelf{display:none;}
 body.card-v2 .show-card .show-card-top,body.card-v2 .dnf-card .show-card-top{align-items:flex-start;flex-wrap:nowrap;gap:14px;}
 body.card-v2 .show-card .show-title,body.card-v2 .dnf-card .show-title{font-size:17px;font-weight:700;line-height:1.25;}
 body.card-v2 .card-friends-line{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.35;}
@@ -678,13 +679,13 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
    compared: stripe on a cream label everywhere; caps test = My List in small caps,
    Watching + Binged sentence case. Collapsed poster shelves 2/3 size.
    LIVE FOR EVERYONE 2026-11-17: small caps on all three tabs. */
-body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .service-divider-text{box-shadow:none;color:var(--burnt);text-transform:none;letter-spacing:0;font-size:17px;font-weight:800;padding:11px 14px;min-height:44px;box-sizing:border-box;}
-body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .service-count{color:var(--muted);opacity:1;font-weight:600;}
-body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .service-divider-text{background:var(--cream);border-left:6px solid var(--terra);border-radius:4px;}
-body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .service-divider-text{text-transform:uppercase;letter-spacing:0.08em;font-size:14px;}
-body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .service-count{margin-left:6px;}
-body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .svc-shelf-item{flex-basis:62px;width:62px;height:93px;border-radius:6px;}
-body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .svc-shelf-ph{font-size:10px;padding:4px;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched,#friend-detail-view) .service-divider-text{box-shadow:none;color:var(--burnt);text-transform:none;letter-spacing:0;font-size:17px;font-weight:800;padding:11px 14px;min-height:44px;box-sizing:border-box;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched,#friend-detail-view) .service-count{color:var(--muted);opacity:1;font-weight:600;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched,#friend-detail-view) .service-divider-text{background:var(--cream);border-left:6px solid var(--terra);border-radius:4px;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched,#friend-detail-view) .service-divider-text{text-transform:uppercase;letter-spacing:0.08em;font-size:14px;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched,#friend-detail-view) .service-count{margin-left:6px;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched,#friend-detail-view) .svc-shelf-item{flex-basis:62px;width:62px;height:93px;border-radius:6px;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched,#friend-detail-view) .svc-shelf-ph{font-size:10px;padding:4px;}
 body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .watch-next-header,body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-header{background:none;box-shadow:none;border-radius:0;color:var(--fig);padding:14px 2px 8px;min-height:44px;box-sizing:border-box;}
 body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .watch-next-header .wn-top,body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-header{font-family:var(--serif);font-size:22px;font-weight:800;text-transform:none;letter-spacing:-0.01em;}
 body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .watch-next-header .wn-top span,body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-header .service-count{color:var(--muted);opacity:1;font-size:14px;font-weight:600;letter-spacing:0;}
@@ -735,7 +736,7 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,bod
 .btn-hide.hidden{color:#c0392b;}
 .show-card.is-hidden,.dnf-card.is-hidden{opacity:0.45;border-style:dashed;}
 .hidden-badge{font-size:11px;font-weight:700;color:#c0392b;background:#fdecea;padding:1px 7px;border-radius:8px;margin-left:6px;vertical-align:middle;}
-.new-season-badge{font-size:11px;font-weight:700;color:#fff;background:var(--terra);padding:2px 8px;border-radius:8px;margin-left:6px;vertical-align:middle;cursor:pointer;}
+.new-season-badge{display:inline-block;white-space:nowrap;font-size:11px;font-weight:700;color:#fff;background:var(--terra);padding:2px 8px;border-radius:8px;margin-left:6px;vertical-align:middle;cursor:pointer;}
 .btn-delete-react{width:32px;height:32px;margin-left:6px;border-radius:50%;background:var(--cream);border:1.5px solid rgba(192,57,43,0.55);color:#c0392b;cursor:pointer;font-size:13px;padding:0;line-height:1;align-self:center;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
 .btn-delete-react:hover{background:#c0392b;color:#fff;}
 .btn-edit-react{width:32px;height:32px;margin-left:6px;border-radius:50%;background:var(--cream);border:1.5px solid var(--fig);color:var(--fig);cursor:pointer;font-size:14px;padding:0;line-height:1;align-self:center;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
@@ -877,6 +878,8 @@ html.native-cover .status-shield{display:block;position:fixed;top:0;left:0;right
 .fr-aligned .fr-individual > div{gap:3px !important;}
 .fr-aligned .fr-name{width:76px;min-width:76px;font-size:11px !important;font-weight:800 !important;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted) !important;}
 .fr-toggle-btn{flex-wrap:wrap;text-align:left;row-gap:2px;}
+.fr-sum-label{flex-basis:100%;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);}
+.fr-aligned .fr-chevron{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;}
 .fr-toggle-btn > span:last-child{white-space:nowrap;}
 .fr-name{display:inline-block;width:64px;min-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .rate-trigger{position:relative;display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:4px 0;min-height:32px;cursor:pointer;font-family:var(--sans);}
@@ -1169,7 +1172,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
 
 <!-- SHOW DETAILS MODAL -->
 <div id="sd-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:600;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;" onclick="if(event.target===this) closeShowDetails();">
-  <div style="background:white;border-radius:20px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.2);position:relative;">
+  <div style="background:var(--cream);border-radius:20px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.2);position:relative;">
     <button onclick="closeShowDetails()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">&#x2715;</button>
     <div id="sd-body" style="text-align:center;padding:30px 0;color:var(--muted);font-size:14px;">Loading...</div>
     <button id="sd-add-btn" onclick="openAddPicker()" style="display:none;width:100%;margin-top:18px;background:var(--terra);color:white;border:none;border-radius:10px;padding:12px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">+ Add to My Lists</button>
@@ -2581,10 +2584,13 @@ function friendRatingsHTML(title, excludeId, pool, roomView) {
   if(roomView) raters=raters.filter(function(r){ return r.name!=='You'; });
   if(!raters.length) return '';
   var avg=Math.round((raters.reduce(function(a,r){return a+r.rating;},0)/raters.length)*10)/10;
+  // 2026-12-14: the row says whose rating it is ("Friends"), not just a bare arrow.
   var summaryBtn='<button type="button" onclick="toggleFriendRatingsDisclosure(this)" class="fr-toggle-btn">'
-    + '<span class="fr-chevron">&#9656;</span>'
+    + (roomView
+        ? '<span class="fr-chevron"><span class="fr-arrow">&#9656;</span> Friends</span>'
+        : '<span class="fr-sum-label">Friends ('+raters.length+')</span><span class="fr-chevron">&#9656;</span>')
     + remoteStatic(Math.round(avg))
-    + '<span style="font-size:13px;color:var(--muted);">'+avg.toFixed(1)+' ('+raters.length+' friend'+(raters.length===1?'':'s')+')</span>'
+    + '<span style="font-size:13px;color:var(--muted);">'+avg.toFixed(1)+(roomView?' ('+raters.length+')':'')+'</span>'
     + '</button>';
   var individual='<div class="fr-individual" style="display:none;flex-direction:column;gap:3px;margin:6px 0 0 2px;">'
     + raters.map(function(r){
@@ -2597,7 +2603,7 @@ window.toggleFriendRatingsDisclosure = function(btn, id){
   var wrap = btn.closest('.fr-disclosure');
   if(!wrap) return;
   var indiv = wrap.querySelector('.fr-individual');
-  var chevron = wrap.querySelector('.fr-chevron');
+  var chevron = wrap.querySelector('.fr-arrow') || wrap.querySelector('.fr-chevron');
   var isOpen = indiv.style.display !== 'none';
   indiv.style.display = isOpen ? 'none' : 'flex';
   chevron.innerHTML = isOpen ? '&#9656;' : '&#9662;';
@@ -3125,6 +3131,8 @@ function _serviceShelfHTML(shows) {
 
 // Header counts on the own tabs: bare number under the quiet-headers preview,
 // "(n)" otherwise.
+// Shows with no service are stored as "None"; say it in words on headers.
+function _svcLabel(svc){ return svc === 'None' ? 'No service' : escAttr(svc); }
 function _ownCount(n){ return quietHeadsOn() ? String(n) : '('+n+')'; }
 // My List only, and only for people who've filled in Settings > My
 // services: a quiet note on a service header they don't have. (Watching is
@@ -3142,7 +3150,7 @@ function renderServiceGroup(key, svc, shows, list){
   var cardsHTML = isCollapsed ? '' : shows.map(function(s){ return buildCard(s,list); }).join('');
   return '<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'">'
     + '<div class="service-divider" onclick="toggleServiceSection(\''+key+'\')">'
-    + '<span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+svc+' <span class="service-count">'+_ownCount(shows.length)+'</span>'+_notYoursNote(svc, list)+'</span>'
+    + '<span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+_svcLabel(svc)+' <span class="service-count">'+_ownCount(shows.length)+'</span>'+_notYoursNote(svc, list)+'</span>'
     + '</div>'
     + (isCollapsed && shelfOn() ? _serviceShelfHTML(shows) : '')
     + '<div class="shows-grid">'+cardsHTML+'</div>'
@@ -3274,7 +3282,7 @@ function ownCardRatingsHTML(title, list, id, myRating, notWatchedYet) {
   var hasFriends = raters.length > 0;
   var avg = hasFriends ? Math.round((raters.reduce(function(a,r){return a+r.rating;},0)/raters.length)*10)/10 : null;
   var summaryInner = hasFriends
-    ? remoteStatic(Math.round(avg)) + '<span style="font-size:13px;color:var(--muted);">'+avg.toFixed(1)+' ('+raters.length+' friend'+(raters.length===1?'':'s')+')</span>'
+    ? remoteStatic(Math.round(avg)) + '<span style="font-size:13px;color:var(--muted);">'+avg.toFixed(1)+'</span>'
     : myRating
       ? remoteStatic(myRating) + '<span style="font-size:13px;color:var(--muted);">Your rating</span>'
       : '<span style="font-size:13px;color:var(--muted);">Not yet rated</span>';
@@ -3284,6 +3292,7 @@ function ownCardRatingsHTML(title, list, id, myRating, notWatchedYet) {
     : (notWatchedYet ? '' : '<button type="button" class="btn-rate-it" '+openSheet+'><svg class="lg-ico" aria-hidden="true"><use href="#lg-remote"/></svg>Rate it</button>');
   var isOpen = !!_openRatingDisclosures[id];
   var summaryBtn = '<button type="button" onclick="toggleFriendRatingsDisclosure(this,\''+id+'\')" class="fr-toggle-btn">'
+    + (hasFriends ? '<span class="fr-sum-label">Friends ('+raters.length+')</span>' : '')
     + '<span class="fr-chevron">'+(isOpen?'&#9662;':'&#9656;')+'</span>'
     + summaryInner
     + '</button>';
@@ -3296,6 +3305,8 @@ function ownCardRatingsHTML(title, list, id, myRating, notWatchedYet) {
   var individual = '<div class="fr-individual" style="display:'+(isOpen?'flex':'none')+';flex-direction:column;gap:3px;margin:6px 0 0 2px;">'+myRow+friendRows+'</div>';
   // Nothing to expand when you haven't rated and no friend has: the button says it all.
   if (rateItBtn && !hasFriends) return '<div class="fr-disclosure">'+rateItBtn+'</div>';
+  // Nobody has rated it and it's not yours to rate yet (To Watch): plain words, no arrow that opens nothing.
+  if (!hasFriends && !rateItBtn) return '<div class="fr-disclosure"><span style="font-size:13px;color:var(--muted);">Not yet rated</span></div>';
   return '<div class="fr-disclosure">'+(rateItBtn ? '<div class="fr-with-rate">'+summaryBtn+rateItBtn+'</div>' : summaryBtn)+individual+'</div>';
 }
 
@@ -3875,7 +3886,7 @@ function _recentBingedHTML(f) {
       return '<button type="button" class="find-poster" onclick="openShowDetails(' + parseInt(s.tmdb_id, 10) + (s.rating ? ', [{name:\'' + escAttr(who.replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\',rating:' + (parseFloat(s.rating) || 0) + '}]' : '') + ')">'
         + '<img src="https://image.tmdb.org/t/p/w185' + s.poster_path + '" alt="" loading="lazy" />'
         + '<span class="find-poster-title">' + escAttr(s.title) + '</span>'
-        + '<span class="find-poster-sub">' + (s.rating ? s.rating + ' of 5' : 'Not rated yet') + '</span></button>';
+        + '<span class="find-poster-sub">' + (s.rating ? remoteAvgLabel(String(s.rating)) : 'Not rated yet') + '</span></button>';
     }).join('') + '</div>';
 }
 
@@ -4266,7 +4277,7 @@ function renderFriends() {
     var myCounts=crewTileCounts(state.watching, state.watchlist, state.watched);
     selfTile='<div class="friend-card'+(lookOn()?' lg-row is-self':'')+'" onclick="showFriend(\''+state.user.id+'\')">'+(lookOn()?_lgMiniPosters(state.watching,state.watched):'')
       +'<div class="friend-top-row"><div class="friend-av" style="background:'+myColor+';font-weight:700;font-family:var(--sans);">'+(state.user.initials||'Y')+'</div><div class="friend-name">'+(lookOn()?'You':'YOU')+'</div></div>'
-      +'<div class="friend-count">'+myCounts.watching+' watching &middot; '+myCounts.list+' list &middot; '+myCounts.binged+' binged</div>'
+      +'<div class="friend-count">'+myCounts.watching+' watching &middot; '+myCounts.list+' to watch &middot; '+myCounts.binged+' binged</div>'
       +'</div>';
   }
   if (!state.friendsLoaded) {
@@ -4336,7 +4347,7 @@ function renderFriends() {
     return '<div class="friend-card'+(f.muted?' is-muted':'')+(lookOn()?' lg-row':'')+'" onclick="'+jump+'">'+(lookOn()?_lgMiniPosters(f.watching,f.watched):'')
       +'<div class="friend-top-row"><div class="friend-av" style="background:'+fColor+';font-weight:700;font-family:var(--sans);">'+fInitials+'</div><div class="friend-name">'+fFirst+(f.muted?'<span class="muted-badge">Muted</span>':'')+'</div></div>'
       +'<div class="friend-city">'+f.city+'</div>'
-      +'<div class="friend-count">'+fCounts.watching+' watching &middot; '+fCounts.list+' list &middot; '+fCounts.binged+' binged</div>'
+      +'<div class="friend-count">'+fCounts.watching+' watching &middot; '+fCounts.list+' to watch &middot; '+fCounts.binged+' binged</div>'
       +matchDetail
       +'</div>';
   }).join('')+(whoRatedHTML?'<div style="grid-column:1/-1;">'+whoRatedHTML+'</div>':'');
@@ -4421,7 +4432,7 @@ async function showFriend(id) {
       var key='frv:'+f.id+':'+sectionKey+':'+svc;
       var isCollapsed=_collapsedSections[key]!==false;
       if (flat) html+='<div><div class="shows-grid">'; else
-      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"><span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+svc+' <span class="service-count">('+groups[svc].length+')</span></span></div><div class="shows-grid">';
+      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"><span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+_svcLabel(svc)+' <span class="service-count">'+_ownCount(groups[svc].length)+'</span></span></div>'+(isCollapsed && shelfOn() ? _serviceShelfHTML(groups[svc].filter(function(x){return !x.hidden;})) : '')+'<div class="shows-grid">';
       groups[svc].sort(function(a,b){return a.title.localeCompare(b.title);}).forEach(function(s){
         var inpId='finp-'+lk+'-'+f.id+'-'+s.id;
         var reactToggle=commentBoxHTML(inpId, "submitFR('"+f.id+"','"+lk+"','"+s.id+"')");
@@ -5119,6 +5130,14 @@ function buildWhoRatedResults(q) {
   return results;
 }
 
+// Avatar color for a rater: their room color when they're in one of your
+// rooms (same as Your Crowd and Friends' Favorites), gray for Neighbors.
+function _personColor(id, isMe) {
+  if (isMe && state.user) return ROOMS[state.user.room||'tuscany'] ? ROOMS[state.user.room||'tuscany'].color : '#C4622D';
+  var f = id && ((state.allFriendsAcrossRooms||[]).find(function(x){return x&&x.id===id;}) || (state.friends||[]).find(function(x){return x&&x.id===id;}));
+  return f ? (ROOMS[f.room||'tuscany'] ? ROOMS[f.room||'tuscany'].color : (f.color||'#888')) : '#888';
+}
+
 function whoRatedRowHTML(r) {
   var jump = '';
   if (r.kind === 'friend') jump = 'jumpToFriendShow(\'' + r.id + '\',\'' + r.showId + '\',\'They have hidden this one from their room.\')';
@@ -5128,7 +5147,7 @@ function whoRatedRowHTML(r) {
     : r.name.split(' ').map(function(x) { return x[0] || ''; }).join('').toUpperCase();
   var ratingHTML = r.rating > 0 ? remoteStatic(r.rating) : '<span style="font-size:13px;color:var(--muted);">Not rated yet</span>';
   return '<div class="rank-detail-row' + (jump ? ' rank-detail-row-link' : '') + '"' + (jump ? ' onclick="' + jump + '"' : '') + '>'
-    + '<div class="rank-detail-av" style="background:#888">' + escAttr(initials) + '</div>'
+    + '<div class="rank-detail-av" style="background:' + (r.kind === 'neighbor' ? '#888' : _personColor(r.id, r.kind === 'me')) + '">' + escAttr(initials) + '</div>'
     + '<div class="rank-detail-name">' + (r.kind === 'friend' ? '<span class="name-pill">' + escAttr(r.name) + '</span>' : escAttr(r.name)) + '</div>'
     + ratingHTML
     + '<span class="rank-chev" style="font-size:18px;' + (jump ? '' : 'visibility:hidden;') + '">&rsaquo;</span></div>';
@@ -5946,13 +5965,21 @@ window.seenItRate = function(kind, idx, n) {
   else handleFullLineupAdd(idx);
 };
 
+// Button words match the row's badge: Caught Up and Didn't Finish are their
+// own places, not "On To Watch" / "On Binged".
+function _onListBtnLabel(mine) {
+  var sh = mine.show || {};
+  if (sh.dnf) return "Didn&#39;t Finish";
+  if (sh.waitingForSeason) return 'Caught Up';
+  return 'On ' + escAttr(ADD_LIST_LABELS[mine.list] || 'your list');
+}
 // The detail view's buttons: About this show + go to / add to your list.
 function rankDetailActionsHTML(s, addCall) {
   var mine = findMyShowByTitle(s.title);
   var html = '<div class="rank-detail-actions">';
   if (mine && mine.show && mine.show.id) {
     html += '<button type="button" class="rank-act-btn primary" onclick="jumpToOwnedShow(event,\''+mine.list+'\',\''+mine.show.id+'\')">'
-      + 'On ' + escAttr(ADD_LIST_LABELS[mine.list] || 'your list') + ' &rsaquo;</button>';
+      + _onListBtnLabel(mine) + ' &rsaquo;</button>';
   } else {
     html += '<button type="button" class="rank-act-btn primary" onclick="'+addCall+'">&#10133; Add to my list</button>';
   }
@@ -6474,7 +6501,7 @@ window.showPrimeTimeDetail = function(idx){
     // The whole row is the tap target for a friend (not just the name pill).
     var rowAttr = isLink ? ' class="rank-detail-row rank-detail-row-link" onclick="'+jump+'"' : ' class="rank-detail-row"';
     var nameHTML = isLink ? '<span class="name-pill">'+escAttr(r.name)+'</span>' : escAttr(r.name);
-    return '<div'+rowAttr+'><div class="rank-detail-av" style="background:#888">'+escAttr(r.initials||'?')+'</div><div class="rank-detail-name">'+nameHTML+'</div><div style="display:flex;gap:2px;">'+rR+'</div>'
+    return '<div'+rowAttr+'><div class="rank-detail-av" style="background:'+(r.isMe||r.inNetwork?_personColor(r.id,r.isMe):'#888')+'">'+escAttr(r.initials||'?')+'</div><div class="rank-detail-name">'+nameHTML+'</div><div style="display:flex;gap:2px;">'+rR+'</div>'
       +'<span class="rank-chev" style="font-size:18px;'+(isLink?'':'visibility:hidden;')+'">&rsaquo;</span></div>';
   }).join('');
   if(neighbors.length){
@@ -8235,7 +8262,7 @@ function showRankDetail(idx){
   }).join('');
   var thumb=detailPosterHTML(s);
   panel.style.display='block';
-  panel.innerHTML='<button class="rank-close" onclick="backToRankings()">\u2190 Back to rankings</button>'
+  panel.innerHTML='<button class="rank-close" onclick="backToRankings()">\u2190 Back to Friends\u2019 Favorites</button>'
     +'<div class="rank-detail">'
     +'<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:4px;">'
     +thumb
@@ -10619,7 +10646,7 @@ var ADD_LIST_LABELS = { watching: 'Watching', watchlist: 'To Watch', watched: 'B
 var ON_LIST_BADGE_ICONS = { watching: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-tv"/></svg>', watchlist: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-list"/></svg>', watched: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-remote"/></svg>', waiting: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-hourglass"/></svg>', dnf: '<svg class="lg-ico" aria-hidden="true"><use href="#lg-ban"/></svg>' };
 // <br> between the two words so a long label wraps under its own icon
 // instead of shoving the rest of the tile's content sideways.
-var ON_LIST_BADGE_LABELS = { watching: 'Watching', watchlist: 'My<br>List', watched: 'Binged', waiting: 'Caught<br>Up', dnf: "Didn't<br>Finish" };
+var ON_LIST_BADGE_LABELS = { watching: 'Watching', watchlist: 'To<br>Watch', watched: 'Binged', waiting: 'Caught<br>Up', dnf: "Didn't<br>Finish" };
 // The labels carry a hard <br> so they stack into the narrow fixed-width
 // rank-action-col on list rows. Pass oneLine on roomy placements (detail
 // panels, New This Week, platform search) to flatten that back to a
@@ -12782,7 +12809,8 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
       : (d.networks && d.networks.length ? d.networks[0].name : '');
     var seasonsBit = (!isDocFilm && d.number_of_seasons) ? (d.number_of_seasons + (d.number_of_seasons === 1 ? ' season' : ' seasons')) : '';
     var metaBits = [year, genre, network, seasonsBit, d.status].filter(Boolean).join(' • ');
-    var rating = d.vote_average ? '&#9733; ' + d.vote_average.toFixed(1) + '/10' : '';
+    // TMDB's own score, labeled so it isn't mistaken for a ShowUp remote rating.
+    var rating = d.vote_average ? 'TMDB ' + d.vote_average.toFixed(1) + '/10' : '';
     var cast = (d.credits && d.credits.cast) ? d.credits.cast.slice(0, 8) : [];
     var castHTML = cast.length
       ? '<div class="section-label" style="margin-top:18px;">Cast</div><div class="cast-scroll">'
@@ -12812,9 +12840,10 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
       + '<div style="flex:1;min-width:0;">'
       + '<div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--charcoal);margin-bottom:4px;">' + (d.name || '') + '</div>'
       + (metaBits ? '<div style="font-size:13px;color:var(--muted);margin-bottom:6px;">' + metaBits + '</div>' : '')
-      + (rating ? '<div style="font-size:13px;color:var(--burnt);font-weight:700;margin-bottom:8px;">' + rating + '</div>' : '')
-      + (d.overview ? '<div style="font-size:13px;color:var(--charcoal);line-height:1.5;">' + d.overview + '</div>' : '')
+      + (rating ? '<div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:8px;">' + rating + '</div>' : '')
       + '</div></div>'
+      // Description under the poster at full width (was squeezed beside it).
+      + (d.overview ? '<div style="font-size:13px;color:var(--charcoal);line-height:1.5;text-align:left;margin-top:14px;">' + d.overview + '</div>' : '')
       + friendRatingsHTML
       + castHTML;
     _currentShowDetails = {
