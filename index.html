@@ -723,8 +723,8 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,bod
 .btn-waiting{background:var(--sand);border:none;cursor:pointer;padding:6px 9px;font-size:15px;color:var(--fig);border-radius:7px;line-height:1;transition:all 0.2s;}
 .btn-waiting:hover{background:var(--fig);color:white;}
 .card-menu-wrap{position:relative;display:inline-flex;flex-shrink:0;}
-.btn-more{background:var(--sand);border:none;cursor:pointer;padding:6px 10px;font-size:16px;color:var(--charcoal);border-radius:7px;line-height:1;transition:all 0.2s;}
-.btn-more:hover{background:var(--fig);color:white;}
+.btn-more{background:transparent;border:none;cursor:pointer;padding:6px 10px;font-size:18px;font-weight:700;color:var(--muted);border-radius:50%;line-height:1;transition:all 0.2s;}
+.btn-more:hover{background:var(--sand);color:var(--charcoal);}
 .card-menu{position:absolute;top:100%;right:0;background:white;border:1px solid var(--border);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,0.12);z-index:300;display:none;margin-top:4px;min-width:190px;overflow:hidden;}
 .card-menu.open{display:block;}
 .card-menu-item{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:11px 14px;font-family:var(--sans);font-size:13px;color:var(--charcoal);cursor:pointer;white-space:nowrap;}
@@ -743,7 +743,7 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,bod
 .btn-edit-react:hover{background:var(--fig);color:#fff;}
 /* "..." menu on your own comments (Edit / Delete) -- one button instead of
    a pencil + X, everywhere comments appear. Menu floats above everything. */
-.btn-more-react{width:32px;height:32px;margin-left:6px;border-radius:50%;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:16px;font-weight:700;padding:0 0 6px;line-height:1;align-self:center;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
+.btn-more-react{width:32px;height:32px;margin-left:6px;border-radius:50%;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:18px;font-weight:700;padding:0;line-height:1;align-self:center;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}
 .comment-menu{position:fixed;z-index:400;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.18);padding:6px;display:flex;flex-direction:column;min-width:140px;}
 .comment-menu button{background:none;border:none;text-align:left;font-family:var(--sans);font-size:15px;color:var(--charcoal);padding:12px 14px;border-radius:8px;cursor:pointer;min-height:44px;}
 .comment-menu button:hover{background:var(--sand);}
@@ -828,17 +828,18 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,bod
    sitting in a row (remotes, card buttons, links) get the full 44 height
    but only half the gap sideways, so one never steals its neighbour's tap. */
 .nav-back,.back-btn,.rank-close,.btn-more-react,.btn-edit-react,.btn-delete-react,.notif-dismiss,
-.nav-settings,.nav-avatar,.alerts-card-later,.btn-react-toggle,.btn-remove-friend,.match-chip,
+.nav-settings,.nav-avatar,.alerts-card-later,.btn-react-toggle,.btn-remove-friend,.match-chip,.announcement-dismiss,.new-season-badge,
 .remote-btn,.btn-more,.btn-hide,.btn-remove,.lounge-link,.btn-send,.btn-cancel,.section-toggle-all span{position:relative;}
 .nav-back::before,.back-btn::before,.rank-close::before,.btn-more-react::before,.btn-edit-react::before,.btn-delete-react::before,
 .notif-dismiss::before,.lr-search-clear::before,.nav-settings::before,.nav-avatar::before,.nav-bell::before,.switch::before,
-.alerts-card-later::before,.btn-remove-friend::before{
+.alerts-card-later::before,.btn-remove-friend::before,.announcement-dismiss::before{
   content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);}
 .remote-btn::before{content:"";position:absolute;top:50%;left:-2px;right:-2px;height:max(100%,44px);transform:translateY(-50%);}
 .btn-more::before,.btn-hide::before,.btn-remove::before{content:"";position:absolute;top:50%;left:-3px;right:-3px;height:max(100%,44px);transform:translateY(-50%);}
 .lounge-link::before{content:"";position:absolute;top:50%;left:-6px;right:-6px;height:44px;transform:translateY(-50%);}
 .btn-send::before,.btn-cancel::before,.match-chip::before,.btn-react-toggle::before{content:"";position:absolute;top:50%;left:-3px;right:-3px;height:max(100%,44px);transform:translateY(-50%);}
 .section-toggle-all span::before{content:"";position:absolute;top:50%;left:-4px;right:-4px;height:44px;transform:translateY(-50%);}
+.new-season-badge::before{content:"";position:absolute;top:50%;left:-4px;right:-4px;height:44px;transform:translateY(-50%);}
 /* Rating remotes on tiles: a touch more room between them, so each is easier to hit. */
 .remote-btn{padding:0 1px;}
 
@@ -1608,7 +1609,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div id="lineup-detail-view" style="display:none"></div>
       </div>
       <div id="friends-view" style="display:none">
-        <div class="page-title"><button class="nav-back" onclick="backToRoomPicker()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span><span id="current-room-name">The Living Room</span><button id="rename-room-btn" onclick="renameCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Rename this room">&#9998;&#65049;</button><button id="delete-room-btn" onclick="deleteCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Delete this room" aria-label="Delete this room"><svg class="lg-ico" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;" aria-hidden="true"><use href="#lg-trash"/></svg></button><button id="leave-room-btn" onclick="leaveCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Leave this room"><span class="lg-old"></span>Leave Room</button><button id="report-room-btn" onclick="reportCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:10px;color:var(--muted);vertical-align:middle;" title="Report this room name">Report</button></div>
+        <div class="page-title"><button class="nav-back" onclick="backToRoomPicker()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span><span id="current-room-name">The Living Room</span><button id="rename-room-btn" onclick="renameCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Rename this room">&#9998;&#65049;</button><button id="delete-room-btn" onclick="deleteCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Delete this room" aria-label="Delete this room"><svg class="lg-ico" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;" aria-hidden="true"><use href="#lg-trash"/></svg></button><button id="leave-room-btn" onclick="leaveCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Leave this room"><span class="lg-old"></span>Leave Room</button><button id="report-room-btn" onclick="reportCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:10px;color:var(--muted);vertical-align:middle;" title="Report this room name">Report</button><button type="button" id="room-menu-btn" class="btn-more-react" aria-label="Room options" title="Room options" style="display:none;vertical-align:middle;" onclick="event.stopPropagation();openCommentMenu(this)">&#8942;</button></div>
         <div id="recommendations-banner"></div>
         <div class="lr-toggle">
           <button class="lr-toggle-btn active" id="toggle-crew" onclick="countTile('crew');switchLRView('crew')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-crowd"/></svg>Your Crowd<span class="toggle-sub">Who's watching what</span></button>
@@ -2669,12 +2670,12 @@ function _cprevTextHTML(name, text){
 function commentMenuBtnHTML(editCall, deleteCall){
   return '<button type="button" class="btn-more-react" aria-label="Edit or delete your comment" title="Edit or delete"'
     + ' data-edit="'+escAttr(editCall)+'" data-del="'+escAttr(deleteCall)+'"'
-    + ' onclick="event.stopPropagation();openCommentMenu(this)">&middot;&middot;&middot;</button>';
+    + ' onclick="event.stopPropagation();openCommentMenu(this)">&#8942;</button>';
 }
 // Same floating menu with any items: [{label, call, danger, confirm}].
 function itemMenuBtnHTML(items, aria){
   return '<button type="button" class="btn-more-react" aria-label="'+escAttr(aria||'More options')+'" title="'+escAttr(aria||'More options')+'"'
-    + ' data-items="'+escAttr(JSON.stringify(items))+'" onclick="event.stopPropagation();openCommentMenu(this)">&middot;&middot;&middot;</button>';
+    + ' data-items="'+escAttr(JSON.stringify(items))+'" onclick="event.stopPropagation();openCommentMenu(this)">&#8942;</button>';
 }
 window.openCommentMenu = function(btn){
   closeCommentMenu();
@@ -3975,7 +3976,7 @@ function renderNewThisWeekList(){
     var myOwnCopy = item.mine ? null : findMyShowByTitle(item.title);
     var addBtn = item.mine ? '' : (myOwnCopy
       ? onListBadgeHTML(myOwnCopy, null, true)
-      : '<button onclick="handleNewThisWeekAdd('+i+')" style="display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:2px 8px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">&#10133; Add</button>');
+      : '<button onclick="handleNewThisWeekAdd('+i+')" style="display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:2px 8px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Add</button>');
     return '<div class="show-card"><div class="show-card-top">'+thumb
       +'<div class="show-info"><div class="show-title">'+escAttr(item.title)+'</div>'
       +(item.platform?'<span class="rank-platform">'+escAttr(item.platform)+'</span>':'')
@@ -4154,7 +4155,7 @@ function renderShowsByPlatform(q){
     var mine = findMyShowByTitle(s.title);
     var addBtn = mine
       ? onListBadgeHTML(mine, 'display:inline-block;margin-top:4px;white-space:normal;', true)
-      : '<button onclick="event.stopPropagation();handlePlatformShowAdd('+i+')" style="display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:2px 8px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;margin-top:4px;">&#10133; Add</button>';
+      : '<button onclick="event.stopPropagation();handlePlatformShowAdd('+i+')" style="display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:2px 8px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;margin-top:4px;">+ Add</button>';
     return '<div class="friend-card">'+thumb
       +'<div class="friend-name" style="margin-top:6px;">'+escAttr(s.title)+'</div>'
       +'<div class="friend-city">'+escAttr(s.platform)+'</div>'
@@ -5441,14 +5442,19 @@ window.enterLivingRoom = async function(roomId, roomName, isOwner, isAdminView, 
   window.scrollTo(0, 0);
   var nameEl = document.getElementById('current-room-name');
   if (nameEl) nameEl.textContent = roomName + (isAdminView ? ' Admin View' : '');
-  var renameBtn = document.getElementById('rename-room-btn');
-  if (renameBtn) renameBtn.style.display = isOwner ? 'inline' : 'none';
-  var deleteBtn = document.getElementById('delete-room-btn');
-  if (deleteBtn) deleteBtn.style.display = isOwner ? 'inline' : 'none';
-  var leaveBtn = document.getElementById('leave-room-btn');
-  if (leaveBtn) leaveBtn.style.display = (isOwner || isAdminView) ? 'none' : 'inline';
-  var reportRoomBtn = document.getElementById('report-room-btn');
-  if (reportRoomBtn) reportRoomBtn.style.display = (isOwner || isAdminView) ? 'none' : 'inline';
+  // 2026-12-14: rename / delete / leave / report live in one room menu
+  // (the separate tiny icons sat right against the name; delete was 20pt).
+  ['rename-room-btn','delete-room-btn','leave-room-btn','report-room-btn'].forEach(function(id){
+    var b = document.getElementById(id); if (b) b.style.display = 'none';
+  });
+  var roomMenuBtn = document.getElementById('room-menu-btn');
+  if (roomMenuBtn) {
+    var roomItems = isAdminView ? []
+      : isOwner ? [{ label: 'Rename room', call: 'renameCurrentRoom()' }, { label: 'Delete room', call: 'deleteCurrentRoom()', danger: true }]
+      : [{ label: 'Leave room', call: 'leaveCurrentRoom()', danger: true }, { label: 'Report room name', call: 'reportCurrentRoom()' }];
+    roomMenuBtn.setAttribute('data-items', JSON.stringify(roomItems));
+    roomMenuBtn.style.display = roomItems.length ? 'inline-flex' : 'none';
+  }
   var inviteLink = document.getElementById('invite-someone-link');
   if (inviteLink) inviteLink.style.display = isAdminView ? 'none' : 'inline-flex';
   if (!isAdminView) countTile('room');
@@ -5981,7 +5987,7 @@ function rankDetailActionsHTML(s, addCall) {
     html += '<button type="button" class="rank-act-btn primary" onclick="jumpToOwnedShow(event,\''+mine.list+'\',\''+mine.show.id+'\')">'
       + _onListBtnLabel(mine) + ' &rsaquo;</button>';
   } else {
-    html += '<button type="button" class="rank-act-btn primary" onclick="'+addCall+'">&#10133; Add to my list</button>';
+    html += '<button type="button" class="rank-act-btn primary" onclick="'+addCall+'">+ Add to My Lists</button>';
   }
   return html + '</div>';
 }
