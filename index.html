@@ -4357,7 +4357,9 @@ function renderFriends() {
   crewGrid.innerHTML=(whoRatedHTML?'':selfTile)+sorted.map(function(f){
     var cL = (f.name||'').trim().charAt(0).toUpperCase(); if (!(cL >= 'A' && cL <= 'Z')) cL = '#';
     var crewHead = '';
-    if (crewAz && !crewSeen[cL]) { crewSeen[cL] = true; crewHead = '<div id="friends-grid-L-'+cL+'" style="grid-column:1/-1;height:0;scroll-margin-top:10px;"></div>'; }
+    // The letter's first tile carries the jump target (a separate full-width
+    // marker would break the two-column grid into rows).
+    if (crewAz && !crewSeen[cL]) { crewSeen[cL] = true; crewHead = ' id="friends-grid-L-'+cL+'"'; }
     var fRoom=f.room||'tuscany'; var fColor=ROOMS[fRoom]?ROOMS[fRoom].color:f.color;
     var fInitials=f.name.split(' ').map(function(x){return x[0];}).join('');
     var fFirst=f.name.split(' ')[0];
@@ -4367,7 +4369,7 @@ function renderFriends() {
       }).join('')+'</div>':'';
     var fCounts=crewTileCounts(f.watching, f.watchlist, f.watched);
     var jump=matches.length===1?'jumpToFriendShow(\''+f.id+'\',\''+matches[0].id+'\')':'showFriend(\''+f.id+'\')';
-    return crewHead+'<div class="friend-card'+(f.muted?' is-muted':'')+(lookOn()?' lg-row':'')+'" onclick="'+jump+'">'+(lookOn()?_lgMiniPosters(f.watching,f.watched):'')
+    return '<div'+crewHead+' class="friend-card'+(f.muted?' is-muted':'')+(lookOn()?' lg-row':'')+'" onclick="'+jump+'">'+(lookOn()?_lgMiniPosters(f.watching,f.watched):'')
       +'<div class="friend-top-row"><div class="friend-av" style="background:'+fColor+';font-weight:700;font-family:var(--sans);">'+fInitials+'</div><div class="friend-name">'+fFirst+(f.muted?'<span class="muted-badge">Muted</span>':'')+'</div></div>'
       +'<div class="friend-city">'+f.city+'</div>'
       +'<div class="friend-count">'+fCounts.watching+' watching &middot; '+fCounts.list+' to watch &middot; '+fCounts.binged+' binged</div>'
