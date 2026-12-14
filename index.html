@@ -3867,9 +3867,12 @@ function _recentBingedHTML(f) {
     .sort(function(a, b) { return new Date(b.added_at || b.addedAt || 0) - new Date(a.added_at || a.addedAt || 0); })
     .slice(0, 8);
   if (done.length < 2) return '';
+  // Tapping a poster opens the show panel WITH this person's rating, so
+  // you don't have to hunt for the card in Binged to see it.
+  var who = f.id === (state.user && state.user.id) ? 'You' : (f.name || '');
   return '<div style="font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px;">Recently binged</div>'
     + '<div class="find-row" style="margin:0 0 16px;">' + done.map(function(s) {
-      return '<button type="button" class="find-poster" onclick="openShowDetails(' + parseInt(s.tmdb_id, 10) + ')">'
+      return '<button type="button" class="find-poster" onclick="openShowDetails(' + parseInt(s.tmdb_id, 10) + (s.rating ? ', [{name:\'' + escAttr(who.replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\',rating:' + (parseFloat(s.rating) || 0) + '}]' : '') + ')">'
         + '<img src="https://image.tmdb.org/t/p/w185' + s.poster_path + '" alt="" loading="lazy" />'
         + '<span class="find-poster-title">' + escAttr(s.title) + '</span>'
         + '<span class="find-poster-sub">' + (s.rating ? s.rating + ' of 5' : 'Not rated yet') + '</span></button>';
