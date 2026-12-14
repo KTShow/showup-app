@@ -2692,15 +2692,22 @@ window.openCommentMenu = function(btn){
     return '<button type="button"'+(it.danger?' class="danger"':'')+' onclick="event.stopPropagation();closeCommentMenu();'+escAttr(call)+'">'+escAttr(it.label)+'</button>';
   }).join('');
   document.body.appendChild(m);
-  var top = r.bottom + 4;
-  if (top + m.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - m.offsetHeight - 4);
-  m.style.top = top + 'px';
+
   // Right edge lines up with the button; kept on screen at both edges
   // (a button near the left, like the room name menu, opens rightward).
-  var vw = document.documentElement.clientWidth || window.innerWidth;
-  var left = Math.min(r.right - m.offsetWidth, vw - m.offsetWidth - 8);
+  // Measured after placing, so it stays right under a page zoom too (desktop
+  // browsers with a larger Text size zoom the page; phones scale instead).
+  var vw = document.documentElement.getBoundingClientRect().width || window.innerWidth;
+  var vh = window.innerHeight;
   m.style.right = '';
-  m.style.left = Math.max(8, left) + 'px';
+  m.style.left = '0px';
+  m.style.top = '0px';
+  var mr = m.getBoundingClientRect(), z = (mr.width / (m.offsetWidth || mr.width)) || 1;
+  var want = Math.max(8, Math.min(r.right - mr.width, vw - mr.width - 8));
+  var wantTop = r.bottom + 4;
+  if (wantTop + mr.height > vh - 8) wantTop = Math.max(8, r.top - mr.height - 4);
+  m.style.left = ((want - mr.left) / z) + 'px';
+  m.style.top = ((wantTop - mr.top) / z) + 'px';
   setTimeout(function(){
     document.addEventListener('click', closeCommentMenu, { once: true });
     window.addEventListener('scroll', closeCommentMenu, { once: true, passive: true });
