@@ -2695,7 +2695,10 @@ window.openCommentMenu = function(btn){
   var top = r.bottom + 4;
   if (top + m.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - m.offsetHeight - 4);
   m.style.top = top + 'px';
+  m.style.left = '';
   m.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+  // A button near the left edge (room name menu): open to the right instead of off-screen.
+  if (r.right - m.offsetWidth < 8) { m.style.right = ''; m.style.left = Math.max(8, r.left) + 'px'; }
   setTimeout(function(){
     document.addEventListener('click', closeCommentMenu, { once: true });
     window.addEventListener('scroll', closeCommentMenu, { once: true, passive: true });
