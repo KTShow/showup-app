@@ -7028,19 +7028,24 @@ function renderShowTalk(){
     return;
   }
   // Same row as Hot Right Now: the whole row opens the detail (Add lives
-  // there). Sorted A to Z (buildShowTalk); plain number circles, no gold
+  // there). Sorted A to Z (buildShowTalk); no number circles (see count line), no gold
   // "top 3". Letter strip down the side on longer lists, like The Full Lineup.
   var az = !q && list.length >= 15;
   var azPre = ids.list + '-L-', azBar = ids.list.replace('-list', '-az'), seen = {};
   el.classList.toggle('has-az', az);
-  el.innerHTML=list.map(function(s,i){
+  // 2026-12-14 (Tracey): no 1-2-3 circles (it's A to Z, not a ranking); one
+  // count line on top says how many shows instead, like The Full Lineup.
+  var countLine = q ? '' : '<div style="font-size:13px;color:var(--muted);margin:0 0 10px 2px;">'
+    + list.length + (list.length===1?' show':' shows') + ' people are talking about in '
+    + (_showTalkHubMode || _showTalkScope==='all' ? 'your rooms' : 'this room') + ', A to Z.</div>';
+  el.innerHTML=countLine+list.map(function(s,i){
     var n=s.comments.length;
     var L=_lineupLetter(s.title), head='';
     if (az && !seen[L]) { seen[L]=true; head='<div id="'+azPre+L+'" style="scroll-margin-top:10px;"></div>'; }
     return head+'<div class="rank-card" onclick="showShowTalkDetail('+i+')">'
       +rankThumbHTML(s)
       +'<div class="rank-info">'
-      +'<div class="rank-title-text">'+rankNumHTML(i+1, false)+escAttr(s.title||'')+'</div>'
+      +'<div class="rank-title-text">'+escAttr(s.title||'')+'</div>'
       +(s.platform?'<div class="rank-meta-line"><span class="rank-platform">'+escAttr(s.platform)+'</span></div>':'')
       +rankScoreLineHTML(s.avgRating||null, n+' comment'+(n===1?'':'s'))
       +rankListBadgeHTML(s)
