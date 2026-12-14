@@ -333,7 +333,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .lineup-az span{flex:1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--burnt);cursor:pointer;}
 .lineup-az{overflow:hidden;}
 .lineup-az span{min-height:0;line-height:1;}
-@media (max-width:820px){#lineup-list.has-az{padding-right:22px;}}
+@media (max-width:820px){#lineup-list.has-az,#showtalk-list.has-az,#showtalk-hub-list.has-az{padding-right:22px;}}
 .lounge-replyto{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px;}
 .lounge-link{background:none;border:none;padding:0;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;}
 .lounge-link:hover{color:var(--burnt);}
@@ -1533,11 +1533,11 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div class="textsize-tip rooms-only" id="textsize-tip" style="display:none;"><b>Want bigger text?</b><button type="button" class="tip-go" onclick="textSizeTip(true)">Show me</button><button type="button" class="tip-no" onclick="textSizeTip(false)">No thanks</button></div>
         <div class="page-title rooms-only"><span class="lg-old"></span>Your Living Rooms</div>
         <div class="page-sub rooms-only">Choose a room to enter, or start a new one.</div>
-        <div class="lr-search-wrap rooms-only"><button type="button" class="lr-search-input lr-search-jump" onclick="goFindSearch()"><svg class="lg-ico" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;opacity:.6;"><use href="#lg-search"/></svg>Search shows or friends</button></div>
+        <div class="lr-search-wrap rooms-only"><button type="button" class="lr-search-input lr-search-jump" onclick="goFindSearch()"><svg class="lg-ico" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;opacity:.6;"><use href="#lg-search"/></svg>Search shows or services</button></div>
         <div class="room-picker-grid rooms-only" id="room-picker-grid"></div>
         <div class="page-title find-only">Find Shows</div>
         <div class="page-sub find-only">Look anything up, or see what&rsquo;s hot and what ShowUp loves.</div>
-        <div class="lr-search-wrap find-only"><input type="text" id="room-picker-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or friends" onfocus="loadAllRoomsSearchData()" oninput="renderRoomPickerSearch();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('room-picker-search')">&#10005;</button></div>
+        <div class="lr-search-wrap find-only"><input type="text" id="room-picker-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" onfocus="loadAllRoomsSearchData()" oninput="renderRoomPickerSearch();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('room-picker-search')">&#10005;</button></div>
         <div id="room-picker-search-results" class="find-only" style="display:none;"></div>
         <div id="lg-hub-rail" class="lg-rail-wrap find-only"></div>
         <div class="tastemakers-banner lg-hub-row find-only" onclick="openFullLineupView()" style="margin-bottom:16px;background:linear-gradient(135deg,#3b6e8f,#2c4f66);">
@@ -1620,7 +1620,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div id="tastemakers-banner-wrap"></div>
           <div id="room-ticker" class="room-ticker" style="display:none;" onclick="openNewThisWeekModal()" title="See what's new this week"></div>
           <div id="top5-banner-wrap"></div>
-          <div class="lr-search-wrap"><input type="text" id="crew-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or friends" onfocus="loadAllRoomsSearchData()" oninput="renderFriends();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('crew-search')">&#10005;</button></div>
+          <div class="lr-search-wrap"><input type="text" id="crew-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" onfocus="loadAllRoomsSearchData()" oninput="renderFriends();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('crew-search')">&#10005;</button></div>
           <div class="lg-crew-tools" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
             <button id="crew-platform-toggle" onclick="toggleCrewPlatformView()" style="background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:6px 12px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;"><span class="lg-old">&#128256; </span>Sort by Platform</button>
             <button type="button" id="invite-someone-link" class="invite-pill" onclick="openInviteModal()">+ Invite a Friend</button>
@@ -1629,12 +1629,12 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="friends-grid" id="friends-grid"></div>
         </div>
         <div id="lr-picks-view" style="display:none">
-          <div class="lr-search-wrap" id="rankings-search-wrap"><input type="text" id="rankings-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show" oninput="renderRankings();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('rankings-search')">&#10005;</button></div>
+          <div class="lr-search-wrap" id="rankings-search-wrap"><input type="text" id="rankings-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Find a show in this room" oninput="renderRankings();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('rankings-search')">&#10005;</button></div>
           <div id="rankings-list"></div>
           <div id="rank-detail-panel" style="display:none"></div>
         </div>
         <div id="lr-showtalk-view" style="display:none">
-          <div class="lr-search-wrap" id="showtalk-search-wrap"><input type="text" id="showtalk-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-search')">&#10005;</button></div>
+          <div class="lr-search-wrap" id="showtalk-search-wrap"><input type="text" id="showtalk-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Find a show in this room" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-search')">&#10005;</button></div>
           <div id="showtalk-list"></div>
           <div id="showtalk-detail-panel" style="display:none"></div>
         </div>
@@ -4303,7 +4303,8 @@ function renderFriends() {
   var matchedShowsByFriendId={};
   if(q) sorted=sorted.filter(function(f){
     var nameMatch=f.name.toLowerCase().indexOf(q)!==-1;
-    if(useWhoRated) return nameMatch;
+    // 2026-12-14 (Tracey): search is for shows + services, not people.
+    if(useWhoRated) return false;
     var matches=[];
     var lists=[f.watching,f.watchlist,f.watched];
     for(var i=0;i<lists.length;i++){
@@ -4318,7 +4319,7 @@ function renderFriends() {
     return nameMatch || matches.length>0;
   });
   if(q && !sorted.length && !whoRatedHTML){
-    document.getElementById('friends-grid').innerHTML=selfTile+'<div class="empty" style="grid-column:1/-1;"><div class="empty-icon"></div>No shows or friends match "'+escAttr(q)+'".</div>';
+    document.getElementById('friends-grid').innerHTML=selfTile+'<div class="empty" style="grid-column:1/-1;"><div class="empty-icon"></div>No shows match "'+escAttr(q)+'".</div>';
     updateConversationsBadge();
     return;
   }
@@ -4789,7 +4790,7 @@ window.clearAnnouncementBanner = async function(){
 // view (unchanged underneath, just now scoped to state.currentRoomId).
 // ============================================================
 
-// Living Room "Search shows or friends" box: the real search lives on Find
+// Living Room "Search shows or services" box: the real search lives on Find
 // Shows, so this just takes you there with the box ready to type in.
 window.goFindSearch = function() {
   var b = document.getElementById('btab-find');
@@ -5351,15 +5352,15 @@ function renderRoomPickerSearch() {
     // Show titles are answered by the who-rated cards; people below are
     // name matches only, with no title chips repeating the cards.
     whoRatedHTML = whoRatedResultsHTML(q);
-    list = list.filter(function(person) { return person.name.toLowerCase().indexOf(q) !== -1; });
-    list.forEach(function(person) { person.matches = []; });
+    // 2026-12-14 (Tracey): search is for shows + services, not people.
+    list = [];
   }
   _allRoomsSearchCache = list;
   var matchLabel = platformQuery
     ? '<div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Showing: <b style="color:var(--burnt);">' + matchedPlatformNames(q).map(escAttr).join(', ') + '</b></div>'
     : '';
   if (!list.length) {
-    resultsEl.innerHTML = whoRatedHTML || (matchLabel + '<div class="empty"><div class="empty-icon"></div>No shows or people match "' + escAttr(q) + '".</div>');
+    resultsEl.innerHTML = whoRatedHTML || (matchLabel + '<div class="empty"><div class="empty-icon"></div>No shows match "' + escAttr(q) + '".</div>');
     return;
   }
   resultsEl.innerHTML = matchLabel + '<div class="friends-grid">' + list.map(function(person, pi) {
@@ -6319,23 +6320,27 @@ function _lineupLetter(title){
 }
 
 // Jump to a letter's heading (or the next letter that has shows).
-function _lineupJump(L){
+function _lineupJump(L, pre){
+  pre = pre || 'lineup-L-';
   var i = _LINEUP_LETTERS.indexOf(L);
   for (; i >= 0 && i < _LINEUP_LETTERS.length; i++){
-    var h = document.getElementById('lineup-L-' + _LINEUP_LETTERS[i]);
+    var h = document.getElementById(pre + _LINEUP_LETTERS[i]);
     if (h){ window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 10); return; }
   }
   for (i = _LINEUP_LETTERS.indexOf(L) - 1; i >= 0; i--){
-    var g = document.getElementById('lineup-L-' + _LINEUP_LETTERS[i]);
+    var g = document.getElementById(pre + _LINEUP_LETTERS[i]);
     if (g){ window.scrollTo(0, g.getBoundingClientRect().top + window.scrollY - 10); return; }
   }
 }
 
 // Wide screens: sit just right of the list instead of at the window edge.
 // (Measured, not calc'd from 100vw -- the Text size setting scales the page.)
-function _placeLineupAZ(){
-  var bar = document.getElementById('lineup-az');
-  var list = document.getElementById('lineup-list');
+// Shared by The Full Lineup and Show Talk (room + hub), each with its own ids.
+var _AZ_SETS = [['lineup-az','lineup-list'],['showtalk-az','showtalk-list'],['showtalk-hub-az','showtalk-hub-list']];
+function _placeLineupAZ(barId, listId){
+  if (!barId) { _AZ_SETS.forEach(function(a){ _placeLineupAZ(a[0], a[1]); }); return; }
+  var bar = document.getElementById(barId);
+  var list = document.getElementById(listId);
   if (!bar || !list || !list.offsetWidth) return;
   var right = list.getBoundingClientRect().right;
   var room = document.documentElement.clientWidth - right;
@@ -6345,17 +6350,18 @@ function _placeLineupAZ(){
   var fs = Math.max(7, Math.min(10, (bar.offsetHeight - 8) / _LINEUP_LETTERS.length * 0.75));
   bar.querySelectorAll('span').forEach(function(s){ s.style.fontSize = fs + 'px'; });
 }
-window.addEventListener('resize', _placeLineupAZ);
+window.addEventListener('resize', function(){ _placeLineupAZ(); });
 
-function _wireLineupAZ(){
-  var bar = document.getElementById('lineup-az');
+function _wireLineupAZ(barId, listId, pre){
+  barId = barId || 'lineup-az';
+  var bar = document.getElementById(barId);
   if (!bar) return;
-  _placeLineupAZ();
+  _placeLineupAZ(barId, listId || 'lineup-list');
   var last = null;
   function pick(x, y){
     var t = document.elementFromPoint(x, y);
     var L = t && t.getAttribute && t.getAttribute('data-l');
-    if (L && L !== last){ last = L; _lineupJump(L); }
+    if (L && L !== last){ last = L; _lineupJump(L, pre); }
   }
   bar.addEventListener('touchstart', function(e){ last = null; var t = e.touches[0]; pick(t.clientX, t.clientY); e.preventDefault(); }, { passive: false });
   bar.addEventListener('touchmove', function(e){ var t = e.touches[0]; pick(t.clientX, t.clientY); e.preventDefault(); }, { passive: false });
@@ -6949,7 +6955,10 @@ function buildShowTalk(){
     if(s.ratings.length){ s.avgRating=Math.round((s.ratings.reduce(function(a,b){return a+b;},0)/s.ratings.length)*10)/10; s.ratingCount=s.ratings.length; }
     else { s.avgRating=null; s.ratingCount=0; }
   });
-  list.sort(function(a,b){return a.title.toLowerCase().localeCompare(b.title.toLowerCase());});
+  // A to Z ignoring a leading The / A / An ("The Bear" under B), same as
+  // The Full Lineup, so the letter strip lands on the right shows.
+  function stKey(t){ return t.toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/^[^a-z0-9]+/, ''); }
+  list.sort(function(a,b){return stKey(a.title).localeCompare(stKey(b.title));});
   return list;
 }
 
@@ -6992,11 +7001,16 @@ function renderShowTalk(){
     return;
   }
   // Same row as Hot Right Now: the whole row opens the detail (Add lives
-  // there). Plain number circles -- this is sorted by conversation, not
-  // rating, so no gold "top 3" numbers.
+  // there). Sorted A to Z (buildShowTalk); plain number circles, no gold
+  // "top 3". Letter strip down the side on longer lists, like The Full Lineup.
+  var az = !q && list.length >= 15;
+  var azPre = ids.list + '-L-', azBar = ids.list.replace('-list', '-az'), seen = {};
+  el.classList.toggle('has-az', az);
   el.innerHTML=list.map(function(s,i){
     var n=s.comments.length;
-    return '<div class="rank-card" onclick="showShowTalkDetail('+i+')">'
+    var L=_lineupLetter(s.title), head='';
+    if (az && !seen[L]) { seen[L]=true; head='<div id="'+azPre+L+'" style="scroll-margin-top:10px;"></div>'; }
+    return head+'<div class="rank-card" onclick="showShowTalkDetail('+i+')">'
       +rankThumbHTML(s)
       +'<div class="rank-info">'
       +'<div class="rank-title-text">'+rankNumHTML(i+1, false)+escAttr(s.title||'')+'</div>'
@@ -7006,7 +7020,11 @@ function renderShowTalk(){
       +'</div>'
       +'<span class="rank-chev">&rsaquo;</span>'
       +'</div>';
-  }).join('') + beyondHTML;
+  }).join('') + beyondHTML
+    + (az ? '<div class="lineup-az" id="'+azBar+'" aria-label="Jump to letter">'
+        + _LINEUP_LETTERS.map(function(L){ return '<span data-l="' + L + '">' + L + '</span>'; }).join('')
+        + '</div>' : '');
+  if (az) _wireLineupAZ(azBar, ids.list, azPre);
 }
 
 var _showTalkScrollY = 0;
