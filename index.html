@@ -92,6 +92,14 @@ html{scroll-padding-top:calc(var(--safe-top) + var(--nav-h) + 8px);}
 /* Arrow-only back buttons next to page titles: a true circle. */
 .page-title .nav-back{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:18px;vertical-align:middle;}
 .nav-back:active,.back-btn:active,.rank-close:active{transform:scale(0.95);}
+/* One back style everywhere (2026-12-14, audit #1): plain plum "‹ Name" at
+   the top left, naming the screen it returns to, like an iPhone app. */
+.bk{position:relative;display:flex;align-items:center;gap:3px;background:none;border:none;box-shadow:none;border-radius:0;padding:0 10px 0 0;margin:0 0 6px -3px;min-height:36px;width:auto;height:auto;max-width:100%;color:var(--fig);font-family:var(--sans);font-size:16px;font-weight:600;line-height:1;cursor:pointer;text-align:left;}
+.bk::before{content:"";position:absolute;left:-6px;right:0;top:50%;height:44px;transform:translateY(-50%);}
+.bk-chev{font-size:28px;font-weight:400;line-height:0.8;margin-top:-3px;}
+.bk-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.page-title .bk{font-family:var(--sans);}
+.frv-namebar .bk{margin:0 auto 0 -3px;min-height:30px;font-size:15px;}
 /* Tap feedback: see the pointerdown handler near _placeLineupAZ. The grey
    flash iOS adds on its own is a web-page tell, so it's off. */
 html{-webkit-tap-highlight-color:transparent;}
@@ -1599,34 +1607,34 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         </div>
       </div>
       <div id="prime-time-view" style="display:none">
-        <div class="page-title"><button class="nav-back" onclick="backFromPrimeTimeView()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>Prime Time</div>
+        <div class="page-title"><button type="button" class="bk" id="bk-prime" onclick="backFromPrimeTimeView()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Find Shows</span></button><span class="lg-old"></span>Prime Time</div>
         <div class="page-sub">Top-rated shows across all of ShowUp.</div>
         <div class="lr-search-wrap" id="prime-time-search-wrap"><input type="text" id="prime-time-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderPrimeTimeList();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('prime-time-search')">&#10005;</button></div>
         <div id="prime-time-list-view"></div>
         <div id="prime-time-detail-view" style="display:none"></div>
       </div>
       <div id="showtalk-hub-view" style="display:none">
-        <div class="page-title"><button class="nav-back" onclick="backFromShowTalkHub()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>Show Talk</div>
+        <div class="page-title"><button type="button" class="bk" id="bk-stalk" onclick="backFromShowTalkHub()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Find Shows</span></button><span class="lg-old"></span>Show Talk</div>
         <div class="page-sub">What your crowd's saying, across every room.</div>
         <div class="lr-search-wrap" id="showtalk-hub-search-wrap"><input type="text" id="showtalk-hub-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-hub-search')">&#10005;</button></div>
         <div id="showtalk-hub-list"></div>
         <div id="showtalk-hub-detail-panel" style="display:none"></div>
       </div>
       <div id="full-lineup-view" style="display:none">
-        <div class="page-title"><button class="nav-back" onclick="backFromFullLineupView()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>Hot Right Now</div>
+        <div class="page-title"><button type="button" class="bk" id="bk-hot" onclick="backFromFullLineupView()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Find Shows</span></button><span class="lg-old"></span>Hot Right Now</div>
         <div class="page-sub">Trending on ShowUp and across the US.</div>
         <div id="full-lineup-list"></div>
         <div id="full-lineup-detail-view" style="display:none"></div>
       </div>
       <div id="lineup-view" style="display:none">
-        <div class="page-title"><button class="nav-back" onclick="backFromLineupView()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span>The Full Lineup</div>
+        <div class="page-title"><button type="button" class="bk" id="bk-lineup" onclick="backFromLineupView()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Find Shows</span></button><span class="lg-old"></span>The Full Lineup</div>
         <div class="page-sub" id="lineup-sub">Every show on ShowUp, A to Z, and how it's rated.</div>
         <div class="lr-search-wrap" id="lineup-search-wrap"><input type="text" id="lineup-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderLineup();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('lineup-search')">&#10005;</button></div>
         <div id="lineup-list"></div>
         <div id="lineup-detail-view" style="display:none"></div>
       </div>
       <div id="friends-view" style="display:none">
-        <div class="page-title"><button class="nav-back" onclick="backToRoomPicker()" style="margin-right:6px;">&#8592;</button><span class="lg-old"></span><span id="current-room-name">The Living Room</span><button id="rename-room-btn" onclick="renameCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Rename this room">&#9998;&#65049;</button><button id="delete-room-btn" onclick="deleteCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Delete this room" aria-label="Delete this room"><svg class="lg-ico" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;" aria-hidden="true"><use href="#lg-trash"/></svg></button><button id="leave-room-btn" onclick="leaveCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Leave this room"><span class="lg-old"></span>Leave Room</button><button id="report-room-btn" onclick="reportCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:10px;color:var(--muted);vertical-align:middle;" title="Report this room name">Report</button><button type="button" id="room-menu-btn" class="btn-more-react" aria-label="Room options" title="Room options" style="display:none;vertical-align:middle;" onclick="event.stopPropagation();openCommentMenu(this)">&#8942;</button></div>
+        <div class="page-title"><button type="button" class="bk" id="bk-room" onclick="backToRoomPicker()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Living Rooms</span></button><span class="lg-old"></span><span id="current-room-name">The Living Room</span><button id="rename-room-btn" onclick="renameCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Rename this room">&#9998;&#65049;</button><button id="delete-room-btn" onclick="deleteCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Delete this room" aria-label="Delete this room"><svg class="lg-ico" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;" aria-hidden="true"><use href="#lg-trash"/></svg></button><button id="leave-room-btn" onclick="leaveCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:6px;color:var(--muted);vertical-align:middle;" title="Leave this room"><span class="lg-old"></span>Leave Room</button><button id="report-room-btn" onclick="reportCurrentRoom()" style="display:none;background:none;border:none;cursor:pointer;font-size:14px;margin-left:10px;color:var(--muted);vertical-align:middle;" title="Report this room name">Report</button><button type="button" id="room-menu-btn" class="btn-more-react" aria-label="Room options" title="Room options" style="display:none;vertical-align:middle;" onclick="event.stopPropagation();openCommentMenu(this)">&#8942;</button></div>
         <div id="recommendations-banner"></div>
         <div class="lr-toggle">
           <button class="lr-toggle-btn active" id="toggle-crew" onclick="countTile('crew');switchLRView('crew')"><span class="toggle-icon lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-crowd"/></svg>Your Crowd<span class="toggle-sub">Who's watching what</span></button>
@@ -1687,10 +1695,10 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
   <div class="nav">
     <div class="nav-logo">ShowUp</div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <button class="nav-back" onclick="backFromProfile()">&#8592; Back</button>
     </div>
   </div>
   <div class="content" style="padding-top:20px;">
+    <button type="button" class="bk" id="bk-profile" onclick="backFromProfile()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Back</span></button>
     <div class="page-title" style="font-family:var(--serif);font-weight:700;">Your Seat</div>
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);">
       <div class="ob-row" style="margin-bottom:14px">
@@ -1756,10 +1764,10 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
   <div class="nav">
     <div class="nav-logo">ShowUp</div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <button class="nav-back" onclick="backFromSettings()">&#8592; Back</button>
     </div>
   </div>
   <div class="content" style="padding-top:20px;padding-bottom:100px;">
+    <button type="button" class="bk" id="bk-settings" onclick="backFromSettings()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Back</span></button>
     <div class="page-title" style="font-family:var(--serif);font-weight:700;">Settings</div>
 
     <div class="settings-section">
@@ -4422,14 +4430,14 @@ function captureFriendDetailReturn(){
   if (_isShown('friend-detail-view')) return;
   var scrollY = window.scrollY;
   if (_isShown('prime-time-view')) {
-    _friendDetailReturn = { kind:'prime-time', detailIdx: _isShown('prime-time-detail-view') ? _primeTimeDetailIdx : null, scrollY:scrollY, label:'← Back to Prime Time' };
+    _friendDetailReturn = { kind:'prime-time', detailIdx: _isShown('prime-time-detail-view') ? _primeTimeDetailIdx : null, scrollY:scrollY, label:'Prime Time' };
   } else if (_isShown('showtalk-hub-view')) {
-    _friendDetailReturn = { kind:'showtalk-hub', detailIdx: _isShown('showtalk-hub-detail-panel') ? _showTalkDetailIdx : null, scrollY:scrollY, label:'← Back to Show Talk' };
+    _friendDetailReturn = { kind:'showtalk-hub', detailIdx: _isShown('showtalk-hub-detail-panel') ? _showTalkDetailIdx : null, scrollY:scrollY, label:'Show Talk' };
   } else if (_isShown('room-picker-view')) {
     var inFind = document.getElementById('tab-living-room').classList.contains('find-mode');
-    _friendDetailReturn = { kind:'room-picker', scrollY:scrollY, label: inFind ? '← Back to Find Shows' : '← Back to Your Living Rooms' };
+    _friendDetailReturn = { kind:'room-picker', scrollY:scrollY, label: inFind ? 'Find Shows' : 'Living Rooms' };
   } else if (_isShown('friends-view')) {
-    _friendDetailReturn = { kind:'room', subView:_currentLRView, scrollY:scrollY, label:'← Back to Living Room' };
+    _friendDetailReturn = { kind:'room', subView:_currentLRView, scrollY:scrollY, label: state.currentRoomName || 'Living Room' };
   } else {
     _friendDetailReturn = null;
   }
@@ -4563,13 +4571,14 @@ async function showFriend(id) {
   var dnfCollapsed=_collapsedSections[dnfKey]!==false;
   // Name on each pinned plum bar ("George's To Watch") so you always know whose page this is.
   var frvSecOwner = isSelf ? 'Your ' : escHtml(fFirst)+'&#39;s ';
-  var backLabel = (_friendDetailReturn && _friendDetailReturn.label) || '← Back to Living Room';
+  var backLabel = (_friendDetailReturn && _friendDetailReturn.label) || state.currentRoomName || 'Living Room';
+  var backLink = '<button type="button" class="bk" onclick="backToFriends()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">'+escHtml(backLabel)+'</span></button>';
   // One switch at the top for every category (the per-category ones stay).
   var anyFrvShows = onItems.length || seatItems.length || waitingItems.length || bingedItems.length || dnfItems.length;
   var frvAllControls = anyFrvShows
-    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar"><span onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
+    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar">'+backLink+'<span onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
     : '';
-  dv.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><button class="back-btn" style="white-space:nowrap;margin-bottom:0;" aria-label="'+escAttr(backLabel.replace(/^← */,''))+'" onclick="backToFriends()">'+escAttr(backLabel.replace(/^← *Back to */,'‹ '))+'</button><div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
+  dv.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'+(anyFrvShows ? '<span></span>' : backLink)+'<div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
     +'<div class="friend-header"><div class="friend-header-av" style="background:'+fColor+';font-size:18px;font-weight:700;font-family:var(--sans);">'+fInitials+'</div>'
     +'<div><div style="font-family:var(--serif);font-size:20px;font-weight:700">'+roomTitle+'</div>'
     +cityLine+'</div></div>'
@@ -4614,7 +4623,7 @@ async function showFriend(id) {
         : '')
     : '')
   + top5HTML
-  + '<div style="margin-top:24px;text-align:center;"><button class="back-btn" onclick="backToFriends()">'+escAttr(backLabel)+'</button></div>';
+  ;
   if (!_rerender) window.scrollTo(0, 0);
   requestAnimationFrame(updateFriendSectionLabel); // a re-render mid-page keeps "Sam's To Watch"
 }
@@ -6396,6 +6405,30 @@ function _lineupLetter(title){
 }
 
 // Jump to a letter's heading (or the next letter that has shows).
+// Back links name the screen they return to; a few change with what's open
+// (a show opened inside Prime Time reads "‹ Prime Time", the list reads
+// "‹ Find Shows"). Re-checked whenever something shows or hides.
+function _refreshBackLabels(){
+  var lr = document.getElementById('tab-living-room');
+  var hub = lr && lr.classList.contains('find-mode') ? 'Find Shows' : 'Living Rooms';
+  function set(id, txt){ var b = document.getElementById(id); var t = b && b.querySelector('.bk-txt'); if (t && t.textContent !== txt) t.textContent = txt; }
+  set('bk-prime', _isShown('prime-time-detail-view') ? 'Prime Time' : hub);
+  set('bk-stalk', _isShown('showtalk-hub-detail-panel') ? 'Show Talk' : hub);
+  set('bk-hot', _isShown('full-lineup-detail-view') ? 'Hot Right Now' : hub);
+  set('bk-lineup', _isShown('lineup-detail-view') ? 'The Full Lineup' : hub);
+  set('bk-room', state.currentRoomIsAdminView ? 'All Rooms' : 'Living Rooms');
+  var tab = document.querySelector('.nav-tab.active .nav-tab-label');
+  var tabName = tab ? tab.textContent.trim() : 'Back';
+  set('bk-settings', tabName);
+  set('bk-profile', state.profileFrom === 'settings' ? 'Settings' : tabName);
+}
+(function(){
+  var queued = false;
+  new MutationObserver(function(){
+    if (queued) return; queued = true;
+    requestAnimationFrame(function(){ queued = false; try { _refreshBackLabels(); } catch (e) {} });
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+})();
 // Height covered by the pinned top bar (plus the status strip in the iPhone app).
 function _navOffset(){
   var n = document.querySelector('#screen-app>.nav');
@@ -7183,7 +7216,7 @@ function showShowTalkDetail(idx){
   var reactBoxId='showtalk-react-'+idx;
   var reactHTML='<div class="inline-react" style="margin:4px 0 12px;"><textarea class="react-input" rows="1" id="'+reactBoxId+'" placeholder="What did you think?"></textarea><button class="btn-send" onclick="submitShowTalkReact('+idx+')">Send</button><button class="btn-cancel" onclick="document.getElementById(&quot;'+reactBoxId+'&quot;).value=\'\'">Cancel</button></div>';
   panel.style.display='block';
-  panel.innerHTML=(_showTalkHubMode ? '' : '<button class="rank-close" onclick="backToShowTalk()">← Back to Show Talk</button>')
+  panel.innerHTML=(_showTalkHubMode ? '' : '<button type="button" class="bk" onclick="backToShowTalk()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Show Talk</span></button>')
     +'<div class="rank-detail">'
     +'<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:4px;">'
     +thumb
@@ -8347,7 +8380,7 @@ function showRankDetail(idx){
   }).join('');
   var thumb=detailPosterHTML(s);
   panel.style.display='block';
-  panel.innerHTML='<button class="rank-close" onclick="backToRankings()">\u2190 Back to Friends\u2019 Favorites</button>'
+  panel.innerHTML='<button type="button" class="bk" onclick="backToRankings()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Friends\u2019 Favorites</span></button>'
     +'<div class="rank-detail">'
     +'<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:4px;">'
     +thumb
