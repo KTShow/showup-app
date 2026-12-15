@@ -1759,43 +1759,43 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div class="settings-card">
         <div class="settings-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-talk"/></svg></span>
-          <span class="settings-row-label">Comments &amp; recommendations<span class="settings-row-sub">When someone in your Living Room comments on a show, or a friend recommends you one</span></span>
+          <span class="settings-row-label">Comments &amp; recommendations<span class="settings-row-sub">Comments in your rooms, and shows sent to you</span></span>
           <button type="button" class="switch" id="pref-comments" role="switch" aria-checked="true" aria-label="Comments and recommendations" onclick="toggleNotifPref('comments')"></button>
         </div>
         <div class="settings-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-cup"/></svg></span>
-          <span class="settings-row-label">Lounge posts &amp; replies<span class="settings-row-sub">When someone posts in your Lounge, or replies to a thread you're in</span></span>
+          <span class="settings-row-label">Lounge posts &amp; replies<span class="settings-row-sub">New posts, and replies to your threads</span></span>
           <button type="button" class="switch" id="pref-lounge" role="switch" aria-checked="true" aria-label="Lounge posts and replies" onclick="toggleNotifPref('lounge')"></button>
         </div>
         <div class="settings-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-tv"/></svg></span>
-          <span class="settings-row-label">New seasons<span class="settings-row-sub">When a show you follow has a new season coming or out</span></span>
+          <span class="settings-row-label">New seasons<span class="settings-row-sub">Heads-up before, and on premiere day</span></span>
           <button type="button" class="switch" id="pref-new-season" role="switch" aria-checked="true" aria-label="New seasons" onclick="toggleNotifPref('new_season')"></button>
         </div>
         <div class="settings-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-play"/></svg></span>
-          <span class="settings-row-label">New episodes<span class="settings-row-sub">The morning after a new episode of a show you're watching comes out</span></span>
+          <span class="settings-row-label">New episodes<span class="settings-row-sub">The morning after an episode airs</span></span>
           <button type="button" class="switch" id="pref-new-episode" role="switch" aria-checked="true" aria-label="New episodes" onclick="toggleNotifPref('new_episode')"></button>
         </div>
         <div class="settings-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-crowd"/></svg></span>
-          <span class="settings-row-label">Someone joins your room<span class="settings-row-sub">When someone joins a Living Room you created or invited them to</span></span>
+          <span class="settings-row-label">Someone joins your room</span>
           <button type="button" class="switch" id="pref-room-join" role="switch" aria-checked="true" aria-label="Someone joins your room" onclick="toggleNotifPref('room_join')"></button>
         </div>
         <div class="settings-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-share"/></svg></span>
-          <span class="settings-row-label">Shows you shared<span class="settings-row-sub">Once a day, in the bell (not a phone alert), when friends add shows they found through you</span></span>
+          <span class="settings-row-label">Shows you shared<span class="settings-row-sub">Bell only, when friends add a show you shared</span></span>
           <button type="button" class="switch" id="pref-shared-add" role="switch" aria-checked="true" aria-label="Shows you shared" onclick="toggleNotifPref('shared_add')"></button>
         </div>
         <div class="settings-row" id="settings-email-digest-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-mail"/></svg></span>
-          <span class="settings-row-label">Weekly email recap<span class="settings-row-sub">A Sunday email of comments you missed, sent only if phone alerts are off</span></span>
+          <span class="settings-row-label">Weekly email recap<span class="settings-row-sub">Sundays, only if phone alerts are off</span></span>
           <button type="button" class="switch" id="pref-email-digest" role="switch" aria-checked="true" aria-label="Weekly email recap" onclick="toggleNotifPref('email_digest')"></button>
         </div>
         <div class="settings-row" style="cursor:default;">
           <span class="settings-row-icon"><svg class="lg-ico" aria-hidden="true"><use href="#lg-film"/></svg></span>
-          <span class="settings-row-label" onclick="dpSettingsTap()" style="cursor:pointer;">Daily show question<span class="settings-row-sub">Once a day, a quick rate-or-add for 1&ndash;2 shows (this device)</span></span>
-          <button type="button" class="switch" id="pref-daily-prompt" role="switch" aria-checked="true" aria-label="Daily show question" onclick="toggleDailyPrompt()"></button>
+          <span class="settings-row-label" onclick="dpSettingsTap()" style="cursor:pointer;">Rating reminders</span>
+          <button type="button" class="switch" id="pref-daily-prompt" role="switch" aria-checked="true" aria-label="Rating reminders" onclick="toggleDailyPrompt()"></button>
         </div>
       </div>
       <div style="font-size:13px;color:var(--muted);margin-top:6px;padding-left:4px;">Alerts also show up in the bell at the top of ShowUp.</div>
@@ -9994,7 +9994,7 @@ function _dpShowKey(title, tmdbId) {
   return tmdbId ? 'id' + tmdbId : 't' + String(title || '').toLowerCase().trim();
 }
 
-// Why it last did or didn't show -- tap "Daily show question" in Settings.
+// Why it last did or didn't show -- tap "Rating reminders" in Settings.
 var _dpWhy = 'hasn’t checked yet';
 function _dpNo(why) { _dpWhy = why; return false; }
 
@@ -10367,7 +10367,7 @@ async function _closeDailyPrompt() {
 
 window.dpSettingsTap = function() {
   var p = _dpPrefs();
-  if (p.off) { showToast('Daily show question is turned off on this device.'); return; }
+  if (p.off) { showToast('Rating reminders are turned off on this device.'); return; }
   showToast('Showing the daily show question now…');
   delete p.last;
   _dpSave(p);
@@ -10376,7 +10376,7 @@ window.dpSettingsTap = function() {
     _dpForce = true;
     await maybeShowDailyPrompt();
     _dpForce = false;
-    if (!document.getElementById('daily-prompt').classList.contains('active')) showToast('Daily show question didn’t open: ' + _dpWhy);
+    if (!document.getElementById('daily-prompt').classList.contains('active')) showToast('Rating reminder didn’t open: ' + _dpWhy);
   }, 600);
 };
 
