@@ -1176,7 +1176,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
   <div style="background:var(--cream);border-radius:20px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.2);position:relative;">
     <button onclick="closeShowDetails()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">&#x2715;</button>
     <div id="sd-body" style="text-align:center;padding:30px 0;color:var(--muted);font-size:14px;">Loading...</div>
-    <button id="sd-add-btn" onclick="openAddPicker()" style="display:none;width:100%;margin-top:18px;background:var(--terra);color:white;border:none;border-radius:10px;padding:12px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">+ Add to My Lists</button>
+    <button id="sd-add-btn" onclick="openAddPicker()" style="display:none;width:100%;margin-top:18px;background:var(--terra);color:white;border:none;border-radius:10px;padding:12px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">+ Add show</button>
     <button id="sd-rec-btn" onclick="recommendFromDetails()" style="display:none;width:100%;margin-top:8px;align-items:center;justify-content:center;gap:6px;background:none;color:var(--brand);border:1px solid var(--brand);border-radius:10px;padding:11px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;"><svg class="lg-ico" style="width:18px;height:18px;" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button>
   </div>
 </div>
@@ -4003,7 +4003,7 @@ window.handleNewThisWeekAdd = function(idx){
   if(!item) return;
   var existing = findMyShowByTitle(item.title);
   if(existing){
-    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows')+'.');
     return;
   }
   _currentShowDetails = {
@@ -4255,7 +4255,7 @@ window.handlePlatformShowAdd = function(idx){
   var s=_platformShowsCache[idx];
   if(!s) return;
   var existing=findMyShowByTitle(s.title);
-  if(existing){ showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.'); return; }
+  if(existing){ showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows')+'.'); return; }
   _currentShowDetails = {
     tmdb_id: s.tmdb_id||null, title: s.title, poster_path: s.poster_path||null, platform: s.platform||null,
     genre: null, original_network: null, first_air_year: null,
@@ -5272,7 +5272,7 @@ function _lookupCardHTML(s) {
   var mine = findMyShow(s.title, s.tmdb_id);
   var action = mine
     ? onListBadgeHTML(mine, 'display:inline-block;white-space:normal;', true)
-    : '<button type="button" class="lookup-add" onclick="lookupAdd(' + id + ')">+ Add to My Lists</button>';
+    : '<button type="button" class="lookup-add" onclick="lookupAdd(' + id + ')">+ Add show</button>';
   var known = s.people.filter(function(p) { return p.kind !== 'neighbor'; });
   var neighbors = s.people.filter(function(p) { return p.kind === 'neighbor'; });
   var neighborsHTML = '';
@@ -5350,7 +5350,7 @@ window.lookupAdd = function(id) {
   if (!s) return;
   var existing = findMyShowByTitle(s.title);
   if (existing) {
-    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list] || 'My Lists') + '.');
+    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows') + '.');
     return;
   }
   var known = s.platform && s.platform !== 'None' ? s.platform : (_lookupPlatforms[s.tmdb_id] || null);
@@ -6013,7 +6013,7 @@ function rankDetailActionsHTML(s, addCall) {
     html += '<button type="button" class="rank-act-btn primary" onclick="jumpToOwnedShow(event,\''+mine.list+'\',\''+mine.show.id+'\')">'
       + _onListBtnLabel(mine) + ' &rsaquo;</button>';
   } else {
-    html += '<button type="button" class="rank-act-btn primary" onclick="'+addCall+'">+ Add to My Lists</button>';
+    html += '<button type="button" class="rank-act-btn primary" onclick="'+addCall+'">+ Add show</button>';
   }
   return html + '</div>';
 }
@@ -6582,7 +6582,7 @@ window.handlePrimeTimeAdd = function(idx){
   if(!s)return;
   var existing=findMyShowByTitle(s.title);
   if(existing){
-    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows')+'.');
     return;
   }
   _currentShowDetails = {
@@ -7226,7 +7226,7 @@ window.handleShowTalkAdd = function(idx){
   if(!s)return;
   var existing=findMyShowByTitle(s.title);
   if(existing){
-    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows')+'.');
     return;
   }
   _currentShowDetails = {
@@ -7916,7 +7916,7 @@ window.addFromFriendCard = function(showId){
   var s = found.show;
   var existing = findMyShowByTitle(s.title);
   if (existing) {
-    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list]||'My Lists') + '.');
+    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows') + '.');
     return;
   }
   _currentShowDetails = {
@@ -7959,7 +7959,7 @@ window.addFromFriendTop5 = function(friendId, idx){
   if (!s.title) return;
   var existing = findMyShow(s.title, s.tmdb_id);
   if (existing) {
-    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list]||'My Lists') + '.');
+    showToast('Already on your list: ' + (ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows') + '.');
     return;
   }
   _currentShowDetails = {
@@ -8330,7 +8330,7 @@ window.handleRankAdd = function(idx){
   if(!s)return;
   var existing=findMyShowByTitle(s.title);
   if(existing){
-    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list]||'My Lists')+'.');
+    showToast('Already on your list: '+(ADD_LIST_LABELS[existing.list] || ADD_DEST_DISPLAY_LABELS[existing.list] || 'your shows')+'.');
     return;
   }
   _currentShowDetails = {
@@ -10740,7 +10740,7 @@ function goToExistingShow(existing) {
   var list = existing.list, showId = existing.show.id;
   showTab(list, document.getElementById(TAB_BTN_ID[list]));
   scrollToShowCard(showId);
-  showToast('Already in ' + (ADD_LIST_LABELS[list] || 'My Lists') + '. Here it is.');
+  showToast('Already in ' + (ADD_LIST_LABELS[list] || ADD_DEST_DISPLAY_LABELS[list] || 'your shows') + '. Here it is.');
 }
 
 // Tappable "On My List" badge on the discovery surfaces -> jump to that
@@ -12895,7 +12895,7 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
     if (addBtn && _currentShowDetails.title && !(opts && opts.noAdd)) {
       var onList = findMyShowByTitle(_currentShowDetails.title);
       var onKey = onList && (onList.show.dnf ? 'dnf' : (onList.show.waitingForSeason ? 'waiting' : onList.list));
-      addBtn.textContent = onList ? 'On ' + ADD_DEST_DISPLAY_LABELS[onKey] + ' · Move' : '+ Add to My Lists';
+      addBtn.textContent = onList ? 'On ' + ADD_DEST_DISPLAY_LABELS[onKey] + ' · Move' : '+ Add show';
       addBtn.style.display = 'block';
     }
     if (recBtn && _currentShowDetails.title && !(opts && opts.noAdd)) recBtn.style.display = 'flex';
