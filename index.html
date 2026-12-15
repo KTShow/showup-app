@@ -12333,7 +12333,7 @@ function renderNotifPanel() {
   }
   // Today / This week / Earlier, newest first (items arrive sorted).
   var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-  var weekStart = dayStart.getTime() - 6 * 86400000;
+  var weekStart = Date.now() - 7 * 86400000; // the last 7 days
   var lastGroup = '';
   list.innerHTML = items.map(function(n) {
     var t = new Date(n.created_at).getTime();
