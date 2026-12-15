@@ -100,6 +100,9 @@ html{scroll-padding-top:calc(var(--safe-top) + var(--nav-h) + 8px);}
 .bk-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .page-title .bk{font-family:var(--sans);}
 .frv-namebar .bk{margin:0 auto 0 -3px;min-height:30px;font-size:15px;}
+.section-toggle-all .bk span,.section-toggle-all .bk span:hover{border:none;border-radius:0;padding:0;background:none;color:inherit;font-weight:inherit;font-size:inherit;position:static;}
+.section-toggle-all .bk .bk-chev{font-size:26px;font-weight:400;}
+.section-toggle-all .bk span::before{content:none;}
 /* Tap feedback: see the pointerdown handler near _placeLineupAZ. The grey
    flash iOS adds on its own is a web-page tell, so it's off. */
 html{-webkit-tap-highlight-color:transparent;}
