@@ -128,6 +128,24 @@ html{-webkit-tap-highlight-color:transparent;}
 .notif-sub{font-size:13px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .notif-time{font-size:13px;color:var(--muted);margin-top:3px;}
 .notif-dismiss{flex-shrink:0;align-self:flex-start;margin:-2px -4px 0 0;border:none;background:none;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px;opacity:0.55;}
+/* Bell as a full sheet that slides up, like an iPhone app (2026-12-14,
+   audit #1), replacing the dropdown under the bell. */
+.notif-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:399;animation:notifFade 0.2s ease;}
+.notif-panel{position:fixed;top:calc(var(--safe-top) + 14px);left:0;right:0;bottom:0;width:auto;max-height:none;border:none;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,0.18);background:var(--cream);padding-bottom:env(safe-area-inset-bottom);animation:notifUp 0.28s cubic-bezier(0.2,0.8,0.2,1);}
+@media (min-width:600px){.notif-panel{left:50%;width:560px;margin-left:-280px;}}
+@keyframes notifUp{from{transform:translateY(100%);}to{transform:none;}}
+@keyframes notifFade{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.notif-panel,.notif-backdrop{animation:none;}}
+.notif-panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;font-size:22px;background:var(--cream);z-index:2;}
+.notif-done{position:relative;background:none;border:none;color:var(--fig);font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;padding:6px 0 6px 12px;}
+.notif-done::before{content:"";position:absolute;inset:-6px -6px -6px 0;}
+.notif-group{padding:14px 18px 6px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0.02em;}
+.notif-panel .notif-item{padding:12px 18px;background:transparent;}
+.notif-panel .notif-item.is-unread{background:rgba(196,98,45,0.07);}
+.notif-poster{width:40px;height:60px;border-radius:5px;object-fit:cover;flex-shrink:0;background:#e8dfd0;}
+.notif-panel .notif-ico{width:40px;display:flex;justify-content:center;padding-top:2px;flex-shrink:0;}
+.notif-panel .notif-title,.notif-panel .notif-sub{font-size:15px;}
+.notif-panel .notif-time{font-size:13px;}
 .notif-dismiss:hover{opacity:1;background:var(--border);color:var(--charcoal);}
 .alerts-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid var(--terra);border-radius:12px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);}
 .alerts-card-icon{font-size:24px;line-height:1;flex-shrink:0;}
@@ -1478,7 +1496,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <button class="nav-avatar" id="user-avatar" onclick="goToProfile()">?</button>
     </div>
     <div class="notif-panel" id="notif-panel" hidden>
-      <div class="notif-panel-head">Notifications</div>
+      <div class="notif-panel-head">Notifications<button type="button" class="notif-done" onclick="_closeNotifPanel()">Done</button></div>
       <div id="notif-list"></div>
     </div>
   </div>
@@ -12289,6 +12307,22 @@ function renderNotifBell() {
   else { dot.style.display = 'none'; }
 }
 
+// The show's poster for a bell row, when the row names one show we have.
+function _notifPoster(n) {
+  try {
+    if (n.show_id) { var h = findShowAnywhere(n.show_id); if (h && h.show && h.show.poster_path) return h.show.poster_path; }
+    var titles = (n.meta && Array.isArray(n.meta.titles)) ? n.meta.titles : [];
+    var title = String(titles.length === 1 ? titles[0] : (n.type === 'new_episode' || n.type === 'new_season' || n.type === 'season_upcoming') && titles.length === 0 ? n.title : '').trim().toLowerCase();
+    if (!title) return null;
+    var lists = ['watching', 'watchlist', 'watched'], pools = [state].concat(state.friends || []);
+    for (var p = 0; p < pools.length; p++) for (var k = 0; k < lists.length; k++) {
+      var hit = (pools[p][lists[k]] || []).find(function(x) { return x && x.poster_path && String(x.title || '').trim().toLowerCase() === title; });
+      if (hit) return hit.poster_path;
+    }
+  } catch (e) {}
+  return null;
+}
+
 function renderNotifPanel() {
   var list = document.getElementById('notif-list');
   if (!list) return;
@@ -12297,9 +12331,19 @@ function renderNotifPanel() {
     list.innerHTML = '<div class="notif-empty">No notifications yet.</div>';
     return;
   }
+  // Today / This week / Earlier, newest first (items arrive sorted).
+  var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+  var weekStart = dayStart.getTime() - 6 * 86400000;
+  var lastGroup = '';
   list.innerHTML = items.map(function(n) {
-    return '<div class="notif-item' + (n.read_at ? '' : ' is-unread') + '" onclick="openNotification(\'' + n.id + '\')">'
-      + '<span class="notif-ico">' + (NOTIF_ICON[n.type] || '<svg class="lg-ico" aria-hidden="true"><use href="#lg-bell"/></svg>') + '</span>'
+    var t = new Date(n.created_at).getTime();
+    var g = t >= dayStart.getTime() ? 'Today' : (t >= weekStart ? 'This week' : 'Earlier');
+    var head = g !== lastGroup ? '<div class="notif-group">' + g + '</div>' : '';
+    lastGroup = g;
+    var pp = _notifPoster(n);
+    return head + '<div class="notif-item' + (n.read_at ? '' : ' is-unread') + '" onclick="openNotification(\'' + n.id + '\')">'
+      + (pp ? '<img class="notif-poster" src="https://image.tmdb.org/t/p/w92' + _notifEsc(pp) + '" alt="" loading="lazy">'
+            : '<span class="notif-ico">' + (NOTIF_ICON[n.type] || '<svg class="lg-ico" aria-hidden="true"><use href="#lg-bell"/></svg>') + '</span>')
       + '<div class="notif-body">'
       + '<div class="notif-title">' + _notifEsc(n.title) + '</div>'
       + (n.body ? '<div class="notif-sub">' + _notifEsc(n.body) + '</div>' : '')
@@ -12316,8 +12360,13 @@ window.toggleNotifPanel = function(ev) {
   if (!panel) return;
   if (panel.hidden) {
     renderNotifPanel();
+    var bd = document.getElementById('notif-backdrop');
+    if (!bd) { bd = document.createElement('div'); bd.id = 'notif-backdrop'; bd.className = 'notif-backdrop'; bd.onclick = function(e) { e.stopPropagation(); _closeNotifPanel(); }; }
+    // The sheet and its backdrop live on <body> so the pinned top bar can't clip them.
+    document.body.appendChild(bd); document.body.appendChild(panel);
     panel.hidden = false;
-    setTimeout(function() { document.addEventListener('click', _closeNotifOnOutside); }, 0);
+    panel.scrollTop = 0;
+    document.documentElement.style.overflow = 'hidden';
     _markNotifsSeen();
     // Fetch fresh on every open so new alerts show without closing the app
     // (2026-12-07, Tracey). loadNotifications re-renders the open panel.
@@ -12330,6 +12379,9 @@ window.toggleNotifPanel = function(ev) {
 function _closeNotifPanel() {
   var panel = document.getElementById('notif-panel');
   if (panel) panel.hidden = true;
+  var bd = document.getElementById('notif-backdrop');
+  if (bd && bd.parentNode) bd.parentNode.removeChild(bd);
+  document.documentElement.style.overflow = '';
   document.removeEventListener('click', _closeNotifOnOutside);
 }
 
