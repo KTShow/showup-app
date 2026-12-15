@@ -961,6 +961,13 @@ svg.lg-new{display:block;}
 .nav-bell,.nav-settings{color:var(--brand);}
 .nav-tab .lg-ico,.lr-toggle-btn .lg-ico{color:var(--brand);}
 .nav-tab.active .lg-ico,.lr-toggle-btn.active .lg-ico{color:#fff;}
+/* Bottom tab bar, iPhone style (2026-12-14, audit #1): no filled block; the
+   selected tab's icon and label turn terracotta, the others stay gray. */
+.nav-tab.active{color:var(--terra);background:none;box-shadow:none;border-radius:0;}
+.nav-tab .lg-ico{color:var(--muted);}
+.nav-tab.active .lg-ico{color:var(--terra);}
+.nav-tab.active .nav-tab-label{font-weight:700;}
+.nav-tab:hover{color:var(--terra);}
 .tastemakers-banner .lg-ico,.top5-banner .lg-ico{color:#fff;width:30px;height:30px;}
 .room-ticker-icon .lg-ico{display:block;color:#fff;width:20px;height:20px;}
 .alerts-card>.lg-ico{color:var(--brand);width:26px;height:26px;}
