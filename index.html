@@ -8111,7 +8111,7 @@ window.sendRecommendation = async function(){
     });
     const { error } = await sb.from('recommendations').insert(rows);
     if(error) throw error;
-    showToast('Sent to ' + names.join(', ') + '!');
+    showToast('Sent to ' + names.join(', '));
     // The insert trigger (sql/add_recommendation_alerts.sql) queued the
     // recipients' alerts; deliver them now, same as comments.
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function() {});
@@ -8168,7 +8168,7 @@ window.acceptRecommendation = async function(recId){
       var row = await dbAddShow({ title:rec.title, platform:rec.platform||'None', status:'watchlist', dnf:false, source:'recommendation', influencedBy:rec.from_user_id, tmdb_id:rec.tmdb_id, poster_path:rec.poster_path });
       state.watchlist.push({ id:row.id, title:rec.title, platform:rec.platform||'None', rating:0, hidden:false, dnf:false, waitingForSeason:false, source:'recommendation', influencedBy:rec.from_user_id, addedAt:row.added_at, reactions:[], showReact:false, poster_path:rec.poster_path||null, tmdb_id:rec.tmdb_id||null });
       renderList('watchlist');
-      showToast('Added to To Watch!');
+      showToast('Added to To Watch');
     }
     rec.status='added'; rec.resolved_at=new Date().toISOString();
     renderRecommendationBanners();
@@ -13649,7 +13649,7 @@ window.shareInviteMessage = function() {
   navigator.share({ title: 'Join me on ShowUp', text: inviteMessageText(), url: link })
     .then(function() {
       closeInviteModal();
-      showToast('Invite sent!');
+      showToast('Invite sent');
     })
     .catch(function(e) {
       // AbortError = they closed the share menu; leave the popup open.
