@@ -663,6 +663,16 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .find-poster{flex:0 0 96px;width:96px;background:none;border:none;padding:0;margin:0;text-align:left;cursor:pointer;scroll-snap-align:start;font-family:var(--sans);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;align-self:flex-start;vertical-align:top;}
 .find-poster img,.find-ph{width:96px;height:144px;border-radius:8px;object-fit:cover;display:block;background:#EDE4D6;}
 .find-skel{cursor:default;}
+/* Show panel while it loads: same warm beige as the Find Shows poster shapes. */
+.sd-skel span{display:block;background:#EDE4D6;border-radius:6px;height:13px;}
+.sd-skel-top{display:flex;gap:16px;margin-bottom:16px;}
+.sd-skel-top>div{flex:1;min-width:0;padding-top:4px;}
+.sd-skel .sd-skel-poster{width:120px;height:180px;border-radius:10px;flex-shrink:0;}
+.sd-skel .sd-skel-line{margin-bottom:9px;}
+/* Holds the height of a typical loaded panel (cast + buttons) so it doesn't jump. */
+.sd-skel{min-height:585px;}
+.sd-skel-cast{display:flex;gap:10px;overflow:hidden;margin-top:50px;}
+.sd-skel .sd-skel-cast span{width:70px;height:70px;border-radius:50%;flex-shrink:0;}
 .find-poster-title{display:block;font-size:12px;font-weight:600;color:var(--charcoal);margin-top:6px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 .find-poster-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #room-picker-view.is-searching .find-row,#room-picker-view.is-searching .find-chips{display:none!important;}
@@ -12981,7 +12991,13 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
   var body = document.getElementById('sd-body');
   var addBtn = document.getElementById('sd-add-btn');
   if (!overlay || !body) return;
-  body.innerHTML = '<div style="padding:30px 0;color:var(--muted);font-size:14px;">Loading...</div>';
+  body.innerHTML = '<div class="sd-skel" role="status" aria-label="Loading show details">'
+    + '<div class="sd-skel-top"><span class="sd-skel-poster"></span><div>'
+    + '<span class="sd-skel-line" style="height:20px;width:75%;"></span><span class="sd-skel-line" style="width:90%;"></span><span style="width:45%;"></span>'
+    + '</div></div>'
+    + '<span class="sd-skel-line"></span><span class="sd-skel-line"></span><span class="sd-skel-line"></span><span class="sd-skel-line"></span><span style="width:60%;"></span>'
+    + '<div class="sd-skel-cast"><span></span><span></span><span></span><span></span><span></span></div>'
+    + '</div>';
   if (addBtn) addBtn.style.display = 'none';
   var recBtn = document.getElementById('sd-rec-btn');
   if (recBtn) recBtn.style.display = 'none';
@@ -13000,7 +13016,7 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
     d.name = d.name || d.title || '';
     var docPlaceholder = '<svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg>';
     var poster = d.poster_path
-      ? '<img src="' + TMDB_POSTER_LG + d.poster_path + '" style="width:120px;height:180px;border-radius:10px;object-fit:cover;flex-shrink:0;" />'
+      ? '<img src="' + TMDB_POSTER_LG + d.poster_path + '" style="width:120px;height:180px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#EDE4D6;" />'
       : '<div style="width:120px;height:180px;border-radius:10px;background:var(--olive);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:36px;">' + docPlaceholder + '</div>';
     var year = (d.first_air_date || d.release_date || '').substring(0, 4);
     var genre = isDocFilm ? 'Documentary' : (d.genres && d.genres.length ? d.genres[0].name : '');
