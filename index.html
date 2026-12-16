@@ -942,6 +942,15 @@ html.native-cover .status-shield{display:block;position:fixed;top:0;left:0;right
 /* LOGIN SCREEN */
 .login-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:30px 20px;background:var(--sand);}
 .login-card{background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:420px;box-shadow:0 4px 24px rgba(100,50,20,0.10);}
+.login-about{background:var(--sand);padding:4px 20px calc(32px + env(safe-area-inset-bottom,0px));color:var(--charcoal,#333);font-size:15px;line-height:1.6;}
+.login-about-in{max-width:420px;margin:0 auto;}
+.login-about h2{font-family:var(--serif);font-size:20px;color:var(--brand);margin:0 0 6px;}
+.login-about p{margin:0 0 10px;}
+.login-about ul{margin:0 0 18px;padding-left:20px;}
+.login-about li{margin-bottom:4px;}
+.login-about-foot{border-top:1px solid var(--border);padding-top:14px;font-size:14px;text-align:center;}
+.login-about-foot p{margin:0 0 4px;}
+.login-about-foot a{color:var(--burnt);}
 .login-logo{font-family:var(--serif);font-size:34px;color:var(--brand);font-weight:700;margin-bottom:4px;display:inline-flex;align-items:center;gap:10px;}
 .login-tag{font-size:14px;color:var(--muted);margin-bottom:28px;}
 .login-sub{font-family:var(--serif);font-size:15px;color:var(--fig);font-style:italic;margin-bottom:28px;}
@@ -1314,6 +1323,24 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         </div>
         <button class="btn-magic" id="login-pw-btn" onclick="handlePasswordLogin()">Sign in &rarr;</button>
         <button class="btn-magic" style="margin-top:10px;background:none;border:1px solid var(--border);color:var(--muted);font-size:13px;" onclick="resetLoginForm()">Back</button>
+      </div>
+    </div>
+  </div>
+  <!-- Website only (hidden inside the iPhone app): says what ShowUp is and names the LLC, for Apple's organization check. -->
+  <div class="login-about" id="login-about" style="display:none;">
+    <div class="login-about-in">
+      <h2>What is ShowUp?</h2>
+      <p>ShowUp is where friends share what they're watching on TV.</p>
+      <ul>
+        <li><strong>Keep track</strong> of what you're watching, want to watch and have finished.</li>
+        <li><strong>Rate shows</strong> from 1 to 5 remotes.</li>
+        <li><strong>Start a room</strong> with friends or family and see what everyone recommends.</li>
+      </ul>
+      <div class="login-about-foot">
+        <p>ShowUp is made by Kleinzano Group, LLC, in Georgia.</p>
+        <p>Contact: <a href="mailto:admin@showuproom.com">admin@showuproom.com</a></p>
+        <p><a href="/terms.html">Terms</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/support.html">Support</a></p>
+        <p>&copy; 2026 Kleinzano Group, LLC</p>
       </div>
     </div>
   </div>
@@ -13132,6 +13159,7 @@ window.switchInstallGuidePlatform = function(platform) {
 // live site) "Add to Home Screen" makes no sense -- they already have the app.
 // Admins still get it there, so they can walk other people through it.
 var IS_NATIVE_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+if (!IS_NATIVE_APP) { var _loginAbout = document.getElementById('login-about'); if (_loginAbout) _loginAbout.style.display = 'block'; }
 
 // Invite links (showuproom.com/join/..., /join-room/...) open the iPhone app via
 // universal links (.well-known/apple-app-site-association + the app's
