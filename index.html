@@ -319,7 +319,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .who-rated-summary{font-size:13px;color:var(--muted);margin:2px 0 6px;}
 .name-pill{display:inline-block;background:var(--burnt);color:#fff;font-weight:700;padding:2px 9px;border-radius:11px;transition:opacity 0.15s;}
 .name-pill:hover{opacity:0.82;}
-.room-ticker{background:linear-gradient(135deg,var(--olive),var(--terra));border-radius:var(--radius);padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);cursor:pointer;transition:opacity 0.2s;}
+.room-ticker{background:var(--olive);border-radius:var(--radius);padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);cursor:pointer;transition:opacity 0.2s;}
 .room-ticker:hover{opacity:0.92;}
 .room-ticker-icon{font-size:17px;flex-shrink:0;}
 .room-ticker-text{flex:1;min-width:0;font-size:13px;font-weight:600;color:white;text-align:left;}
@@ -430,7 +430,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .lr-rating-owner{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);}
 .on-list-badge-tap{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;}
 .on-list-badge-tap:active{opacity:0.55;}
-.rec-banner{background:linear-gradient(135deg,var(--fig),#8a4a6b);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(107,45,78,0.3);}
+.rec-banner{background:var(--fig);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(107,45,78,0.3);}
 .rec-banner-top{display:flex;gap:12px;align-items:flex-start;}
 .rec-banner-body{flex:1;min-width:0;}
 .rec-banner-from{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:rgba(255,255,255,0.85);margin-bottom:3px;}
@@ -439,6 +439,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .rec-banner-actions{display:flex;gap:8px;margin-top:12px;}
 .rec-report-link{background:none;border:none;padding:6px 0 0;margin:0;font-family:var(--sans);font-size:12px;color:rgba(255,255,255,0.75);text-decoration:underline;cursor:pointer;}
 .rec-banner-actions .btn-start{flex:1;}
+.rec-banner-actions .btn-invite-close{color:#fff;border:1px solid rgba(255,255,255,0.55);}
 
 .rank-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow);display:flex;align-items:center;cursor:pointer;transition:box-shadow 0.2s;margin-bottom:9px;gap:0;}
 .rank-card:hover{box-shadow:0 4px 20px rgba(100,50,20,0.14);}
@@ -639,7 +640,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .btn-invite-close:hover{border-color:var(--terra);color:var(--burnt);}
 
 
-.top5-banner{background:linear-gradient(135deg,var(--fig),var(--terra));border-radius:14px;padding:16px 18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);cursor:pointer;transition:opacity 0.2s;}
+.top5-banner{background:var(--fig);border-radius:14px;padding:16px 18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);cursor:pointer;transition:opacity 0.2s;}
 .top5-banner:hover{opacity:0.92;}
 .top5-banner-icon{font-size:28px;flex-shrink:0;}
 .top5-banner-text{flex:1;}
@@ -647,7 +648,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .top5-banner-sub{font-size:13px;color:rgba(255,255,255,0.75);}
 .top5-banner-arrow{font-size:20px;color:rgba(255,255,255,0.7);}
 
-.tastemakers-banner{background:linear-gradient(135deg,var(--gold),var(--terra));border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);cursor:pointer;transition:opacity 0.2s;}
+.tastemakers-banner{background:var(--burnt);border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);cursor:pointer;transition:opacity 0.2s;}
 .tastemakers-banner:hover{opacity:0.92;}
 .tastemakers-banner-icon{font-size:28px;flex-shrink:0;}
 .tastemakers-banner-text{flex:1;min-width:0;}
@@ -1627,7 +1628,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div class="lr-search-wrap find-only"><input type="text" id="room-picker-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" onfocus="loadAllRoomsSearchData()" oninput="renderRoomPickerSearch();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('room-picker-search')">&#10005;</button></div>
         <div id="room-picker-search-results" class="find-only" style="display:none;"></div>
         <div id="lg-hub-rail" class="lg-rail-wrap find-only"></div>
-        <div class="tastemakers-banner lg-hub-row find-only" onclick="openFullLineupView()" style="margin-bottom:16px;background:linear-gradient(135deg,#3b6e8f,#2c4f66);">
+        <div class="tastemakers-banner lg-hub-row find-only" onclick="openFullLineupView()" style="margin-bottom:16px;background:#3b6e8f;">
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-flame"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Hot Right Now</div>
@@ -1646,7 +1647,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
         <div class="find-row find-only" id="find-row-prime"></div>
-        <div class="tastemakers-banner lg-hub-row find-only" onclick="openLineupView()" style="margin-bottom:16px;background:linear-gradient(135deg,#5C6B3A,#3F4A26);">
+        <div class="tastemakers-banner lg-hub-row find-only" onclick="openLineupView()" style="margin-bottom:16px;background:var(--olive);">
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-feed"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">The Full Lineup</div>
@@ -1655,7 +1656,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
         <div class="find-row find-only" id="find-row-lineup"></div>
-        <div class="tastemakers-banner rooms-only" id="admin-browse-banner" onclick="openAdminRoomsModal()" style="display:none;margin:16px 0;background:linear-gradient(135deg,#555,#222);">
+        <div class="tastemakers-banner rooms-only" id="admin-browse-banner" onclick="openAdminRoomsModal()" style="display:none;margin:16px 0;background:var(--charcoal);">
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-eye"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Browse All Rooms</div>
