@@ -1241,7 +1241,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
 <!-- SHOW DETAILS MODAL -->
 <div id="sd-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:600;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;" onclick="if(event.target===this) closeShowDetails();">
   <div style="background:var(--cream);border-radius:20px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.2);position:relative;">
-    <button onclick="closeShowDetails()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">&#x2715;</button>
+    <button aria-label="Close" onclick="closeShowDetails()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">&#x2715;</button>
     <div id="sd-body" style="text-align:center;padding:30px 0;color:var(--muted);font-size:14px;">Loading...</div>
     <button id="sd-add-btn" onclick="openAddPicker()" style="display:none;width:100%;margin-top:18px;background:var(--terra);color:white;border:none;border-radius:10px;padding:12px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">+ Add show</button>
     <button id="sd-rec-btn" onclick="recommendFromDetails()" style="display:none;width:100%;margin-top:8px;align-items:center;justify-content:center;gap:6px;background:none;color:var(--brand);border:1px solid var(--brand);border-radius:10px;padding:11px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;"><svg class="lg-ico" style="width:18px;height:18px;" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button>
@@ -1301,7 +1301,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div id="email-login-block">
           <button type="button" class="login-email-toggle" id="login-back-to-choices" style="display:none;margin:0 0 6px;" onclick="showLoginChoices()">&lsaquo; Other ways to sign in</button>
           <label class="login-label">Enter your email to get started</label>
-          <input class="login-input" id="login-email" type="email" placeholder="you@example.com" />
+          <input class="login-input" id="login-email" aria-label="Email" type="email" placeholder="you@example.com" />
           <button class="btn-magic" id="login-btn" onclick="handleMagicLink()">Pull up a chair &rarr;</button>
           <div class="login-note" style="margin-bottom:-8px;">We'll send you a 6-digit code. No password needed.</div>
         </div>
@@ -1316,7 +1316,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         </div>
         <div class="login-error" id="login-otp-error"></div>
         <label class="login-label">6-digit code</label>
-        <input class="login-input" id="login-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="text-align:center;letter-spacing:0.3em;font-size:22px;" />
+        <input class="login-input" id="login-otp" aria-label="6-digit code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="text-align:center;letter-spacing:0.3em;font-size:22px;" />
         <button class="btn-magic" id="login-verify-btn" onclick="handleVerifyOtp()">Verify &rarr;</button>
         <button class="btn-magic" style="margin-top:10px;background:none;border:1px solid var(--border);color:var(--muted);font-size:13px;" onclick="resetLoginForm()">Use a different email</button>
       </div>
@@ -1326,10 +1326,10 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div class="login-sub" style="margin-bottom:14px;">Reviewer sign-in</div>
         <div class="login-error" id="login-pw-error"></div>
         <label class="login-label">Email</label>
-        <input class="login-input" id="login-pw-email" type="email" autocomplete="username" />
+        <input class="login-input" id="login-pw-email" aria-label="Email" type="email" autocomplete="username" />
         <label class="login-label">Password</label>
         <div style="position:relative;">
-          <input class="login-input" id="login-pw-password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="padding-right:64px;" />
+          <input class="login-input" id="login-pw-password" aria-label="Password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="padding-right:64px;" />
           <button type="button" id="login-pw-toggle" onclick="toggleReviewerPassword()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-family:var(--sans);font-size:13px;color:var(--burnt);cursor:pointer;padding:6px;">Show</button>
         </div>
         <button class="btn-magic" id="login-pw-btn" onclick="handlePasswordLogin()">Sign in &rarr;</button>
@@ -1365,13 +1365,13 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div class="onboard-tag">Good taste lives here.</div>
       <div class="onboard-sub">Your living room awaits.</div>
       <div class="ob-row">
-        <div class="ob-field"><label class="ob-label">First name</label><input class="ob-input" id="ob-first" /></div>
-        <div class="ob-field"><label class="ob-label">Last initial</label><input class="ob-input" id="ob-last" maxlength="1" /></div>
+        <div class="ob-field"><label class="ob-label">First name</label><input class="ob-input" id="ob-first" aria-label="First name" /></div>
+        <div class="ob-field"><label class="ob-label">Last initial</label><input class="ob-input" id="ob-last" aria-label="Last initial" maxlength="1" /></div>
       </div>
       <div class="ob-row">
         <div class="ob-field">
           <label class="ob-label">State</label>
-          <select class="ob-select" id="ob-state">
+          <select class="ob-select" id="ob-state" aria-label="State">
             <option value="" disabled selected></option>
             <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option>
           </select>
@@ -1379,7 +1379,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       </div>
       <div class="ob-field">
         <label class="ob-label">Age range</label>
-        <select class="ob-select" id="ob-age">
+        <select class="ob-select" id="ob-age" aria-label="Age range">
           <option value="" disabled selected>Select your age range...</option>
           <option>18-21</option><option>22-29</option><option>30-39</option><option>40-49</option><option>50-59</option><option>60-69</option><option>70+</option>
         </select>
@@ -1387,7 +1387,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       </div>
       <div class="ob-field">
         <label class="ob-label">Gender</label>
-        <select class="ob-select" id="ob-gender">
+        <select class="ob-select" id="ob-gender" aria-label="Gender">
           <option value="" disabled selected>Select...</option>
           <option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
         </select>
@@ -1531,7 +1531,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
     <div class="nav-right">
       <button class="nav-bell" id="nav-bell" onclick="toggleNotifPanel(event)" title="Notifications" aria-label="Notifications"><span class="lg-old"></span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-bell"/></svg><span class="nav-bell-dot" id="nav-bell-dot" style="display:none">0</span></button>
       <button class="nav-settings" onclick="goToSettings()" title="Settings" aria-label="Settings"><span class="lg-old">&#9881;&#65039;</span><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-dials"/></svg><span class="admin-flag-dot" id="nav-flag-dot" style="display:none" title="Open reports">0</span></button>
-      <button class="nav-avatar" id="user-avatar" onclick="goToProfile()">?</button>
+      <button class="nav-avatar" id="user-avatar" aria-label="Your profile" onclick="goToProfile()">?</button>
     </div>
     <div class="notif-panel" id="notif-panel" hidden>
       <div class="notif-panel-head">Notifications<button type="button" class="notif-done" onclick="_closeNotifPanel()">Done</button></div>
@@ -1555,8 +1555,8 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div class="page-sub" id="watching-sub">On my TV right now.</div>
       <div class="add-form">
         <div class="form-row">
-          <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="w-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('w');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('w-title')">&#10005;</button></div><div class="tmdb-dropdown" id="w-tmdb-dd"></div><div class="dup-hint" id="w-dup-hint" style="display:none" onclick="tapDupHint('w')"></div></div>
-          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="w-platform" onchange="togglePlatformOther('w-platform')"><option value="">Platform...</option></select><input type="text" id="w-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
+          <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="w-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('w');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('w-title')">&#10005;</button></div><div class="tmdb-dropdown" id="w-tmdb-dd"></div><div class="dup-hint" id="w-dup-hint" role="button" style="display:none" onclick="tapDupHint('w')"></div></div>
+          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="w-platform" aria-label="Streaming service" onchange="togglePlatformOther('w-platform')"><option value="">Platform...</option></select><input type="text" id="w-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
           <button class="btn-add" onclick="addShow('watching')">+ Add</button>
         </div>
       </div>
@@ -1567,8 +1567,8 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div class="page-sub">Up next on my TV.</div>
       <div class="add-form">
         <div class="form-row">
-          <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="wl-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('wl');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('wl-title')">&#10005;</button></div><div class="tmdb-dropdown" id="wl-tmdb-dd"></div><div class="dup-hint" id="wl-dup-hint" style="display:none" onclick="tapDupHint('wl')"></div></div>
-          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="wl-platform" onchange="togglePlatformOther('wl-platform')"><option value="">Platform...</option></select><input type="text" id="wl-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
+          <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="wl-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('wl');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('wl-title')">&#10005;</button></div><div class="tmdb-dropdown" id="wl-tmdb-dd"></div><div class="dup-hint" id="wl-dup-hint" role="button" style="display:none" onclick="tapDupHint('wl')"></div></div>
+          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="wl-platform" aria-label="Streaming service" onchange="togglePlatformOther('wl-platform')"><option value="">Platform...</option></select><input type="text" id="wl-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
           <button class="btn-add" onclick="addShow('watchlist')">+ Add</button>
         </div>
       </div>
@@ -1579,8 +1579,8 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       <div class="page-sub">Shows you've finished, loved or hated.</div>
       <div class="add-form">
         <div class="form-row">
-          <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="wd-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('wd');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('wd-title')">&#10005;</button></div><div class="tmdb-dropdown" id="wd-tmdb-dd"></div><div class="dup-hint" id="wd-dup-hint" style="display:none" onclick="tapDupHint('wd')"></div></div>
-          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="wd-platform" onchange="togglePlatformOther('wd-platform')"><option value="">Platform...</option></select><input type="text" id="wd-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
+          <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="wd-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('wd');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('wd-title')">&#10005;</button></div><div class="tmdb-dropdown" id="wd-tmdb-dd"></div><div class="dup-hint" id="wd-dup-hint" role="button" style="display:none" onclick="tapDupHint('wd')"></div></div>
+          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="wd-platform" aria-label="Streaming service" onchange="togglePlatformOther('wd-platform')"><option value="">Platform...</option></select><input type="text" id="wd-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
         </div>
         <div class="hot-seg" id="wd-as" style="margin:10px 0 0;"><button type="button" class="active" onclick="addBingedAs('watched')">+ Binged it</button><button type="button" class="active" onclick="addBingedAs('dnf')">+ Didn&rsquo;t finish</button></div>
       </div>
@@ -1595,7 +1595,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
             <div class="lr-search-wrap" style="margin-bottom:0;"><input id="bt5-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('bt5');toggleSearchClearBtn(this)" autocomplete="off" style="width:100%;background:white;border:1px solid var(--border);border-radius:8px;padding:9px 34px 9px 12px;font-family:var(--sans);font-size:14px;color:var(--charcoal);outline:none;box-sizing:border-box;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('bt5-title')">&#10005;</button></div>
             <div class="tmdb-dropdown" id="bt5-tmdb-dd"></div>
           </div>
-          <select id="binged-top5-platform" style="flex:1;min-width:150px;background:white;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--sans);font-size:14px;color:var(--charcoal);outline:none;" onchange="togglePlatformOther('binged-top5-platform')"><option value="">Platform...</option></select>
+          <select id="binged-top5-platform" aria-label="Streaming service" style="flex:1;min-width:150px;background:white;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--sans);font-size:14px;color:var(--charcoal);outline:none;" onchange="togglePlatformOther('binged-top5-platform')"><option value="">Platform...</option></select>
           <input type="text" id="binged-top5-platform-other" placeholder="Which platform?" style="display:none;flex-basis:100%;box-sizing:border-box;background:white;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--sans);font-size:14px;color:var(--charcoal);outline:none;" />
           <button onclick="addBingedTop5()" style="background:var(--terra);color:white;border:none;border-radius:8px;padding:9px 14px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Add</button>
         </div>
@@ -1605,7 +1605,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#c0392b;margin-bottom:8px;">Didn't finish something?</div>
         <div class="form-row">
           <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="dnf-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('dnf');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('dnf-title')">&#10005;</button></div><div class="tmdb-dropdown" id="dnf-tmdb-dd"></div></div>
-          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="dnf-platform" onchange="togglePlatformOther('dnf-platform')"><option value="">Platform...</option></select><input type="text" id="dnf-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
+          <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="dnf-platform" aria-label="Streaming service" onchange="togglePlatformOther('dnf-platform')"><option value="">Platform...</option></select><input type="text" id="dnf-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
           <button class="btn-add" onclick="addDirectDNF()">+ Add</button>
         </div>
       </div>
@@ -1628,7 +1628,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div class="lr-search-wrap find-only"><input type="text" id="room-picker-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" onfocus="loadAllRoomsSearchData()" oninput="renderRoomPickerSearch();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('room-picker-search')">&#10005;</button></div>
         <div id="room-picker-search-results" class="find-only" style="display:none;"></div>
         <div id="lg-hub-rail" class="lg-rail-wrap find-only"></div>
-        <div class="tastemakers-banner lg-hub-row find-only" onclick="openFullLineupView()" style="margin-bottom:16px;background:#3b6e8f;">
+        <div class="tastemakers-banner lg-hub-row find-only" role="button" onclick="openFullLineupView()" style="margin-bottom:16px;background:#3b6e8f;">
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-flame"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Hot Right Now</div>
@@ -1638,7 +1638,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         </div>
         <div class="find-chips find-only"><button type="button" class="pill-btn" onclick="openHotTab('trending')">Trending</button><button type="button" class="pill-btn" onclick="openHotTab('service')">By service</button><button type="button" class="pill-btn" onclick="openHotTab('new')">Just premiered</button><button type="button" class="pill-btn" onclick="openHotTab('showup')">On ShowUp</button></div>
         <div class="find-row find-only" id="find-row-hot"></div>
-        <div class="tastemakers-banner lg-hub-row find-only" onclick="openPrimeTimeView()" style="margin-bottom:16px;">
+        <div class="tastemakers-banner lg-hub-row find-only" role="button" onclick="openPrimeTimeView()" style="margin-bottom:16px;">
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-tv"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Prime Time</div>
@@ -1647,7 +1647,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
         <div class="find-row find-only" id="find-row-prime"></div>
-        <div class="tastemakers-banner lg-hub-row find-only" onclick="openLineupView()" style="margin-bottom:16px;background:var(--olive);">
+        <div class="tastemakers-banner lg-hub-row find-only" role="button" onclick="openLineupView()" style="margin-bottom:16px;background:var(--olive);">
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-feed"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">The Full Lineup</div>
@@ -1656,7 +1656,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="tastemakers-banner-arrow">&#8250;</div>
         </div>
         <div class="find-row find-only" id="find-row-lineup"></div>
-        <div class="tastemakers-banner rooms-only" id="admin-browse-banner" onclick="openAdminRoomsModal()" style="display:none;margin:16px 0;background:var(--charcoal);">
+        <div class="tastemakers-banner rooms-only" id="admin-browse-banner" role="button" onclick="openAdminRoomsModal()" style="display:none;margin:16px 0;background:var(--charcoal);">
           <div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-eye"/></svg>
           <div class="tastemakers-banner-text">
             <div class="tastemakers-banner-title">Browse All Rooms</div>
@@ -1706,13 +1706,13 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
         <div id="lr-crew-view">
           <div id="lg-room-rail" class="lg-rail-wrap"></div>
           <div id="tastemakers-banner-wrap"></div>
-          <div id="room-ticker" class="room-ticker" style="display:none;" onclick="openNewThisWeekModal()" title="See what's new this week"></div>
+          <div id="room-ticker" class="room-ticker" role="button" style="display:none;" onclick="openNewThisWeekModal()" title="See what's new this week"></div>
           <div id="top5-banner-wrap"></div>
           <div class="lr-search-wrap"><input type="text" id="crew-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" onfocus="loadAllRoomsSearchData()" oninput="renderFriends();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('crew-search')">&#10005;</button></div>
           <div class="lg-crew-tools" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
             <button id="crew-platform-toggle" onclick="toggleCrewPlatformView()" style="background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:6px 12px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;"><span class="lg-old">&#128256; </span>Sort by Platform</button>
             <button type="button" id="invite-someone-link" class="invite-pill" onclick="openInviteModal()">+ Invite a Friend</button>
-            <select id="crew-person-filter" onchange="renderFriends()" style="display:none;background:white;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:var(--sans);font-size:13px;color:var(--charcoal);"><option value="">Everyone</option></select>
+            <select id="crew-person-filter" aria-label="Choose a person" onchange="renderFriends()" style="display:none;background:white;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:var(--sans);font-size:13px;color:var(--charcoal);"><option value="">Everyone</option></select>
           </div>
           <div class="friends-grid" id="friends-grid"></div>
         </div>
@@ -1761,13 +1761,13 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
     <div class="page-title" style="font-family:var(--serif);font-weight:700;">Your Seat</div>
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);">
       <div class="ob-row" style="margin-bottom:14px">
-        <div class="ob-field" style="margin-bottom:0"><label class="ob-label">First name</label><input class="ob-input" id="pr-first" /></div>
-        <div class="ob-field" style="margin-bottom:0"><label class="ob-label">Last initial</label><input class="ob-input" id="pr-last" maxlength="1" /></div>
+        <div class="ob-field" style="margin-bottom:0"><label class="ob-label">First name</label><input class="ob-input" id="pr-first" aria-label="First name" /></div>
+        <div class="ob-field" style="margin-bottom:0"><label class="ob-label">Last initial</label><input class="ob-input" id="pr-last" aria-label="Last initial" maxlength="1" /></div>
       </div>
       <div class="ob-row" style="margin-bottom:14px">
         <div class="ob-field" style="margin-bottom:0">
           <label class="ob-label">State</label>
-          <select class="ob-select" id="pr-state">
+          <select class="ob-select" id="pr-state" aria-label="State">
             <option value="" disabled selected></option>
             <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option>
           </select>
@@ -1783,7 +1783,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <div class="lr-search-wrap" style="margin-bottom:0;"><input class="ob-input" id="t5p-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('t5p');toggleSearchClearBtn(this)" autocomplete="off" style="width:100%;box-sizing:border-box;padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('t5p-title')">&#10005;</button></div>
           <div class="tmdb-dropdown" id="t5p-tmdb-dd"></div>
         </div>
-        <select class="ob-select" id="top5-platform" style="flex:1;min-width:150px;" onchange="togglePlatformOther('top5-platform')"><option value="">Platform...</option></select>
+        <select class="ob-select" id="top5-platform" aria-label="Streaming service" style="flex:1;min-width:150px;" onchange="togglePlatformOther('top5-platform')"><option value="">Platform...</option></select>
         <input type="text" id="top5-platform-other" placeholder="Which platform?" style="display:none;flex-basis:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:14px;" />
         <button onclick="addTop5()" style="background:var(--terra);color:white;border:none;border-radius:8px;padding:9px 14px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Add</button>
       </div>
@@ -1792,7 +1792,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
     <div style="background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);">
       <div class="ob-field" style="margin-bottom:14px">
         <label class="ob-label">Age range</label>
-        <select class="ob-select" id="pr-age">
+        <select class="ob-select" id="pr-age" aria-label="Age range">
           <option value="" disabled selected>Select...</option>
           <option>18-21</option><option>22-29</option><option>30-39</option><option>40-49</option><option>50-59</option><option>60-69</option><option>70+</option>
         </select>
@@ -1800,7 +1800,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
       </div>
       <div class="ob-field" style="margin-bottom:0">
         <label class="ob-label">Gender</label>
-        <select class="ob-select" id="pr-gender">
+        <select class="ob-select" id="pr-gender" aria-label="Gender">
           <option value="" disabled selected>Select...</option>
           <option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
         </select>
@@ -2039,18 +2039,7 @@ var LIVING_ROOM_THEMES = {
   tuscany: ROOMS.tuscany,
   sheshed:     {name:'She Shed',              color:'#C2477A', desc:'Blush & Rattan',    emoji:'🌸🪴'},
   botanicals:  {name:'Blush & Botanicals',    color:'#7A9B6E', desc:'Soft Pink & Sage',  emoji:'🌷🍃'},
-  godogs:      {name:'Go Dogs',               color:'#CE2029', color2:'#FFFFFF', color3:'#1C1C1C', desc:'', emoji:'🐶'},
-  tiger:       {name:'Tiger',                 color:'#4169E1', color2:'#F07800', desc:'', emoji:'🐯'},
 };
-
-// Some room themes use two colors (e.g. team colors) instead of one --
-// this returns whichever background value (flat color or gradient) a
-// given theme should render with.
-function themeBg(theme){
-  if (theme.color3) return 'linear-gradient(135deg,'+theme.color+','+theme.color2+','+theme.color3+')';
-  if (theme.color2) return 'linear-gradient(135deg,'+theme.color+','+theme.color2+')';
-  return theme.color;
-}
 
 var state = {
   user: null,
@@ -2162,7 +2151,7 @@ function renderTop5() {
     var platform = typeof s === 'object' && s.platform ? s.platform : '';
     var poster = typeof s === 'object' && s.poster_path ? s.poster_path : null;
     var tmdbId = typeof s === 'object' && s.tmdb_id ? s.tmdb_id : null;
-    var clickAttr = tmdbId ? ' onclick="openShowDetails(' + tmdbId + ')" class="poster-clickable"' : '';
+    var clickAttr = tmdbId ? ' role="button" aria-label="About ' + escAttr(title) + '" onclick="openShowDetails(' + tmdbId + ')" class="poster-clickable"' : '';
     var thumb = poster
       ? '<img src="https://image.tmdb.org/t/p/w185' + poster + '"' + clickAttr + ' style="width:48px;height:72px;border-radius:6px;object-fit:cover;flex-shrink:0;" />'
       : '<div' + clickAttr + ' style="width:48px;height:72px;border-radius:6px;background:var(--olive);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
@@ -2176,10 +2165,10 @@ function renderTop5() {
       + (platform ? '<div style="font-size:13px;color:var(--muted);">' + platform + '</div>' : '')
       + '</div>'
       + '<div style="display:flex;flex-direction:column;gap:1px;">'
-      + '<button onclick="moveTop5Up(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + upVis + '">▲</button>'
-      + '<button onclick="moveTop5Down(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + downVis + '">▼</button>'
+      + '<button aria-label="Move ' + escAttr(title) + ' up" onclick="moveTop5Up(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + upVis + '">▲</button>'
+      + '<button aria-label="Move ' + escAttr(title) + ' down" onclick="moveTop5Down(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + downVis + '">▼</button>'
       + '</div>'
-      + '<button onclick="removeTop5(' + i + ')" style="background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;">&#x2715;</button>'
+      + '<button aria-label="Remove ' + escAttr(title) + ' from Top 5" onclick="removeTop5(' + i + ')" style="background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;">&#x2715;</button>'
       + '</div>';
   }).join('');
 }
@@ -2214,7 +2203,7 @@ function renderBingedTop5() {
     var platform = typeof s === 'object' && s.platform ? s.platform : '';
     var poster = typeof s === 'object' && s.poster_path ? s.poster_path : null;
     var tmdbId = typeof s === 'object' && s.tmdb_id ? s.tmdb_id : null;
-    var clickAttr = tmdbId ? ' onclick="openShowDetails(' + tmdbId + ')" class="poster-clickable"' : '';
+    var clickAttr = tmdbId ? ' role="button" aria-label="About ' + escAttr(title) + '" onclick="openShowDetails(' + tmdbId + ')" class="poster-clickable"' : '';
     var thumb = poster
       ? '<img src="https://image.tmdb.org/t/p/w185' + poster + '"' + clickAttr + ' style="width:48px;height:72px;border-radius:6px;object-fit:cover;flex-shrink:0;" />'
       : '<div' + clickAttr + ' style="width:48px;height:72px;border-radius:6px;background:var(--olive);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
@@ -2228,10 +2217,10 @@ function renderBingedTop5() {
       + (platform ? '<div style="font-size:13px;color:var(--muted);">' + platform + '</div>' : '')
       + '</div>'
       + '<div style="display:flex;flex-direction:column;gap:1px;">'
-      + '<button onclick="moveTop5Up(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + upVis + '">▲</button>'
-      + '<button onclick="moveTop5Down(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + downVis + '">▼</button>'
+      + '<button aria-label="Move ' + escAttr(title) + ' up" onclick="moveTop5Up(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + upVis + '">▲</button>'
+      + '<button aria-label="Move ' + escAttr(title) + ' down" onclick="moveTop5Down(' + i + ')" style="background:none;border:none;color:var(--fig);cursor:pointer;font-size:13px;line-height:1;padding:1px 4px;' + downVis + '">▼</button>'
       + '</div>'
-      + '<button onclick="removeBingedTop5(' + i + ')" style="background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;">&#x2715;</button>'
+      + '<button aria-label="Remove ' + escAttr(title) + ' from Top 5" onclick="removeBingedTop5(' + i + ')" style="background:none;border:none;color:#c0392b;cursor:pointer;font-size:14px;">&#x2715;</button>'
       + '</div>';
   }).join('');
 }
@@ -2251,7 +2240,7 @@ function renderTop5Banner() {
   if (state.currentRoomIsAdminView) { wrap.innerHTML = ''; return; } // your own top5 status is irrelevant while observing someone else's room
   var top5 = state.user && state.user.top5 ? state.user.top5 : [];
   if (top5.length >= 1) { wrap.innerHTML = ''; return; }
-  wrap.innerHTML = '<div class="top5-banner" onclick="goToProfileTop5()">'
+  wrap.innerHTML = '<div class="top5-banner" role="button" onclick="goToProfileTop5()">'
     + '<div class="top5-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-star"/></svg>'
     + '<div class="top5-banner-text">'
     + '<div class="top5-banner-title">Add your Top 5 shows of all time</div>'
@@ -2321,7 +2310,7 @@ function renderTastemakersBanner() {
       ? tiedCount + ' friends tied for the lead with ' + leader.count + ' recommendation' + (leader.count===1?'':'s') + ' each'
       : leader.name + ' leads with ' + leader.count + ' recommendation' + (leader.count===1?'':'s') + ' accepted';
   }
-  wrap.innerHTML = '<div class="tastemakers-banner" onclick="openTastemakersModal()">'
+  wrap.innerHTML = '<div class="tastemakers-banner" role="button" onclick="openTastemakersModal()">'
     + '<div class="tastemakers-banner-icon lg-old"></div><svg class="lg-ico lg-new" aria-hidden="true"><use href="#lg-star"/></svg>'
     + '<div class="tastemakers-banner-text">'
     + '<div class="tastemakers-banner-title">Tastemakers</div>'
@@ -2499,7 +2488,7 @@ function tvIcon() {
 function showTile(s) {
   if (s && s.poster_path) {
     var click = s.tmdb_id ? ' poster-clickable" onclick="openShowDetails(' + s.tmdb_id + ')' : '';
-    return '<img class="show-poster' + click + '" src="https://image.tmdb.org/t/p/w185' + s.poster_path + '" />';
+    return '<img alt="' + (s.tmdb_id ? 'About ' + escAttr(s.title) + '" role="button' : '') + '" class="show-poster' + click + '" src="https://image.tmdb.org/t/p/w185' + s.poster_path + '" />';
   }
   return tvIcon();
 }
@@ -3004,7 +2993,7 @@ function reactionsHTML(reactions, list, showId, friendId) {
         ? 'toggleEditFriendReact(\''+friendId+'\',\''+list+'\',\''+showId+'\',\''+r.id+'\')'
         : 'toggleEditReact(\''+list+'\',\''+showId+'\',\''+r.id+'\')';
       html+='<div class="react-item"><div class="react-av" style="background:'+r.color+'">'+r.initials+'</div>'
-        + '<div class="inline-react" style="flex:1;"><textarea class="react-input" rows="1" id="'+editInpId+'">'+escAttr(r.text)+'</textarea>'
+        + '<div class="inline-react" style="flex:1;"><textarea class="react-input" rows="1" aria-label="Edit your comment" id="'+editInpId+'">'+escAttr(r.text)+'</textarea>'
         + '<button class="btn-send" onclick="'+saveCall+'">Save</button>'
         + '<button class="btn-cancel" onclick="'+cancelCall+'">Cancel</button></div></div>';
       return;
@@ -3015,8 +3004,8 @@ function reactionsHTML(reactions, list, showId, friendId) {
     var editCall = friendId
       ? 'toggleEditFriendReact(\''+friendId+'\',\''+list+'\',\''+showId+'\',\''+r.id+'\')'
       : 'toggleEditReact(\''+list+'\',\''+showId+'\',\''+r.id+'\')';
-    var editBtn = canEdit ? '<button class="btn-edit-react" onclick="'+editCall+'">&#9998;</button>' : '';
-    var delBtn = canEdit ? '<button class="btn-delete-react" onclick="'+delCall+'">&#x2715;</button>' : '';
+    var editBtn = canEdit ? '<button class="btn-edit-react" aria-label="Edit comment" onclick="'+editCall+'">&#9998;</button>' : '';
+    var delBtn = canEdit ? '<button class="btn-delete-react" aria-label="Delete comment" onclick="'+delCall+'">&#x2715;</button>' : '';
     html+='<div class="react-item"><div class="react-av" style="background:'+r.color+'">'+r.initials+'</div><div class="react-bubble"><b>'+r.user+'</b>'+r.text+'</div>'+editBtn+delBtn+'</div>';
   });
   return html+'</div>';
@@ -3126,7 +3115,7 @@ function getServiceKeysForList(list){
 }
 function sectionToggleControls(list){
   if(getServiceKeysForList(list).length<2) return '';
-  return '<div class="section-toggle-all section-toggle-all--sticky"><span onclick="setAllSections(\''+list+'\',true)">Collapse all</span><span onclick="setAllSections(\''+list+'\',false)">Expand all</span></div>';
+  return '<div class="section-toggle-all section-toggle-all--sticky"><span role="button" onclick="setAllSections(\''+list+'\',true)">Collapse all</span><span role="button" onclick="setAllSections(\''+list+'\',false)">Expand all</span></div>';
 }
 
 // Same collapsible-by-platform pattern as the own Watching/My List/Binged
@@ -3206,7 +3195,7 @@ function updateFriendSectionLabel() {
 })();
 function frvSectionToggleControls(fid, sectionKey, arr){
   if (Object.keys(groupByService(arr)).length < 2) return '';
-  return '<div class="section-toggle-all"><span onclick="setAllFriendSections(\''+fid+'\',\''+sectionKey+'\',true)">Collapse all</span><span onclick="setAllFriendSections(\''+fid+'\',\''+sectionKey+'\',false)">Expand all</span></div>';
+  return '<div class="section-toggle-all"><span role="button" onclick="setAllFriendSections(\''+fid+'\',\''+sectionKey+'\',true)">Collapse all</span><span role="button" onclick="setAllFriendSections(\''+fid+'\',\''+sectionKey+'\',false)">Expand all</span></div>';
 }
 // Poster shelf (2026-11-15, ADMIN-ONLY preview): a collapsed service group
 // shows a swipeable row of its posters instead of a bare "Netflix (4)" line.
@@ -3244,7 +3233,7 @@ function renderServiceGroup(key, svc, shows, list){
   // _openOwnGroupForShow for jumps to a show inside one).
   var cardsHTML = isCollapsed ? '' : shows.map(function(s){ return buildCard(s,list); }).join('');
   return '<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'">'
-    + '<div class="service-divider" onclick="toggleServiceSection(\''+key+'\')">'
+    + '<div class="service-divider" role="button" onclick="toggleServiceSection(\''+key+'\')">'
     + '<span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+_svcLabel(svc)+' <span class="service-count">'+_ownCount(shows.length)+'</span>'+_notYoursNote(svc, list)+'</span>'
     + '</div>'
     + (isCollapsed && shelfOn() ? _serviceShelfHTML(shows) : '')
@@ -3290,7 +3279,7 @@ function _renderListInner(list) {
       var pausedCollapsed=!!_collapsedSections['watched:paused'];
       paused.sort(function(a,b){return a.title.localeCompare(b.title);});
       html+='<div class="dnf-section paused-section'+(pausedCollapsed?' collapsed':'')+'" data-ckey="watched:paused">'
-        + '<div class="dnf-header" onclick="toggleServiceSection(\'watched:paused\')">'+(pausedCollapsed?'&#9656;':'&#9662;')+' Paused: I&#39;ll go back <span class="service-count">'+_ownCount(paused.length)+'</span></div>'
+        + '<div class="dnf-header" role="button" onclick="toggleServiceSection(\'watched:paused\')">'+(pausedCollapsed?'&#9656;':'&#9662;')+' Paused: I&#39;ll go back <span class="service-count">'+_ownCount(paused.length)+'</span></div>'
         + '<div class="shows-grid">' + (pausedCollapsed ? '' : paused.map(function(s){ return buildDNFCard(s); }).join('')) + '</div>'
         + '</div>';
     }
@@ -3298,7 +3287,7 @@ function _renderListInner(list) {
       var dnfCollapsed=!!_collapsedSections['watched:dnf'];
       dnf.sort(function(a,b){return a.title.localeCompare(b.title);});
       html+='<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="watched:dnf">'
-        + '<div class="dnf-header" onclick="toggleServiceSection(\'watched:dnf\')">'+(dnfCollapsed?'&#9656;':'&#9662;')+' Didn&#39;t Finish <span class="service-count">'+_ownCount(dnf.length)+'</span></div>'
+        + '<div class="dnf-header" role="button" onclick="toggleServiceSection(\'watched:dnf\')">'+(dnfCollapsed?'&#9656;':'&#9662;')+' Didn&#39;t Finish <span class="service-count">'+_ownCount(dnf.length)+'</span></div>'
         + '<div class="shows-grid">' + (dnfCollapsed ? '' : dnf.map(function(s){ return buildDNFCard(s); }).join('')) + '</div>'
         + '</div>';
     }
@@ -3331,7 +3320,7 @@ function _renderListInner(list) {
     }
     if (waiting.length) {
       var waitCollapsed=!!_collapsedSections['watchlist:caughtup'];
-      html+='<div class="waiting-section"><div class="watch-next-header wn-click" onclick="toggleServiceSection(\'watchlist:caughtup\')"><div class="wn-top">'+(waitCollapsed?'&#9656;':'&#9662;')+' Caught Up <span>'+waiting.length+'</span></div><div class="wn-sub">Waiting for a new season</div></div>';
+      html+='<div class="waiting-section"><div class="watch-next-header wn-click" role="button" onclick="toggleServiceSection(\'watchlist:caughtup\')"><div class="wn-top">'+(waitCollapsed?'&#9656;':'&#9662;')+' Caught Up <span>'+waiting.length+'</span></div><div class="wn-sub">Waiting for a new season</div></div>';
       if (!waitCollapsed) {
         var wGroups=groupByService(waiting); var wServices=Object.keys(wGroups).sort();
         wServices.forEach(function(svc){
@@ -3417,7 +3406,7 @@ function buildDNFCard(s) {
   var platformRow = s.editingPlatform ? platformSelect('watched', s.id, s.platform) : '';
   var hideLabel = s.hidden ? 'Show to friends' : 'Hide from friends';
   var menuHTML = '<div class="card-menu-wrap">'
-    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More">&#8942;</button>'
+    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More" aria-label="More options for '+escAttr(s.title)+'">&#8942;</button>'
     + '<div class="card-menu">'
     + '<button class="card-menu-item" onclick="toggleDnfPaused(\''+sid+'\');closeCardMenus();">'+(s.dnfPaused?'Not for me':'Paused, I&#39;ll go back')+'</button>'
     + '<button class="card-menu-item" onclick="moveShowTo(\'watched\',\''+sid+'\');closeCardMenus();">Move to another list</button>'
@@ -3496,7 +3485,7 @@ function buildWatchingCard(s) {
 
   var hideLabel = s.hidden ? 'Show to friends' : 'Hide from friends';
   var menuHTML = '<div class="card-menu-wrap">'
-    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More">&#8942;</button>'
+    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More" aria-label="More options for '+escAttr(s.title)+'">&#8942;</button>'
     + '<div class="card-menu">'
     + '<button class="card-menu-item" onclick="moveShowTo(\'watching\',\''+sid+'\');closeCardMenus();">Move to another list</button>'
     + '<button class="card-menu-item" onclick="toggleHide(\'watching\',\''+sid+'\');closeCardMenus();">'+hideLabel+'</button>'
@@ -3509,7 +3498,7 @@ function buildWatchingCard(s) {
   var platformRow=s.editingPlatform?platformSelect('watching',sid,s.platform):'';
   var otherRatingsW=ownCardRatingsHTML(s.title, 'watching', sid, s.rating);
 
-  var newSeasonBadge = s.newSeasonAvailable ? '<span class="new-season-badge" onclick="tapNewSeasonOnWatching(\''+sid+'\')">New season!</span>' : '';
+  var newSeasonBadge = s.newSeasonAvailable ? '<span class="new-season-badge" role="button" onclick="tapNewSeasonOnWatching(\''+sid+'\')">New season!</span>' : '';
   return '<div class="show-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
     + '<div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+newSeasonBadge+'</div>'+platformRow+_cardInfoExtras(s, otherRatingsW)+'</div>'+_cardSide(sid, menuHTML)+'</div>'
     + (cardV2On() ? '' : otherRatingsW)
@@ -3522,7 +3511,7 @@ function buildWaitingCard(s) {
   var sid = s.id;
   var hideLabel = s.hidden ? 'Show to friends' : 'Hide from friends';
   var menuHTML = '<div class="card-menu-wrap">'
-    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More">&#8942;</button>'
+    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More" aria-label="More options for '+escAttr(s.title)+'">&#8942;</button>'
     + '<div class="card-menu">'
     + '<button class="card-menu-item" onclick="moveShowTo(\'watchlist\',\''+sid+'\');closeCardMenus();">Move to another list</button>'
     + '<button class="card-menu-item" onclick="toggleHide(\'watchlist\',\''+sid+'\');closeCardMenus();">'+hideLabel+'</button>'
@@ -3535,7 +3524,7 @@ function buildWaitingCard(s) {
   var platformRow=s.editingPlatform?platformSelect('watchlist',sid,s.platform):'';
   var otherRatingsWait=ownCardRatingsHTML(s.title, 'watchlist', sid, s.rating);
 
-  var newSeasonBadge = s.newSeasonAvailable ? '<span class="new-season-badge" onclick="tapNewSeasonBadge(\''+sid+'\')">New season!</span>' : '';
+  var newSeasonBadge = s.newSeasonAvailable ? '<span class="new-season-badge" role="button" onclick="tapNewSeasonBadge(\''+sid+'\')">New season!</span>' : '';
   return '<div class="show-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'"><div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+newSeasonBadge+'</div>'+platformRow+_cardInfoExtras(s, otherRatingsWait)+'</div>'+_cardSide(sid, menuHTML)+'</div>'
     + (cardV2On() ? '' : otherRatingsWait)
     + '<div class="show-move"><button class="resume-watching-btn" onclick="resumeWatching(\''+sid+'\')">Resume Watching</button><button class="didnt-finish-btn" onclick="markDNFFromWaiting(\''+sid+'\')">Didn&#39;t Finish</button></div>'
@@ -3547,7 +3536,7 @@ function buildWatchlistCard(s) {
   var sid = s.id;
   var hideLabel = s.hidden ? 'Show to friends' : 'Hide from friends';
   var menuHTML = '<div class="card-menu-wrap">'
-    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More">&#8942;</button>'
+    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More" aria-label="More options for '+escAttr(s.title)+'">&#8942;</button>'
     + '<div class="card-menu">'
     + '<button class="card-menu-item" onclick="moveShowTo(\'watchlist\',\''+sid+'\');closeCardMenus();">Move to another list</button>'
     + '<button class="card-menu-item" onclick="toggleHide(\'watchlist\',\''+sid+'\');closeCardMenus();">'+hideLabel+'</button>'
@@ -3632,7 +3621,7 @@ function buildBingedCard(s) {
   var sid = s.id;
   var hideLabel = s.hidden ? 'Show to friends' : 'Hide from friends';
   var menuHTML = '<div class="card-menu-wrap">'
-    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More">&#8942;</button>'
+    + '<button class="btn-more" onclick="toggleCardMenu(this)" title="More" aria-label="More options for '+escAttr(s.title)+'">&#8942;</button>'
     + '<div class="card-menu">'
     + '<button class="card-menu-item" onclick="moveShowTo(\'watched\',\''+sid+'\');closeCardMenus();">Move to another list</button>'
     + '<button class="card-menu-item" onclick="toggleHide(\'watched\',\''+sid+'\');closeCardMenus();">'+hideLabel+'</button>'
@@ -3655,7 +3644,7 @@ function platformSelect(list, id, current) {
   var opts = PLATFORMS.map(function(p){
     return '<option value="'+p+'"'+(p===current?' selected':'')+'>'+p+'</option>';
   }).join('');
-  return '<div class="platform-edit-row"><select onchange="changePlatform(\''+list+'\',\''+id+'\',this.value)">'+opts+'</select></div>';
+  return '<div class="platform-edit-row"><select aria-label="Streaming service" onchange="changePlatform(\''+list+'\',\''+id+'\',this.value)">'+opts+'</select></div>';
 }
 
 function togglePlatEdit(list, id) {
@@ -4059,7 +4048,7 @@ function renderNewThisWeekList(){
     return;
   }
   el.innerHTML = items.map(function(item, i){
-    var thumbClick = item.tmdb_id ? ' onclick="openShowDetails('+item.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
+    var thumbClick = item.tmdb_id ? ' role="button" aria-label="About '+escAttr(item.title)+'" onclick="openShowDetails('+item.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
     var thumb = item.poster_path
       ? '<img src="'+TMDB_IMG+item.poster_path+'"'+thumbClick+'width:72px;height:108px;border-radius:8px;object-fit:cover;flex-shrink:0;margin-right:16px;" />'
       : '<div'+thumbClick+'width:72px;height:108px;border-radius:8px;background:var(--olive);flex-shrink:0;margin-right:16px;display:flex;align-items:center;justify-content:center;font-size:18px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
@@ -4172,7 +4161,7 @@ function renderSharedTasteList(friendId){
     return;
   }
   el.innerHTML = list.map(function(s){
-    var thumbClick = s.tmdb_id ? ' onclick="openShowDetails('+s.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
+    var thumbClick = s.tmdb_id ? ' role="button" aria-label="About '+escAttr(s.title)+'" onclick="openShowDetails('+s.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
     var thumb = s.poster_path
       ? '<img src="'+TMDB_IMG+s.poster_path+'"'+thumbClick+'width:72px;height:108px;border-radius:8px;object-fit:cover;flex-shrink:0;margin-right:16px;" />'
       : '<div'+thumbClick+'width:72px;height:108px;border-radius:8px;background:var(--olive);flex-shrink:0;margin-right:16px;display:flex;align-items:center;justify-content:center;font-size:18px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
@@ -4239,7 +4228,7 @@ function renderShowsByPlatform(q){
     return;
   }
   el.innerHTML=matchLabel+list.map(function(s,i){
-    var thumbClick = s.tmdb_id ? ' onclick="openShowDetails('+s.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
+    var thumbClick = s.tmdb_id ? ' role="button" aria-label="About '+escAttr(s.title)+'" onclick="openShowDetails('+s.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
     var thumb=s.poster_path
       ? '<img src="'+TMDB_IMG+s.poster_path+'"'+thumbClick+'width:100%;aspect-ratio:2/3;border-radius:8px;object-fit:cover;" />'
       : '<div'+thumbClick+'width:100%;aspect-ratio:2/3;border-radius:8px;background:var(--olive);display:flex;align-items:center;justify-content:center;font-size:22px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
@@ -4370,7 +4359,7 @@ function renderFriends() {
   if(state.user && !state.currentRoomIsAdminView){
     var myColor=ROOMS[state.user.room||'tuscany']?ROOMS[state.user.room||'tuscany'].color:'#C4622D';
     var myCounts=crewTileCounts(state.watching, state.watchlist, state.watched);
-    selfTile='<div class="friend-card'+(lookOn()?' lg-row is-self':'')+'" onclick="showFriend(\''+state.user.id+'\')">'+(lookOn()?_lgMiniPosters(state.watching,state.watched):'')
+    selfTile='<div class="friend-card'+(lookOn()?' lg-row is-self':'')+'" role="button" onclick="showFriend(\''+state.user.id+'\')">'+(lookOn()?_lgMiniPosters(state.watching,state.watched):'')
       +'<div class="friend-top-row"><div class="friend-av" style="background:'+myColor+';font-weight:700;font-family:var(--sans);">'+(state.user.initials||'Y')+'</div><div class="friend-name">'+(lookOn()?'You':'YOU')+'</div></div>'
       +'<div class="friend-count">'+myCounts.watching+' watching &middot; '+myCounts.list+' to watch &middot; '+myCounts.binged+' binged</div>'
       +'</div>';
@@ -4543,7 +4532,7 @@ async function showFriend(id) {
       var key='frv:'+f.id+':'+sectionKey+':'+svc;
       var isCollapsed=_collapsedSections[key]!==false;
       if (flat) html+='<div><div class="shows-grid">'; else
-      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"><span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+_svcLabel(svc)+' <span class="service-count">'+_ownCount(groups[svc].length)+'</span></span></div>'+(isCollapsed && shelfOn() ? _serviceShelfHTML(groups[svc].filter(function(x){return !x.hidden;})) : '')+'<div class="shows-grid">';
+      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider" role="button" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"><span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+_svcLabel(svc)+' <span class="service-count">'+_ownCount(groups[svc].length)+'</span></span></div>'+(isCollapsed && shelfOn() ? _serviceShelfHTML(groups[svc].filter(function(x){return !x.hidden;})) : '')+'<div class="shows-grid">';
       groups[svc].sort(function(a,b){return a.title.localeCompare(b.title);}).forEach(function(s){
         var inpId='finp-'+lk+'-'+f.id+'-'+s.id;
         var reactToggle=commentBoxHTML(inpId, "submitFR('"+f.id+"','"+lk+"','"+s.id+"')");
@@ -4635,7 +4624,7 @@ async function showFriend(id) {
   // One switch at the top for every category (the per-category ones stay).
   var anyFrvShows = onItems.length || seatItems.length || waitingItems.length || bingedItems.length || dnfItems.length;
   var frvAllControls = anyFrvShows
-    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar">'+backLink+'<span onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
+    ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar">'+backLink+'<span role="button" onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span role="button" onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
     : '';
   dv.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'+(anyFrvShows ? '<span></span>' : backLink)+'<div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
     +'<div class="friend-header"><div class="friend-header-av" style="background:'+fColor+';font-size:18px;font-weight:700;font-family:var(--sans);">'+fInitials+'</div>'
@@ -4650,7 +4639,7 @@ async function showFriend(id) {
   +(f.watched&&f.watched.length
     ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Binged</div>'+_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems)+fGrouped(bingedItems,'wd','binged')
       +(dnfItems.length
-        ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')">'+(dnfCollapsed?'&#9656;':'&#9662;')+' Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
+        ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header" role="button" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')">'+(dnfCollapsed?'&#9656;':'&#9662;')+' Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
           + '<div class="shows-grid">' + dnfItems.sort(function(a,b){return a.title.localeCompare(b.title);}).map(function(s){
               var inpId='finp-wd-'+f.id+'-'+s.id;
               var reactToggle=commentBoxHTML(inpId, "submitFR('"+f.id+"','wd','"+s.id+"')");
@@ -5037,7 +5026,7 @@ function renderRoomPicker() {
   var grid = document.getElementById('room-picker-grid');
   if (!grid) return;
   var rooms = state.myRooms.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
-  var createTile = '<div class="room-tile-create rc-create" onclick="openCreateRoomModal()">+ New room</div>';
+  var createTile = '<div class="room-tile-create rc-create" role="button" onclick="openCreateRoomModal()">+ New room</div>';
   // No rooms yet (someone who joined without an invite): say what a room is
   // instead of showing a lone "+ New room" tile.
   var emptyLine = rooms.length ? '' : '<div class="page-sub" style="grid-column:1/-1;margin:0 0 4px;">ShowUp is better with people you know. Start a room when you&rsquo;re ready.</div>';
@@ -5258,7 +5247,7 @@ function whoRatedRowHTML(r) {
     : r.kind === 'me' ? ((state.user && state.user.initials) || 'Y')
     : r.name.split(' ').map(function(x) { return x[0] || ''; }).join('').toUpperCase();
   var ratingHTML = r.rating > 0 ? remoteStatic(r.rating) : '<span style="font-size:13px;color:var(--muted);">Not rated yet</span>';
-  return '<div class="rank-detail-row' + (jump ? ' rank-detail-row-link' : '') + '"' + (jump ? ' onclick="' + jump + '"' : '') + '>'
+  return '<div class="rank-detail-row' + (jump ? ' rank-detail-row-link' : '') + '"' + (jump ? ' role="button" onclick="' + jump + '"' : '') + '>'
     + '<div class="rank-detail-av" style="background:' + (r.kind === 'neighbor' ? '#888' : _personColor(r.id, r.kind === 'me')) + '">' + escAttr(initials) + '</div>'
     + '<div class="rank-detail-name">' + (r.kind === 'friend' ? '<span class="name-pill">' + escAttr(r.name) + '</span>' : escAttr(r.name)) + '</div>'
     + ratingHTML
@@ -6107,7 +6096,7 @@ function rankDetailActionsHTML(s, addCall) {
 // it opens the show's details (that replaced the old "About this show"
 // button) -- the small "i" badge is the hint that it's tappable.
 function detailPosterHTML(s) {
-  var click = s.tmdb_id ? ' poster-clickable" onclick="openShowDetails('+s.tmdb_id+')' : '';
+  var click = s.tmdb_id ? ' poster-clickable" role="button" aria-label="About '+escAttr(s.title)+'" onclick="openShowDetails('+s.tmdb_id+')' : '';
   var inner = s.poster_path
     ? '<img src="https://image.tmdb.org/t/p/w342'+s.poster_path+'" alt="" />'
     : '<div class="detail-poster-empty"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
@@ -6758,7 +6747,7 @@ window.openAdminRoomsModal = async function() {
     // Rooms only the owner is in yet go in their own section, newest first,
     // so a room from an admin_new_room alert is easy to find.
     var card = function(r, meta){
-      return '<div class="rank-card" onclick="enterRoomAsAdmin(\''+r.id+'\')">'
+      return '<div class="rank-card" role="button" onclick="enterRoomAsAdmin(\''+r.id+'\')">'
         +'<div class="rank-info">'
         +'<div class="rank-title-text">'+escAttr(r.name)+'</div>'
         +'<div class="rank-meta-line"><span class="rank-platform">Owner: '+escAttr(r.owner_name||'?')+'</span><span class="rank-count-inline">'+meta+'</span></div>'
@@ -6997,7 +6986,7 @@ function renderConversations(){
       var editInpId='edit-conv-'+e.reactionId;
       var editArgs='\''+(e.list||'')+'\',\''+e.showId+'\',\''+(e.friendId||'')+'\',\''+e.reactionId+'\'';
       return '<div class="conversation-row type-'+e.type+'"><div class="conversation-icon">'+icon+'</div>'
-        +'<div class="inline-react" style="flex:1;"><textarea class="react-input" rows="1" id="'+editInpId+'">'+escAttr(e.commentText||'')+'</textarea>'
+        +'<div class="inline-react" style="flex:1;"><textarea class="react-input" rows="1" aria-label="Edit your comment" id="'+editInpId+'">'+escAttr(e.commentText||'')+'</textarea>'
         +'<button class="btn-send" onclick="submitEditConversationComment('+editArgs+')">Save</button>'
         +'<button class="btn-cancel" onclick="toggleEditConversationComment('+editArgs+')">Cancel</button></div></div>';
     }
@@ -7244,7 +7233,7 @@ function showShowTalkDetail(idx){
       var editInpId = 'edit-st-'+idx+'-'+ci;
       return '<div class="rank-detail-row" style="align-items:flex-start;">'
         +'<div class="rank-detail-av" style="background:'+c.color+'">'+c.initials+'</div>'
-        +'<div class="inline-react" style="flex:1;"><textarea class="react-input" rows="1" id="'+editInpId+'">'+escAttr(c.text)+'</textarea>'
+        +'<div class="inline-react" style="flex:1;"><textarea class="react-input" rows="1" aria-label="Edit your comment" id="'+editInpId+'">'+escAttr(c.text)+'</textarea>'
         +'<button class="btn-send" onclick="submitEditShowTalkComment('+idx+','+ci+')">Save</button>'
         +'<button class="btn-cancel" onclick="toggleEditShowTalkComment('+idx+','+ci+')">Cancel</button></div></div>';
     }
@@ -7257,7 +7246,7 @@ function showShowTalkDetail(idx){
       : (c.id ? itemMenuBtnHTML([
           { label: 'Reply', call: 'replyToShowTalkComment('+idx+','+ci+')' },
           { label: 'Report', call: "openReport('comment','"+c.id+"','"+c.reactorId+"','"+escAttr(c.name).replace(/'/g,'')+"')" }
-        ], 'More options') : '<button class="btn-edit-react" onclick="replyToShowTalkComment('+idx+','+ci+')" title="Reply to '+escAttr(c.name)+'">&#8617;</button>');
+        ], 'More options') : '<button class="btn-edit-react" onclick="replyToShowTalkComment('+idx+','+ci+')" aria-label="Reply to '+escAttr(c.name)+'" title="Reply to '+escAttr(c.name)+'">&#8617;</button>');
     return '<div class="rank-detail-row" style="align-items:flex-start;">'
       +'<div class="rank-detail-av" style="background:'+c.color+'">'+c.initials+'</div>'
       +'<div style="flex:1;min-width:0;">'
@@ -7738,7 +7727,7 @@ function renderLounge(){
     var isNew = p.user_id !== myId && new Date(p.created_at).getTime() > seen;
     var replies = (state.lounge.replies || []).filter(function(r){ return r.post_id === p.id; });
     var body = (_loungeEditing && _loungeEditing.kind === 'post' && _loungeEditing.id === p.id)
-      ? '<textarea class="lounge-textarea" id="lounge-edit-input" maxlength="4000">' + escAttr(p.body) + '</textarea>'
+      ? '<textarea class="lounge-textarea" id="lounge-edit-input" aria-label="Edit your post" maxlength="4000">' + escAttr(p.body) + '</textarea>'
         + '<div style="text-align:right;margin-top:6px;"><button class="btn-send" onclick="submitEditLounge(\'post\',\'' + p.id + '\')">Save</button> '
         + '<button class="btn-cancel" onclick="cancelEditLounge()">Cancel</button></div>'
       : '<div class="lounge-body">' + loungeBodyHTML(p.body, p.user_id) + '</div>';
@@ -7751,7 +7740,7 @@ function renderLounge(){
     var replyRows = replies.map(function(r){
       var rEdit = (_loungeEditing && _loungeEditing.kind === 'reply' && _loungeEditing.id === r.id);
       var rBody = rEdit
-        ? '<textarea class="lounge-textarea" id="lounge-edit-input" maxlength="4000">' + escAttr(r.body) + '</textarea>'
+        ? '<textarea class="lounge-textarea" id="lounge-edit-input" aria-label="Edit your post" maxlength="4000">' + escAttr(r.body) + '</textarea>'
           + '<div style="text-align:right;margin-top:6px;"><button class="btn-send" onclick="submitEditLounge(\'reply\',\'' + r.id + '\')">Save</button> '
           + '<button class="btn-cancel" onclick="cancelEditLounge()">Cancel</button></div>'
         : '<div class="lounge-body">' + loungeBodyHTML(r.body, r.user_id) + '</div>';
@@ -8269,7 +8258,7 @@ function renderRecommendationBanners(){
   if(!pending.length){ el.innerHTML=''; return; }
   el.innerHTML = pending.map(function(r){
     var senderName = r.fromName || 'Someone';
-    var posterClick = r.tmdb_id ? ' onclick="openShowDetails('+r.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
+    var posterClick = r.tmdb_id ? ' role="button" aria-label="About '+escAttr(r.title)+'" onclick="openShowDetails('+r.tmdb_id+')" title="Show details" style="cursor:pointer;' : ' style="';
     var poster = r.poster_path
       ? '<img src="https://image.tmdb.org/t/p/w185'+r.poster_path+'"'+posterClick+'width:52px;height:78px;border-radius:8px;object-fit:cover;flex-shrink:0;" />'
       : '<div'+posterClick+'width:52px;height:78px;border-radius:8px;background:rgba(255,255,255,0.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
@@ -10011,7 +10000,7 @@ window.fsSearch = function() {
       _fsSearchResults = found.slice(0, 6);
       box.innerHTML = _fsSearchResults.length ? _fsSearchResults.map(function(r, k) {
         var img = r.poster_path ? '<img class="tmdb-poster" src="' + TMDB_IMG + r.poster_path + '" alt="" />' : '<div class="tmdb-poster-empty"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
-        return '<div class="fs-result" onclick="fsPickSearch(' + k + ')">' + img + '<div><div class="tmdb-result-title">' + escAttr(r.name) + '</div>'
+        return '<div class="fs-result" role="button" onclick="fsPickSearch(' + k + ')">' + img + '<div><div class="tmdb-result-title">' + escAttr(r.name) + '</div>'
           + (r.year ? '<div class="tmdb-result-year">' + r.year + '</div>' : '') + '</div></div>';
       }).join('') : '<div style="padding:10px 4px;font-size:13px;color:var(--muted);">No results found</div>';
     } catch (e) { console.error('[firstShows] search error:', e); }
@@ -12898,7 +12887,7 @@ window.tmdbSearch = function(prefix) {
         var img = r.poster_path
           ? '<img class="tmdb-poster" src="' + TMDB_IMG + r.poster_path + '" />'
           : '<div class="tmdb-poster-empty">' + '<svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg>' + '</div>';
-        return '<div class="tmdb-result" onclick="tmdbSelect(\'' + prefix + '\',' + i + ')">'
+        return '<div class="tmdb-result" role="button" onclick="tmdbSelect(\'' + prefix + '\',' + i + ')">'
           + img + '<div><div class="tmdb-result-title">' + escAttr(r.name)
           + (r.media_type === 'documentary' ? ' <span class="tmdb-doc-tag">Documentary</span>' : '') + '</div>'
           + (r.year ? '<div class="tmdb-result-year">' + r.year + '</div>' : '')
@@ -14465,7 +14454,7 @@ bootstrap();
       <button type="button" data-kind="bug" onclick="setFeedbackKind('bug')">Bug</button>
       <button type="button" data-kind="idea" onclick="setFeedbackKind('idea')">Idea</button>
     </div>
-    <textarea class="lounge-textarea" id="fb-body" maxlength="4000" style="min-height:110px;"></textarea>
+    <textarea class="lounge-textarea" id="fb-body" aria-label="Your message" maxlength="4000" style="min-height:110px;"></textarea>
     <div class="fb-shot-row" id="fb-shot-row"></div>
     <input type="file" id="fb-shot-input" accept="image/*" style="display:none;" onchange="pickFeedbackShot(this)">
     <div class="fb-note">We'll also include your device, app version and the screen you were on, to help us fix it.</div>
@@ -14621,7 +14610,7 @@ bootstrap();
   <div class="invite-modal">
     <div class="invite-modal-title">Create a Living Room</div>
     <div class="invite-modal-sub">Give it a name.</div>
-    <div class="form-group" style="margin-bottom:14px;"><label>Room name</label><input type="text" id="create-room-name" placeholder="e.g. The Prosecco Room" autocomplete="off" /></div>
+    <div class="form-group" style="margin-bottom:14px;"><label>Room name</label><input type="text" id="create-room-name" aria-label="Room name" placeholder="e.g. The Prosecco Room" autocomplete="off" /></div>
     <div style="display:flex;gap:8px;">
       <button class="btn-invite-close" onclick="closeCreateRoomModal()" style="flex:1;">Cancel</button>
       <button onclick="submitCreateRoom()" style="flex:1;background:var(--terra);color:white;border:none;border-radius:8px;padding:11px 14px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">Create Room</button>
