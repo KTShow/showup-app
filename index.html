@@ -1148,6 +1148,30 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
 .lg-mini{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;}
 .lg-mini img{display:block;width:34px;height:51px;border-radius:4px;object-fit:cover;margin-left:-14px;box-shadow:0 0 0 2px #FBF7F2;background:#EDE4D6;}
 .lg-mini img:first-child{margin-left:0;}
+/* ---- Type scale (design audit #5, 2026-12-16) ----------------------
+   THE ONLY text sizes to use: page title 28, section 20, body 17 (Apple's
+   default reading size), secondary 14, label 12. Bold is for titles and names.
+   Screens move over a few at a time; done: Watching, To Watch, Binged. */
+:root{--fs-page:28px;--fs-section:20px;--fs-body:17px;--fs-second:14px;--fs-label:12px;}
+.cprev-text{flex:1;min-width:0;font-size:13px;color:var(--charcoal);line-height:1.35;}
+.fr-name{font-size:13px;font-weight:600;color:var(--charcoal);}
+.fr-note{font-size:13px;color:var(--muted);}
+:is(#tab-watching,#tab-watchlist,#tab-watched) .page-title{font-size:var(--fs-page);line-height:1.15;letter-spacing:-0.02em;}
+body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) :is(.watch-next-header .wn-top,.dnf-header),
+:is(#tab-watching,#tab-watchlist,#tab-watched) .fav-title{font-size:var(--fs-section);font-weight:700;}
+:is(#tab-watching,#tab-watchlist,#tab-watched) .cprev-text{font-size:var(--fs-body);line-height:1.35;}
+:is(#tab-watching,#tab-watchlist,#tab-watched) :is(.page-sub,.fav-sub,.fr-name,.fr-note,.dnf-badge,.fr-disclosure,.show-info > div:not(.show-title)),
+body.card-v2 :is(#tab-watching,#tab-watchlist,#tab-watched) .card-friends-line{font-size:var(--fs-second);}
+:is(#tab-watching,#tab-watchlist,#tab-watched) :is(.btn-add-comment,.cprev-more,.done-watching-btn,.didnt-finish-btn,.waiting-season-btn,.resume-watching-btn,.btn-start,.must-watch-btn,.btn-rate-it,.fav-edit,.section-toggle-all span){font-size:var(--fs-second);font-weight:600;}
+:is(#tab-watching,#tab-watchlist,#tab-watched) .form-group label,
+:is(#tab-watching,#tab-watchlist,#tab-watched) .fr-sum-label{font-size:var(--fs-second);font-weight:600;text-transform:none;letter-spacing:0;}
+:is(#tab-watching,#tab-watchlist,#tab-watched) .form-group :is(input,select){font-size:var(--fs-body);}
+:is(#tab-watching,#tab-watchlist,#tab-watched) :is(.show-info > div:not(.show-title),#binged-top5-strip > div:only-child){font-size:var(--fs-second) !important;}
+body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-left:3px;padding-right:3px;}
+/* Phones: the title box gets its own full row so its words never cut off. */
+@media(max-width:479px){:is(#tab-watching,#tab-watchlist,#tab-watched) .form-group:first-child{flex:1 1 100%;}}
+:is(#tab-watching,#tab-watchlist,#tab-watched) .fr-name{width:88px;min-width:88px;}
+:is(#tab-watching,#tab-watchlist,#tab-watched) .svc-shelf-ph{font-size:var(--fs-label) !important;}
 </style>
 </head>
 <body>
@@ -2662,11 +2686,11 @@ function friendRatingsHTML(title, excludeId, pool, roomView) {
         ? '<span class="fr-chevron"><span class="fr-arrow">&#9656;</span> Friends</span>'
         : '<span class="fr-sum-label">Friends ('+raters.length+')</span><span class="fr-chevron">&#9656;</span>')
     + remoteStatic(Math.round(avg))
-    + '<span style="font-size:13px;color:var(--muted);">'+avg.toFixed(1)+(roomView?' ('+raters.length+')':'')+'</span>'
+    + '<span class="fr-note">'+avg.toFixed(1)+(roomView?' ('+raters.length+')':'')+'</span>'
     + '</button>';
   var individual='<div class="fr-individual" style="display:none;flex-direction:column;gap:3px;margin:6px 0 0 2px;">'
     + raters.map(function(r){
-        return '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name" style="font-size:13px;font-weight:600;color:var(--charcoal);">'+escAttr(r.name)+'</span>'+remoteStatic(r.rating)+'</div>';
+        return '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name">'+escAttr(r.name)+'</span>'+remoteStatic(r.rating)+'</div>';
       }).join('')
     + '</div>';
   return '<div class="fr-disclosure'+(roomView?' fr-aligned':'')+'">'+summaryBtn+individual+'</div>';
@@ -2732,7 +2756,7 @@ function talkPreviewHTML(title, pool) {
 }
 
 function _cprevTextHTML(name, text){
-  return '<div style="flex:1;min-width:0;font-size:13px;color:var(--charcoal);line-height:1.35;"><span style="font-weight:600;">'+escAttr(name)+':</span> '+escAttr(text)+'</div>';
+  return '<div class="cprev-text"><span style="font-weight:600;">'+escAttr(name)+':</span> '+escAttr(text)+'</div>';
 }
 
 // ---- "..." comment menu (Edit / Delete on your own comments) ----
@@ -3366,10 +3390,10 @@ function ownCardRatingsHTML(title, list, id, myRating, notWatchedYet) {
   var hasFriends = raters.length > 0;
   var avg = hasFriends ? Math.round((raters.reduce(function(a,r){return a+r.rating;},0)/raters.length)*10)/10 : null;
   var summaryInner = hasFriends
-    ? remoteStatic(Math.round(avg)) + '<span style="font-size:13px;color:var(--muted);">'+avg.toFixed(1)+'</span>'
+    ? remoteStatic(Math.round(avg)) + '<span class="fr-note">'+avg.toFixed(1)+'</span>'
     : myRating
-      ? remoteStatic(myRating) + '<span style="font-size:13px;color:var(--muted);">Your rating</span>'
-      : '<span style="font-size:13px;color:var(--muted);">Not yet rated</span>';
+      ? remoteStatic(myRating) + '<span class="fr-note">Your rating</span>'
+      : '<span class="fr-note">Not yet rated</span>';
   var openSheet = 'onclick="openRateSheet(\''+list+'\',\''+id+'\')"';
   var rateItBtn = myRating
     ? '<button type="button" class="btn-rate-it btn-rate-change" '+openSheet+' aria-label="Your rating is '+myRating+' of 5. Change it.">'+remoteStatic(myRating)+'<span>Change</span></button>'
@@ -3380,17 +3404,17 @@ function ownCardRatingsHTML(title, list, id, myRating, notWatchedYet) {
     + '<span class="fr-chevron">'+(isOpen?'&#9662;':'&#9656;')+'</span>'
     + summaryInner
     + '</button>';
-  var myRow = '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name" style="font-size:13px;font-weight:600;color:var(--charcoal);">You</span>'
+  var myRow = '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name">You</span>'
     + remoteRating(list, id, myRating||0)
     + '</div>';
   var friendRows = raters.map(function(r){
-      return '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name" style="font-size:13px;font-weight:600;color:var(--charcoal);">'+escAttr(r.name)+'</span>'+remoteStatic(r.rating)+'</div>';
+      return '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name">'+escAttr(r.name)+'</span>'+remoteStatic(r.rating)+'</div>';
     }).join('');
   var individual = '<div class="fr-individual" style="display:'+(isOpen?'flex':'none')+';flex-direction:column;gap:3px;margin:6px 0 0 2px;">'+myRow+friendRows+'</div>';
   // Nothing to expand when you haven't rated and no friend has: the button says it all.
   if (rateItBtn && !hasFriends) return '<div class="fr-disclosure">'+rateItBtn+'</div>';
   // Nobody has rated it and it's not yours to rate yet (To Watch): plain words, no arrow that opens nothing.
-  if (!hasFriends && !rateItBtn) return '<div class="fr-disclosure"><span style="font-size:13px;color:var(--muted);">Not yet rated</span></div>';
+  if (!hasFriends && !rateItBtn) return '<div class="fr-disclosure"><span class="fr-note">Not yet rated</span></div>';
   return '<div class="fr-disclosure">'+(rateItBtn ? '<div class="fr-with-rate">'+summaryBtn+rateItBtn+'</div>' : summaryBtn)+individual+'</div>';
 }
 
@@ -4491,7 +4515,7 @@ function captureFriendDetailReturn(){
   }
 }
 
-// "Find a show on George's lists" (2026-12-16): filters every section of the
+// Search box on a person's page (2026-12-16): filters every section of the
 // page you're on. The text survives redraws of the same page (rating, comment)
 // and clears when you open someone's page fresh or jump to a specific show.
 var _frvQuery = '';
@@ -4653,7 +4677,7 @@ async function showFriend(id, listsOnly) {
   // While searching, the name bar (back button) stays even with no matches.
   var showNameBar = anyFrvShows || !!fq;
   var searchBox = !frvAnyShows ? '' :
-    '<div class="lr-search-wrap'+(_frvQuery?' has-text':'')+'" style="margin:14px 0 6px;"><input type="text" id="frv-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" autocomplete="off" aria-label="Find a show on this page" placeholder="Find a show on '+(isSelf?'your':escAttr(fFirst)+'&#39;s')+' lists" value="'+escAttr(_frvQuery)+'" oninput="frvSearch(this)" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput(\'frv-search\')">&#10005;</button></div>';
+    '<div class="lr-search-wrap'+(_frvQuery?' has-text':'')+'" style="margin:14px 0 6px;"><input type="text" id="frv-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" autocomplete="off" aria-label="Search shows or services" placeholder="Search shows or services" value="'+escAttr(_frvQuery)+'" oninput="frvSearch(this)" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput(\'frv-search\')">&#10005;</button></div>';
   var headHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'+(showNameBar ? '<span></span>' : backLink)+'<div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
     +'<div class="friend-header"><div class="friend-header-av" style="background:'+fColor+';font-size:18px;font-weight:700;font-family:var(--sans);">'+fInitials+'</div>'
     +'<div><div style="font-family:var(--serif);font-size:20px;font-weight:700">'+roomTitle+'</div>'
