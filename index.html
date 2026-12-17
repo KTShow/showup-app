@@ -94,13 +94,13 @@ html{scroll-padding-top:calc(var(--safe-top) + var(--nav-h) + 8px);}
 .nav-back:active,.back-btn:active,.rank-close:active{transform:scale(0.95);}
 /* One back style everywhere (2026-12-14, audit #1): plain plum "‹ Name" at
    the top left, naming the screen it returns to, like an iPhone app. */
-.bk{position:relative;display:flex;align-items:center;gap:3px;background:none;border:none;box-shadow:none;border-radius:0;padding:0 10px 0 0;margin:0 0 6px -3px;min-height:36px;width:auto;height:auto;max-width:100%;color:var(--fig);font-family:var(--sans);font-size:16px;font-weight:600;line-height:1;cursor:pointer;text-align:left;}
+.bk{position:relative;display:flex;align-items:center;gap:3px;background:none;border:none;box-shadow:none;border-radius:0;padding:0 10px 0 0;margin:0 0 6px -3px;min-height:36px;width:auto;height:auto;max-width:100%;color:var(--fig);font-family:var(--sans);font-size:var(--fs-body);font-weight:600;line-height:1;cursor:pointer;text-align:left;}
 .bk::before{content:"";position:absolute;left:-6px;right:0;top:50%;height:44px;transform:translateY(-50%);}
 .bk-chev{font-size:28px;font-weight:400;line-height:0.8;margin-top:-3px;}
 .bk-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .page-title .bk{font-family:var(--sans);}
 .frv-searching .frv-namebar>span[role=button]{display:none;}
-.frv-namebar .bk{margin:0 auto 0 -3px;min-height:30px;font-size:15px;}
+.frv-namebar .bk{margin:0 auto 0 -3px;min-height:30px;}
 .section-toggle-all .bk span,.section-toggle-all .bk span:hover{border:none;border-radius:0;padding:0;background:none;color:inherit;font-weight:inherit;font-size:inherit;position:static;}
 .section-toggle-all .bk .bk-chev{font-size:26px;font-weight:400;}
 .section-toggle-all .bk span::before{content:none;}
@@ -1151,7 +1151,8 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
 /* ---- Type scale (design audit #5, 2026-12-16) ----------------------
    THE ONLY text sizes to use: page title 28, section 20, body 17 (Apple's
    default reading size), secondary 14, label 12. Bold is for titles and names.
-   Screens move over a few at a time; done: Watching, To Watch, Binged. */
+   Screens move over a few at a time; done: Watching, To Watch, Binged, rooms,
+   friend pages. */
 :root{--fs-page:28px;--fs-section:20px;--fs-body:17px;--fs-second:14px;--fs-label:12px;}
 .cprev-text{flex:1;min-width:0;font-size:13px;color:var(--charcoal);line-height:1.35;}
 .fr-name{font-size:13px;font-weight:600;color:var(--charcoal);}
@@ -1172,6 +1173,35 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 @media(max-width:479px){:is(#tab-watching,#tab-watchlist,#tab-watched) .form-group:first-child{flex:1 1 100%;}}
 :is(#tab-watching,#tab-watchlist,#tab-watched) .fr-name{width:88px;min-width:88px;}
 :is(#tab-watching,#tab-watchlist,#tab-watched) .svc-shelf-ph{font-size:var(--fs-label) !important;}
+/* Rooms + friend pages (2026-12-16). Same roles as above. */
+#tab-living-room .page-title{font-size:var(--fs-page);line-height:1.15;letter-spacing:-0.02em;}
+#tab-living-room :is(.page-sub,.friend-city,.friend-count,.friend-new-detail,.rc-people,.rc-moment,.rc-art-empty){font-size:var(--fs-second);}
+#tab-living-room .lr-search-input{font-size:var(--fs-body);}
+#tab-living-room .rc-name,:is(#friends-view,#friend-detail-view) .rank-detail-title{font-size:var(--fs-section);font-weight:700;}
+#tab-living-room :is(.rc-cta,.rc-create){font-size:var(--fs-second);font-weight:600;}
+#tab-living-room :is(.rc-dot,.friend-new-badge,.conv-badge){font-size:var(--fs-label);}
+.bk-txt{line-height:1.3;}
+#friends-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+.frv-title{font-family:var(--serif);font-size:var(--fs-section);font-weight:700;line-height:1.2;}
+.frv-sec-sub{font-family:var(--sans);font-size:var(--fs-second);font-weight:400;}
+:is(#friends-view,#friend-detail-view) :is(.lounge-body,.lounge-textarea,.react-input,.conversation-text,.cprev-text){font-size:var(--fs-body);line-height:1.35;}
+:is(#friends-view,#friend-detail-view) :is(.rank-title-text,.lounge-author,.friend-name,.lr-toggle-btn,.tastemakers-banner-title,.top5-banner-title){font-size:var(--fs-body);font-weight:700;}
+:is(#friends-view,#friend-detail-view) :is(.toggle-sub,.tastemakers-banner-sub,.top5-banner-sub,.room-ticker-text,.rank-score-line,.rank-score-line b,.rank-detail-sub,.rank-detail-name,.rank-your-rating-label,.conversation-time,.lounge-time,.lounge-rooms-line,.lounge-room-row,.lounge-room-here,.lounge-seenby,.lounge-replyto,.fr-note,.fr-disclosure,.lr-unrated,.on-list-badge,.dnf-badge){font-size:var(--fs-second);}
+:is(#friends-view,#friend-detail-view) :is(.btn-add-comment,.cprev-more,.btn-recommend,.btn-add-prominent,.btn-shared-taste,.invite-pill,.lounge-link,.lounge-link.lounge-link-reply,.lounge-reply-btn,.rank-act-btn,.section-toggle-all > span){font-size:var(--fs-second);font-weight:600;}
+:is(#friends-view,#friend-detail-view) :is(.rank-platform,.conv-new-tag,.rank-num){font-size:var(--fs-label);}
+:is(#friends-view,#friend-detail-view) .rank-detail-avg{font-size:var(--fs-page);}
+#friend-detail-view .section-label{font-size:var(--fs-section);font-weight:700;text-transform:none;letter-spacing:0;color:var(--charcoal);}
+#friend-detail-view .watch-next-header .wn-top,#friend-detail-view .dnf-header{font-size:var(--fs-body);font-weight:700;text-transform:none;letter-spacing:0;}
+#friend-detail-view .watch-next-header :is(.wn-top span,.wn-sub),#friend-detail-view .dnf-header .service-count{font-size:var(--fs-second);font-weight:600;}
+#friends-view .lr-toggle-btn{padding-left:2px;padding-right:2px;}
+/* Narrow screens (small phones, or Text size Large): tile names stay on one line. */
+@media(max-width:370px){#friends-view .lr-toggle-btn{font-size:var(--fs-second);}}
+/* Around the Room: comments get the full width, with the time underneath. */
+#conversations-list .conversation-row.type-comment{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;}
+#conversations-list .type-comment .conversation-time{grid-column:2;grid-row:2;}
+#conversations-list .type-comment .btn-more-react{grid-column:3;grid-row:1 / span 2;align-self:center;}
+/* Names beside remotes: plain words, one shared column so the remotes line up. */
+#friend-detail-view :is(.lr-rating-owner,.fr-chevron,.fr-name){font-size:var(--fs-second) !important;font-weight:600 !important;text-transform:none;letter-spacing:0;width:88px;min-width:88px;}
 </style>
 </head>
 <body>
@@ -1734,9 +1764,9 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
           <div id="top5-banner-wrap"></div>
           <div class="lr-search-wrap"><input type="text" id="crew-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" onfocus="loadAllRoomsSearchData()" oninput="renderFriends();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('crew-search')">&#10005;</button></div>
           <div class="lg-crew-tools" style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-            <button id="crew-platform-toggle" onclick="toggleCrewPlatformView()" style="background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:6px 12px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;"><span class="lg-old">&#128256; </span>Sort by Platform</button>
+            <button id="crew-platform-toggle" onclick="toggleCrewPlatformView()" style="background:none;border:1px solid var(--terra);color:var(--burnt);border-radius:8px;padding:6px 12px;font-family:var(--sans);font-size:var(--fs-second);font-weight:600;cursor:pointer;white-space:nowrap;"><span class="lg-old">&#128256; </span>Sort by Platform</button>
             <button type="button" id="invite-someone-link" class="invite-pill" onclick="openInviteModal()">+ Invite a Friend</button>
-            <select id="crew-person-filter" aria-label="Choose a person" onchange="renderFriends()" style="display:none;background:white;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:var(--sans);font-size:13px;color:var(--charcoal);"><option value="">Everyone</option></select>
+            <select id="crew-person-filter" aria-label="Choose a person" onchange="renderFriends()" style="display:none;background:white;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:var(--sans);font-size:var(--fs-second);color:var(--charcoal);"><option value="">Everyone</option></select>
           </div>
           <div class="friends-grid" id="friends-grid"></div>
         </div>
@@ -4384,7 +4414,7 @@ function renderFriends() {
     var myColor=ROOMS[state.user.room||'tuscany']?ROOMS[state.user.room||'tuscany'].color:'#C4622D';
     var myCounts=crewTileCounts(state.watching, state.watchlist, state.watched);
     selfTile='<div class="friend-card'+(lookOn()?' lg-row is-self':'')+'" role="button" onclick="showFriend(\''+state.user.id+'\')">'+(lookOn()?_lgMiniPosters(state.watching,state.watched):'')
-      +'<div class="friend-top-row"><div class="friend-av" style="background:'+myColor+';font-weight:700;font-family:var(--sans);">'+(state.user.initials||'Y')+'</div><div class="friend-name">'+(lookOn()?'You':'YOU')+'</div></div>'
+      +'<div class="friend-top-row"><div class="friend-av" style="background:'+myColor+';font-weight:700;font-family:var(--sans);">'+(state.user.initials||'Y')+'</div><div class="friend-name">'+(lookOn()?'You':'You')+'</div></div>'
       +'<div class="friend-count">'+myCounts.watching+' watching &middot; '+myCounts.list+' to watch &middot; '+myCounts.binged+' binged</div>'
       +'</div>';
   }
@@ -4629,7 +4659,7 @@ async function showFriend(id, listsOnly) {
               ? '<span class="on-list-badge">'+onListBadgeContent(t5Mine)+'</span>'
               : '<button class="btn-add-prominent" onclick="addFromFriendTop5(\''+f.id+'\','+i+')" title="Add to my list">+ Add</button>';
           }
-          return '<div style="display:flex;align-items:center;gap:10px;background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:9px 12px;box-shadow:var(--shadow);"><span style="font-size:13px;font-weight:800;color:var(--fig);min-width:18px;">'+(i+1)+'</span>'+thumb+'<div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;color:var(--charcoal);">'+escHtml(t)+'</div>'+(p?'<div style="font-size:13px;color:var(--muted);">'+escHtml(p)+'</div>':'')+'</div>'+(t5Corner?'<div style="flex-shrink:0;">'+t5Corner+'</div>':'')+'</div>';
+          return '<div style="display:flex;align-items:center;gap:10px;background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:9px 12px;box-shadow:var(--shadow);"><span style="font-size:var(--fs-second);font-weight:700;color:var(--fig);min-width:18px;">'+(i+1)+'</span>'+thumb+'<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-body);font-weight:700;color:var(--charcoal);">'+escHtml(t)+'</div>'+(p?'<div style="font-size:var(--fs-second);color:var(--muted);">'+escHtml(p)+'</div>':'')+'</div>'+(t5Corner?'<div style="flex-shrink:0;">'+t5Corner+'</div>':'')+'</div>';
         }).join('')
       + '</div>';
   }
@@ -4680,7 +4710,7 @@ async function showFriend(id, listsOnly) {
     '<div class="lr-search-wrap'+(_frvQuery?' has-text':'')+'" style="margin:14px 0 6px;"><input type="text" id="frv-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" autocomplete="off" aria-label="Search shows or services" placeholder="Search shows or services" value="'+escAttr(_frvQuery)+'" oninput="frvSearch(this)" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput(\'frv-search\')">&#10005;</button></div>';
   var headHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'+(showNameBar ? '<span></span>' : backLink)+'<div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
     +'<div class="friend-header"><div class="friend-header-av" style="background:'+fColor+';font-size:18px;font-weight:700;font-family:var(--sans);">'+fInitials+'</div>'
-    +'<div><div style="font-family:var(--serif);font-size:20px;font-weight:700">'+roomTitle+'</div>'
+    +'<div style="flex:1;min-width:0;"><div class="frv-title">'+roomTitle+'</div>'
     +'</div></div>'
     +searchBox
     +frvAllControls
@@ -4689,13 +4719,13 @@ async function showFriend(id, listsOnly) {
   var listsHTML = fq && !anyFrvShows && !mustItems.length && !top5HTML
     ? '<div class="empty" style="padding:28px 12px;">'+noneLine+'</div>'
     : ''
-    +(fq&&!onItems.length ? '' : '<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Watching</div>'+(fq?'':frvSectionToggleControls(f.id,'on',onItems))+fGrouped(onItems,'w','on'))
-    +(fq&&!seatAll.length ? '' : '<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'To Watch</div>'+mustHTML+(fq?'':frvSectionToggleControls(f.id,'seat',seatItems))+fGrouped(seatItems,'wl','seat'))
+    +(fq&&!onItems.length ? '' : '<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Watching</div>'+(fq?'':frvSectionToggleControls(f.id,'on',onItems))+fGrouped(onItems,'w','on'))
+    +(fq&&!seatAll.length ? '' : '<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'To Watch</div>'+mustHTML+(fq?'':frvSectionToggleControls(f.id,'seat',seatItems))+fGrouped(seatItems,'wl','seat'))
   +(waitingItems.length
-    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Caught Up: Waiting for New Season</div>'+(fq?'':frvSectionToggleControls(f.id,'waiting',waitingItems))+fGrouped(waitingItems,'wl','waiting')
+    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Caught Up <span class="frv-sec-sub">Waiting for a new season</span></div>'+(fq?'':frvSectionToggleControls(f.id,'waiting',waitingItems))+fGrouped(waitingItems,'wl','waiting')
     : '')
   +(f.watched&&f.watched.length
-    ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Binged</div>'+(fq?'':_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems))+fGrouped(bingedItems,'wd','binged')
+    ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Binged</div>'+(fq?'':_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems))+fGrouped(bingedItems,'wd','binged')
       +(dnfItems.length
         ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header"'+(fq?'':' role="button" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')"')+'>'+(fq?'':(dnfCollapsed?'&#9656;':'&#9662;')+' ')+'Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
           + '<div class="shows-grid">' + dnfItems.sort(function(a,b){return a.title.localeCompare(b.title);}).map(function(s){
@@ -4719,7 +4749,7 @@ async function showFriend(id, listsOnly) {
               return '<div class="dnf-card" id="card-'+s.id+'"><div class="show-card-top">'+showTile(s)
                 +'<div class="show-info"><div class="show-title">'+s.title+'</div>'
                 +'<div style="margin-top:3px;"><span class="dnf-badge">'+(s.dnf_paused||s.dnfPaused?'Paused':'Didn&#39;t Finish')+'</span>'
-                +'<span style="font-size:13px;color:var(--muted);margin-left:6px;">'+s.platform+'</span>'
+                +'<span style="font-size:var(--fs-second);color:var(--muted);margin-left:6px;">'+s.platform+'</span>'
                 +'</div>'+dnfRatingRow
                 +(friendRatingsHTML(s.title,f.id,state.friends,!isSelf)?'<div style="margin-top:4px;">'+friendRatingsHTML(s.title,f.id,state.friends,!isSelf)+'</div>':'')
                 +'</div>'+(dnfActions?'<div class="card-corner">'+dnfActions+'</div>':'')+'</div>'
@@ -7258,7 +7288,7 @@ function renderShowTalk(){
   el.classList.toggle('has-az', az);
   // 2026-12-14 (Tracey): no 1-2-3 circles (it's A to Z, not a ranking); one
   // count line on top says how many shows instead, like The Full Lineup.
-  var countLine = q ? '' : '<div style="font-size:13px;color:var(--muted);margin:0 0 10px 2px;">'
+  var countLine = q ? '' : '<div style="font-size:var(--fs-second);color:var(--muted);margin:0 0 10px 2px;">'
     + list.length + (list.length===1?' show':' shows') + ' people are talking about in '
     + (_showTalkHubMode || _showTalkScope==='all' ? 'your rooms' : 'this room') + ', A to Z.</div>';
   el.innerHTML=countLine+list.map(function(s,i){
@@ -7321,7 +7351,7 @@ function showShowTalkDetail(idx){
   var ratingHTML='';
   if(s.avgRating){
     var remotes=''; for(var n=1;n<=5;n++){var lit=n<=Math.floor(s.avgRating);remotes+='<span style="opacity:'+(lit?'1':'0.18')+';display:inline-block;">'+remoteIcon(16,lit)+'</span>';}
-    ratingHTML='<div style="display:flex;align-items:center;gap:6px;margin:2px 0 6px;">'+remotes+'<span style="font-size:13px;color:var(--muted);">'+s.avgRating.toFixed(1)+' ('+s.ratingCount+' rating'+(s.ratingCount===1?'':'s')+')</span></div>';
+    ratingHTML='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:2px 0 6px;">'+remotes+'<span style="font-size:var(--fs-second);color:var(--muted);">'+s.avgRating.toFixed(1)+' ('+s.ratingCount+' rating'+(s.ratingCount===1?'':'s')+')</span></div>';
   }
   var reactBoxId='showtalk-react-'+idx;
   var reactHTML='<div class="inline-react" style="margin:4px 0 12px;"><textarea class="react-input" rows="1" id="'+reactBoxId+'" placeholder="What did you think?"></textarea><button class="btn-send" onclick="submitShowTalkReact('+idx+')">Send</button><button class="btn-cancel" onclick="document.getElementById(&quot;'+reactBoxId+'&quot;).value=\'\'">Cancel</button></div>';
