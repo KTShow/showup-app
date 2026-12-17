@@ -1183,7 +1183,10 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 .bk-txt{line-height:1.3;}
 #friends-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
 .frv-title{font-family:var(--serif);font-size:var(--fs-section);font-weight:700;line-height:1.2;}
-.frv-sec-sub{font-family:var(--sans);font-size:var(--fs-second);font-weight:400;}
+/* Sits under the pinned bar, not in it: every bar must be the same height, or a
+   taller one shows beneath the next while scrolling. */
+.frv-sec-sub{font-size:var(--fs-second);color:var(--muted);margin:-6px 0 10px;}
+.frv-sec-head{white-space:nowrap;overflow:hidden;flex-wrap:nowrap !important;}
 :is(#friends-view,#friend-detail-view) :is(.lounge-body,.lounge-textarea,.react-input,.conversation-text,.cprev-text){font-size:var(--fs-body);line-height:1.35;}
 :is(#friends-view,#friend-detail-view) :is(.rank-title-text,.lounge-author,.friend-name,.lr-toggle-btn,.tastemakers-banner-title,.top5-banner-title){font-size:var(--fs-body);font-weight:700;}
 :is(#friends-view,#friend-detail-view) :is(.toggle-sub,.tastemakers-banner-sub,.top5-banner-sub,.room-ticker-text,.rank-score-line,.rank-score-line b,.rank-detail-sub,.rank-detail-name,.rank-your-rating-label,.conversation-time,.lounge-time,.lounge-rooms-line,.lounge-room-row,.lounge-room-here,.lounge-seenby,.lounge-replyto,.fr-note,.fr-disclosure,.lr-unrated,.on-list-badge,.dnf-badge){font-size:var(--fs-second);}
@@ -4722,7 +4725,7 @@ async function showFriend(id, listsOnly) {
     +(fq&&!onItems.length ? '' : '<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Watching</div>'+(fq?'':frvSectionToggleControls(f.id,'on',onItems))+fGrouped(onItems,'w','on'))
     +(fq&&!seatAll.length ? '' : '<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'To Watch</div>'+mustHTML+(fq?'':frvSectionToggleControls(f.id,'seat',seatItems))+fGrouped(seatItems,'wl','seat'))
   +(waitingItems.length
-    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Caught Up <span class="frv-sec-sub">Waiting for a new season</span></div>'+(fq?'':frvSectionToggleControls(f.id,'waiting',waitingItems))+fGrouped(waitingItems,'wl','waiting')
+    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Caught Up</div><div class="frv-sec-sub">Waiting for a new season</div>'+(fq?'':frvSectionToggleControls(f.id,'waiting',waitingItems))+fGrouped(waitingItems,'wl','waiting')
     : '')
   +(f.watched&&f.watched.length
     ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Binged</div>'+(fq?'':_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems))+fGrouped(bingedItems,'wd','binged')
@@ -5364,18 +5367,36 @@ function _lookupRerender() {
   });
 }
 
+// Best matches for a search, closest title first with a leading The / A / An
+// ignored, so "the empress" and "empress" both put The Empress on top. TMDB is
+// asked for the words AS TYPED too: asking only for "empress" buried The Empress
+// under every other Empress show (2026-12-16).
+async function _lookupSearch(q, typed) {
+  var sets = await Promise.all((typed && typed !== q ? [typed, q] : [q]).map(function(x) { return _tmdbTitleSearch(x); }));
+  var all = _dedupeShows([].concat.apply([], sets));
+  var order = new Map(all.map(function(m, i) { return [m, i]; }));
+  return all.sort(function(a, b) {
+    return tmdbMatchScore(_normQ(b.name), q) - tmdbMatchScore(_normQ(a.name), q) || order.get(a) - order.get(b);
+  }).slice(0, WHO_RATED_MAX_SHOWS);
+}
+
 // The results for q, or null while they're on the way (redraws when they land).
-function _lookupTmdbFor(q) {
+// typed = what's really in the box; "the empress" is looked up again even if
+// "empress" already was.
+var _lookupTypedDone = {};
+function _lookupTmdbFor(q, typed) {
   if (q.length < 2) return [];
-  if (_lookupTmdb[q]) return _lookupTmdb[q];
-  if (_lookupWaiting === q) return null;
-  _lookupWaiting = q;
+  typed = typed || q;
+  if (_lookupTmdb[q] && _lookupTypedDone[typed]) return _lookupTmdb[q];
+  if (_lookupWaiting === typed) return null;
+  _lookupWaiting = typed;
   if (_lookupTimer) clearTimeout(_lookupTimer);
   _lookupTimer = setTimeout(async function() {
     var failed = false;
-    try { _lookupTmdb[q] = (await _tmdbTitleSearch(q)).slice(0, WHO_RATED_MAX_SHOWS); }
+    try { _lookupTmdb[q] = await _lookupSearch(q, typed); delete _whoRatedById[q]; }
     catch (e) { console.error('show lookup error:', e); _lookupTmdb[q] = []; failed = true; }
-    if (_lookupWaiting === q) _lookupWaiting = null;
+    _lookupTypedDone[typed] = true;
+    if (_lookupWaiting === typed) _lookupWaiting = null;
     _lookupRerender();
     var ids = (_lookupTmdb[q] || []).map(function(m) { return m.id; }).filter(Boolean);
     if (ids.length && !_whoRatedById[q]) {
@@ -5395,9 +5416,10 @@ function _lookupRegister(item) {
 }
 
 function buildShowLookup(q) {
+  var typed = (q || '').trim().toLowerCase();
   q = _normQ(q);
   var rows = buildWhoRatedResults(q);
-  var tmdb = _lookupTmdbFor(q);
+  var tmdb = _lookupTmdbFor(q, typed);
   var used = {};
   rows.forEach(function(r) {
     var title = _normQ(r.title);
