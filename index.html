@@ -99,6 +99,7 @@ html{scroll-padding-top:calc(var(--safe-top) + var(--nav-h) + 8px);}
 .bk-chev{font-size:28px;font-weight:400;line-height:0.8;margin-top:-3px;}
 .bk-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .page-title .bk{font-family:var(--sans);}
+.frv-searching .frv-namebar>span[role=button]{display:none;}
 .frv-namebar .bk{margin:0 auto 0 -3px;min-height:30px;font-size:15px;}
 .section-toggle-all .bk span,.section-toggle-all .bk span:hover{border:none;border-radius:0;padding:0;background:none;color:inherit;font-weight:inherit;font-size:inherit;position:static;}
 .section-toggle-all .bk .bk-chev{font-size:26px;font-weight:400;}
@@ -1296,7 +1297,6 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
           <button type="button" class="btn-oauth btn-oauth-google" id="oauth-google-btn" style="display:none;" onclick="signInWithProvider('google')"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
           <div class="login-choice-label">Any other email (Yahoo, iCloud&hellip;)</div>
           <button type="button" class="btn-oauth btn-oauth-email" onclick="showEmailLogin()">Continue with email</button>
-          <div class="login-note" style="margin-top:6px;">Either way works. You can always come back the same way.</div>
         </div>
         <div id="email-login-block">
           <button type="button" class="login-email-toggle" id="login-back-to-choices" style="display:none;margin:0 0 6px;" onclick="showLoginChoices()">&lsaquo; Other ways to sign in</button>
@@ -4491,10 +4491,27 @@ function captureFriendDetailReturn(){
   }
 }
 
-async function showFriend(id) {
+// "Find a show on George's lists" (2026-12-16): filters every section of the
+// page you're on. The text survives redraws of the same page (rating, comment)
+// and clears when you open someone's page fresh or jump to a specific show.
+var _frvQuery = '';
+function _frvMatches(s, q) {
+  if (_titleHas(s.title, q)) return true;
+  var ql = q.toLowerCase();
+  return isPlatformQuery(ql) && (s.platform || '').toLowerCase().indexOf(ql) !== -1;
+}
+window.frvSearch = function(inputEl) {
+  _frvQuery = inputEl.value;
+  toggleSearchClearBtn(inputEl);
+  // Only the lists are redrawn, so the keyboard stays up while typing.
+  if (state.lastViewedFriend) showFriend(state.lastViewedFriend, true);
+};
+
+async function showFriend(id, listsOnly) {
   var _dvEl = document.getElementById('friend-detail-view');
   var _rerender = !!(_dvEl && _dvEl.style.display === 'block' && state.lastViewedFriend === id);
   captureFriendDetailReturn();
+  if (!_rerender) _frvQuery = '';
   state.lastViewedFriend=id;
   var isSelf = !!(state.user && id === state.user.id);
   // Someone clicked in from outside Living Room browsing (e.g. a Show Talk
@@ -4510,7 +4527,13 @@ async function showFriend(id) {
     ? { id: state.user.id, name: 'You', city: state.user.city, room: state.user.room, watching: state.watching, watchlist: state.watchlist, watched: state.watched, top5: state.user.top5 }
     : state.friends.find(function(x){return x.id===id;});
   if (!f) return;
-  if (!isSelf) {
+  var frvAnyShows = [f.watching, f.watchlist, f.watched].some(function(l){ return (l||[]).some(function(x){ return !x.hidden; }); });
+  var fq = frvAnyShows ? _frvQuery.trim() : '';
+  if (fq) {
+    f = Object.assign({}, f);
+    ['watching', 'watchlist', 'watched'].forEach(function(k){ f[k] = (f[k]||[]).filter(function(s){ return !s.hidden && _frvMatches(s, fq); }); });
+  }
+  if (!isSelf && !fq) {
     var visibleIds=[];
     (f.watching||[]).filter(function(s){return !s.hidden;}).forEach(function(s){visibleIds.push(s.id);});
     (f.watchlist||[]).filter(function(s){return !s.hidden;}).forEach(function(s){visibleIds.push(s.id);});
@@ -4530,9 +4553,9 @@ async function showFriend(id) {
     var svcs=Object.keys(groups).sort(); var html='';
     svcs.forEach(function(svc){
       var key='frv:'+f.id+':'+sectionKey+':'+svc;
-      var isCollapsed=_collapsedSections[key]!==false;
+      var isCollapsed=!fq&&_collapsedSections[key]!==false; // matches always show open
       if (flat) html+='<div><div class="shows-grid">'; else
-      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider" role="button" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"><span class="service-divider-text">'+(isCollapsed?'&#9656;':'&#9662;')+' '+_svcLabel(svc)+' <span class="service-count">'+_ownCount(groups[svc].length)+'</span></span></div>'+(isCollapsed && shelfOn() ? _serviceShelfHTML(groups[svc].filter(function(x){return !x.hidden;})) : '')+'<div class="shows-grid">';
+      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider"'+(fq?'':' role="button" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"')+'><span class="service-divider-text">'+(fq?'':(isCollapsed?'&#9656;':'&#9662;')+' ')+_svcLabel(svc)+' <span class="service-count">'+_ownCount(groups[svc].length)+'</span></span></div>'+(isCollapsed && shelfOn() ? _serviceShelfHTML(groups[svc].filter(function(x){return !x.hidden;})) : '')+'<div class="shows-grid">';
       groups[svc].sort(function(a,b){return a.title.localeCompare(b.title);}).forEach(function(s){
         var inpId='finp-'+lk+'-'+f.id+'-'+s.id;
         var reactToggle=commentBoxHTML(inpId, "submitFR('"+f.id+"','"+lk+"','"+s.id+"')");
@@ -4564,9 +4587,11 @@ async function showFriend(id) {
   }
 
     var top5HTML = '';
-  if (f.top5 && f.top5.length) {
+  var t5Show = (f.top5||[]).map(function(s,i){ return !fq || _frvMatches(_friendTop5Item(f,i), fq); });
+  if (t5Show.indexOf(true) !== -1) {
     top5HTML = '<div class="section-label">All-time favorites</div><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:20px;">'
       + f.top5.map(function(s,i){
+          if (!t5Show[i]) return '';
           var t5=_friendTop5Item(f,i);
           var t=t5.title, p=t5.platform||'';
           var thumb = t5.poster_path
@@ -4603,7 +4628,6 @@ async function showFriend(id) {
   var removeBtn='';
   var sharedTasteBtn=isSelf?'':'<button class="btn-shared-taste" onclick="openSharedTasteModal(\''+f.id+'\')">Shared Taste</button>';
   var roomTitle=isSelf?'Your Living Room':f.name+"'s Living Room";
-  var cityLine=isSelf?'':'<div style="font-size:13px;color:var(--muted)">'+f.city+'</div>';
   var onItems=friendSectionItems(f,'on');
   var seatAll=friendSectionItems(f,'seat');
   var mustItems=seatAll.filter(function(x){return x.watch_next||x.watchNext;});
@@ -4616,30 +4640,40 @@ async function showFriend(id) {
   var bingedItems=friendSectionItems(f,'binged');
   var dnfItems=(f.watched||[]).filter(function(x){return x.dnf;});
   var dnfKey='frv:'+f.id+':dnf';
-  var dnfCollapsed=_collapsedSections[dnfKey]!==false;
+  var dnfCollapsed=!fq&&_collapsedSections[dnfKey]!==false;
   // Name on each pinned plum bar ("George's To Watch") so you always know whose page this is.
   var frvSecOwner = isSelf ? 'Your ' : escHtml(fFirst)+'&#39;s ';
   var backLabel = (_friendDetailReturn && _friendDetailReturn.label) || state.currentRoomName || 'Living Room';
   var backLink = '<button type="button" class="bk" onclick="backToFriends()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">'+escHtml(backLabel)+'</span></button>';
   // One switch at the top for every category (the per-category ones stay).
   var anyFrvShows = onItems.length || seatItems.length || waitingItems.length || bingedItems.length || dnfItems.length;
-  var frvAllControls = anyFrvShows
+  var frvAllControls = (anyFrvShows || fq)
     ? '<div class="section-toggle-all section-toggle-all--sticky frv-namebar">'+backLink+'<span role="button" onclick="setAllFriendCategories(\''+f.id+'\',true)">Collapse all</span><span role="button" onclick="setAllFriendCategories(\''+f.id+'\',false)">Expand all</span></div>'
     : '';
-  dv.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'+(anyFrvShows ? '<span></span>' : backLink)+'<div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
+  // While searching, the name bar (back button) stays even with no matches.
+  var showNameBar = anyFrvShows || !!fq;
+  var searchBox = !frvAnyShows ? '' :
+    '<div class="lr-search-wrap'+(_frvQuery?' has-text':'')+'" style="margin:14px 0 6px;"><input type="text" id="frv-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" autocomplete="off" aria-label="Find a show on this page" placeholder="Find a show on '+(isSelf?'your':escAttr(fFirst)+'&#39;s')+' lists" value="'+escAttr(_frvQuery)+'" oninput="frvSearch(this)" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput(\'frv-search\')">&#10005;</button></div>';
+  var headHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'+(showNameBar ? '<span></span>' : backLink)+'<div style="display:flex;gap:4px;align-items:center;">'+sharedTasteBtn+muteBtn+removeBtn+'</div></div>'
     +'<div class="friend-header"><div class="friend-header-av" style="background:'+fColor+';font-size:18px;font-weight:700;font-family:var(--sans);">'+fInitials+'</div>'
     +'<div><div style="font-family:var(--serif);font-size:20px;font-weight:700">'+roomTitle+'</div>'
-    +cityLine+'</div></div>'
+    +'</div></div>'
+    +searchBox
     +frvAllControls
-    +'<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Watching</div>'+frvSectionToggleControls(f.id,'on',onItems)+fGrouped(onItems,'w','on')
-    +'<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'To Watch</div>'+mustHTML+frvSectionToggleControls(f.id,'seat',seatItems)+fGrouped(seatItems,'wl','seat')
+    +'<div id="frv-lists">';
+  var noneLine = (isSelf ? 'You don&#39;t have' : escHtml(fFirst)+' doesn&#39;t have')+' that show.';
+  var listsHTML = fq && !anyFrvShows && !mustItems.length && !top5HTML
+    ? '<div class="empty" style="padding:28px 12px;">'+noneLine+'</div>'
+    : ''
+    +(fq&&!onItems.length ? '' : '<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Watching</div>'+(fq?'':frvSectionToggleControls(f.id,'on',onItems))+fGrouped(onItems,'w','on'))
+    +(fq&&!seatAll.length ? '' : '<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'To Watch</div>'+mustHTML+(fq?'':frvSectionToggleControls(f.id,'seat',seatItems))+fGrouped(seatItems,'wl','seat'))
   +(waitingItems.length
-    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Caught Up: Waiting for New Season</div>'+frvSectionToggleControls(f.id,'waiting',waitingItems)+fGrouped(waitingItems,'wl','waiting')
+    ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Caught Up: Waiting for New Season</div>'+(fq?'':frvSectionToggleControls(f.id,'waiting',waitingItems))+fGrouped(waitingItems,'wl','waiting')
     : '')
   +(f.watched&&f.watched.length
-    ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Binged</div>'+_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems)+fGrouped(bingedItems,'wd','binged')
+    ? '<div class="frv-sec-head" data-sec="Binged" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:0.2px;display:flex;align-items:center;gap:8px;">'+frvSecOwner+'Binged</div>'+(fq?'':_recentBingedHTML(f)+frvSectionToggleControls(f.id,'binged',bingedItems))+fGrouped(bingedItems,'wd','binged')
       +(dnfItems.length
-        ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header" role="button" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')">'+(dnfCollapsed?'&#9656;':'&#9662;')+' Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
+        ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header"'+(fq?'':' role="button" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')"')+'>'+(fq?'':(dnfCollapsed?'&#9656;':'&#9662;')+' ')+'Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
           + '<div class="shows-grid">' + dnfItems.sort(function(a,b){return a.title.localeCompare(b.title);}).map(function(s){
               var inpId='finp-wd-'+f.id+'-'+s.id;
               var reactToggle=commentBoxHTML(inpId, "submitFR('"+f.id+"','wd','"+s.id+"')");
@@ -4672,6 +4706,10 @@ async function showFriend(id) {
     : '')
   + top5HTML
   ;
+  var listsEl = listsOnly ? document.getElementById('frv-lists') : null;
+  if (listsEl) listsEl.innerHTML = listsHTML;
+  else dv.innerHTML = headHTML + listsHTML + '</div>';
+  dv.classList.toggle('frv-searching', !!fq);
   if (!_rerender) window.scrollTo(0, 0);
   requestAnimationFrame(updateFriendSectionLabel); // a re-render mid-page keeps "Sam's To Watch"
 }
@@ -7431,6 +7469,7 @@ window.replyToShowTalkComment = function(idx, ci){
 // looks for the card, so a real hidden-show result is the only way to
 // see that message.
 window.jumpToFriendShow = async function(friendId, showId, notFoundMsg){
+  _frvQuery = ''; // a leftover search would hide the show being jumped to
   await showFriend(friendId);
   if (showId) scrollToShowCard(showId, notFoundMsg);
 };
