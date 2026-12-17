@@ -1692,14 +1692,14 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
       <div id="prime-time-view" style="display:none">
         <div class="page-title"><button type="button" class="bk" id="bk-prime" onclick="backFromPrimeTimeView()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Find Shows</span></button><span class="lg-old"></span>Prime Time</div>
         <div class="page-sub">Top-rated shows across all of ShowUp.</div>
-        <div class="lr-search-wrap" id="prime-time-search-wrap"><input type="text" id="prime-time-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderPrimeTimeList();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('prime-time-search')">&#10005;</button></div>
+        <div class="lr-search-wrap" id="prime-time-search-wrap"><input type="text" id="prime-time-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" oninput="renderPrimeTimeList();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('prime-time-search')">&#10005;</button></div>
         <div id="prime-time-list-view"></div>
         <div id="prime-time-detail-view" style="display:none"></div>
       </div>
       <div id="showtalk-hub-view" style="display:none">
         <div class="page-title"><button type="button" class="bk" id="bk-stalk" onclick="backFromShowTalkHub()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Find Shows</span></button><span class="lg-old"></span>Show Talk</div>
         <div class="page-sub">What your crowd's saying, across every room.</div>
-        <div class="lr-search-wrap" id="showtalk-hub-search-wrap"><input type="text" id="showtalk-hub-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-hub-search')">&#10005;</button></div>
+        <div class="lr-search-wrap" id="showtalk-hub-search-wrap"><input type="text" id="showtalk-hub-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-hub-search')">&#10005;</button></div>
         <div id="showtalk-hub-list"></div>
         <div id="showtalk-hub-detail-panel" style="display:none"></div>
       </div>
@@ -1712,7 +1712,7 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
       <div id="lineup-view" style="display:none">
         <div class="page-title"><button type="button" class="bk" id="bk-lineup" onclick="backFromLineupView()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Find Shows</span></button><span class="lg-old"></span>The Full Lineup</div>
         <div class="page-sub" id="lineup-sub">Every show on ShowUp, A to Z, and how it's rated.</div>
-        <div class="lr-search-wrap" id="lineup-search-wrap"><input type="text" id="lineup-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Filter this list by show or service" oninput="renderLineup();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('lineup-search')">&#10005;</button></div>
+        <div class="lr-search-wrap" id="lineup-search-wrap"><input type="text" id="lineup-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" oninput="renderLineup();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('lineup-search')">&#10005;</button></div>
         <div id="lineup-list"></div>
         <div id="lineup-detail-view" style="display:none"></div>
       </div>
@@ -1741,12 +1741,12 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
           <div class="friends-grid" id="friends-grid"></div>
         </div>
         <div id="lr-picks-view" style="display:none">
-          <div class="lr-search-wrap" id="rankings-search-wrap"><input type="text" id="rankings-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Find a show in this room" oninput="renderRankings();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('rankings-search')">&#10005;</button></div>
+          <div class="lr-search-wrap" id="rankings-search-wrap"><input type="text" id="rankings-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" oninput="renderRankings();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('rankings-search')">&#10005;</button></div>
           <div id="rankings-list"></div>
           <div id="rank-detail-panel" style="display:none"></div>
         </div>
         <div id="lr-showtalk-view" style="display:none">
-          <div class="lr-search-wrap" id="showtalk-search-wrap"><input type="text" id="showtalk-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Find a show in this room" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-search')">&#10005;</button></div>
+          <div class="lr-search-wrap" id="showtalk-search-wrap"><input type="text" id="showtalk-search" class="lr-search-input" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search shows or services" oninput="renderShowTalk();toggleSearchClearBtn(this)" autocomplete="off" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('showtalk-search')">&#10005;</button></div>
           <div id="showtalk-list"></div>
           <div id="showtalk-detail-panel" style="display:none"></div>
         </div>
@@ -7241,7 +7241,7 @@ function renderShowTalk(){
   if(searchWrap)searchWrap.style.display='block';
   var list=buildShowTalk();
   var q=((document.getElementById(ids.search)||{}).value||'').trim().toLowerCase();
-  if(q) list=list.filter(function(s){return _titleHas(s.title, q);});
+  if(q) list=list.filter(function(s){return _frvMatches(s, q);}); // title or service
   _showTalkListCache=list;
   var beyondHTML = q ? _beyondListHTML(q, list, 'Show Talk') : '';
   if(!list.length){
@@ -8447,7 +8447,7 @@ function renderRankings(){
   if (!state.friendsLoaded) { el.innerHTML='<div class="empty"><div class="empty-spin"></div>Loading rankings&hellip;</div>'; return; }
   var list=buildRankings();
   var q=((document.getElementById('rankings-search')||{}).value||'').trim().toLowerCase();
-  if(q) list=list.filter(function(s){return _titleHas(s.title, q);});
+  if(q) list=list.filter(function(s){return _frvMatches(s, q);}); // title or service
   _rankingsListCache=list;
   var beyondHTML = q ? _beyondListHTML(q, list, 'this room&rsquo;s favorites') : '';
   if(!list.length){
