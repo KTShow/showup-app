@@ -60,7 +60,7 @@
   --olive:#5C6B3A;--olive-light:#7A8F4E;--charcoal:#3A3A3A;--muted:#555555;
   --cream:#FBF7F2;--border:rgba(58,58,58,0.10);
   --fig:#6B2D4E;--gold:#C49A3C;
-  --danger:#C0392B;--danger-soft:#FDECEA;--slate:#3b6e8f;--dark-olive:#3F4A26;
+  --danger:#C0392B;--danger-soft:#FDECEA;--flash:#F2B705;--flash-soft:#FFF4C2;--slate:#3b6e8f;--dark-olive:#3F4A26;
   --brand:#6B2D4E; /* logo plum -- matches the app icon; room themes don't override it */
   --shadow:0 2px 14px rgba(100,50,20,0.09);
   --serif:var(--sans); /* headings use the system font (Georgia until 2026-11-05) */
@@ -414,9 +414,9 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .conversation-row.is-new{background:rgba(196,98,45,0.07);}
 .conv-new-tag{display:inline-block;font-size:10px;font-weight:800;color:white;background:var(--gold);padding:1px 6px;border-radius:6px;letter-spacing:0.4px;margin-right:6px;vertical-align:middle;}
 /* Jump-to-show "spotlight": bright gold so it stands out on every room theme. */
-@keyframes flashPulse{0%,100%{box-shadow:0 0 0 6px var(--gold),0 0 18px 6px rgba(196,154,60,0.55);background:rgba(196,154,60,0.16);}50%{box-shadow:0 0 0 2px var(--gold);background:var(--cream);}}
+@keyframes flashPulse{0%,100%{box-shadow:0 0 0 6px var(--flash),0 0 18px 6px rgba(242,183,5,0.55);background:var(--flash-soft);}50%{box-shadow:0 0 0 2px var(--flash);background:var(--cream);}}
 .flash-pulse{animation:flashPulse 0.5s ease-in-out 5;}
-.show-card.flash-settled,.dnf-card.flash-settled{box-shadow:0 0 0 5px var(--gold),0 0 16px 4px rgba(196,154,60,0.45);background:rgba(196,154,60,0.16);}
+.show-card.flash-settled,.dnf-card.flash-settled{box-shadow:0 0 0 5px var(--flash),0 0 16px 4px rgba(242,183,5,0.45);background:var(--flash-soft);}
 .btn-recommend .lg-ico{display:block;width:18px;height:18px;color:var(--brand);}
 .rec-mark{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:1.8;}
 .on-list-badge .lg-ico{display:inline-block;width:14px;height:14px;vertical-align:-2px;}
@@ -724,7 +724,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 
 .dnf-section{margin-top:28px;}
 .dnf-section.collapsed .shows-grid{display:none;}
-.dnf-header{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:white;background:var(--danger);padding:9px 16px;border-radius:8px;margin-bottom:10px;box-shadow:0 2px 8px rgba(192,57,43,0.3);cursor:pointer;user-select:none;}
+.dnf-header{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:white;background:var(--fig);padding:9px 16px;border-radius:8px;margin-bottom:10px;box-shadow:0 2px 8px rgba(107,45,78,0.3);cursor:pointer;user-select:none;}
 /* Quiet section headers (admin-only preview, 2026-11-17). Own Watching / My
    List / Binged tabs only. Two levels: CATEGORIES (Must Watch Next, Saved for
    Later, Caught Up, Paused, Didn't Finish) = large plum titles; PLATFORMS =
@@ -744,10 +744,10 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .watch-next-head
 body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .watch-next-header .wn-top span,body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-header .service-count{color:var(--muted);opacity:1;font-size:14px;font-weight:600;letter-spacing:0;}
 body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .watch-next-header .wn-sub{color:var(--muted);font-size:14px;font-weight:600;margin-top:2px;}
 body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .waiting-section,body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .saved-later-header{margin-top:22px;}
-.dnf-badge{display:inline-flex;align-items:center;background:var(--danger-soft);color:var(--danger);font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.04em;border:1px solid rgba(192,57,43,0.2);}
-.dnf-card{background:var(--cream);border:1px solid rgba(192,57,43,0.2);border-left:4px solid var(--danger);border-radius:var(--radius);padding:9px 12px;box-shadow:var(--shadow);margin-bottom:7px;opacity:0.85;}
+.dnf-badge{display:inline-flex;align-items:center;background:rgba(107,45,78,0.08);color:var(--fig);font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.04em;border:1px solid rgba(107,45,78,0.2);}
+.dnf-card{background:var(--cream);border:1px solid rgba(107,45,78,0.2);border-left:4px solid var(--fig);border-radius:var(--radius);padding:9px 12px;box-shadow:var(--shadow);margin-bottom:7px;opacity:0.85;}
 .dnf-card .show-title{color:var(--muted);}
-.didnt-finish-btn{background:none;border:1px solid rgba(192,57,43,0.3);color:var(--danger);border-radius:6px;padding:4px 10px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.didnt-finish-btn{background:none;border:1px solid rgba(107,45,78,0.3);color:var(--fig);border-radius:6px;padding:4px 10px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
 .waiting-season-btn{background:none;border:1px solid rgba(107,45,78,0.3);color:var(--fig);border-radius:6px;padding:4px 10px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
 .waiting-season-btn:hover{background:rgba(107,45,78,0.08);}
 .resume-watching-btn{background:var(--fig);color:white;border:none;border-radius:6px;padding:5px 12px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;}
@@ -767,7 +767,7 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,bod
 .paused-section{margin-top:22px;}
 .must-watch-hint{font-size:13px;color:var(--muted);margin:0 2px 14px;}
 .waiting-header{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:white;background:var(--fig);padding:9px 16px;border-radius:8px;margin-bottom:10px;box-shadow:0 2px 8px rgba(107,45,78,0.3);}
-.didnt-finish-btn:hover{background:var(--danger-soft);}
+.didnt-finish-btn:hover{background:rgba(107,45,78,0.08);}
 
 .btn-hide{background:var(--sand);border:none;cursor:pointer;padding:6px 9px;font-size:15px;color:var(--charcoal);border-radius:7px;line-height:1;transition:all 0.2s;}
 .btn-hide:hover{background:var(--fig);color:white;}
@@ -1698,8 +1698,8 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
         </div>
         </div>
       </div>
-      <div class="add-form" style="display:none;border-left:3px solid var(--danger);">
-        <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--danger);margin-bottom:8px;">Didn't finish something?</div>
+      <div class="add-form" style="display:none;border-left:3px solid var(--fig);">
+        <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--fig);margin-bottom:8px;">Didn't finish something?</div>
         <div class="form-row">
           <div class="form-group" style="position:relative;"><label>Show title</label><div class="lr-search-wrap" style="margin-bottom:0;"><input id="dnf-title" placeholder="Search for a show..." autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="tmdbSearch('dnf');toggleSearchClearBtn(this)" autocomplete="off" style="padding-right:34px;" /><button class="lr-search-clear" type="button" aria-label="Clear search" onclick="clearSearchInput('dnf-title')">&#10005;</button></div><div class="tmdb-dropdown" id="dnf-tmdb-dd"></div></div>
           <div class="form-group" style="max-width:210px"><label>Streaming on</label><select id="dnf-platform" aria-label="Streaming service" onchange="togglePlatformOther('dnf-platform')"><option value="">Platform...</option></select><input type="text" id="dnf-platform-other" placeholder="Which platform?" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;" /></div>
