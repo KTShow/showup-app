@@ -145,8 +145,8 @@ html{-webkit-tap-highlight-color:transparent;}
 .notif-panel .notif-item.is-unread{background:rgba(196,98,45,0.07);}
 .notif-poster{width:40px;height:60px;border-radius:5px;object-fit:cover;flex-shrink:0;background:#e8dfd0;}
 .notif-panel .notif-ico{width:40px;display:flex;justify-content:center;padding-top:2px;flex-shrink:0;}
-.notif-panel .notif-title,.notif-panel .notif-sub{font-size:15px;}
-.notif-panel .notif-time{font-size:13px;}
+.notif-panel .notif-title{font-size:var(--fs-body);}
+.notif-panel .notif-sub,.notif-panel .notif-time{font-size:var(--fs-second);}
 .notif-dismiss:hover{opacity:1;background:var(--border);color:var(--charcoal);}
 .alerts-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid var(--terra);border-radius:12px;padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);}
 .alerts-card-icon{font-size:24px;line-height:1;flex-shrink:0;}
@@ -1152,7 +1152,8 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
    THE ONLY text sizes to use: page title 28, section 20, body 17 (Apple's
    default reading size), secondary 14, label 12. Bold is for titles and names.
    Screens move over a few at a time; done: Watching, To Watch, Binged, rooms,
-   friend pages, Find Shows + its four lists. */
+   friend pages, Find Shows + its four lists, bell, show panel, pop-ups,
+   Settings, sign-in. */
 :root{--fs-page:28px;--fs-section:20px;--fs-body:17px;--fs-second:14px;--fs-label:12px;}
 .cprev-text{flex:1;min-width:0;font-size:13px;color:var(--charcoal);line-height:1.35;}
 .fr-name{font-size:13px;font-weight:600;color:var(--charcoal);}
@@ -1221,6 +1222,28 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 :is(#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) :is(.btn-add-comment,.cprev-more,.btn-recommend,.rank-act-btn){font-size:var(--fs-second);font-weight:600;}
 :is(#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) :is(.rank-platform,.rank-num){font-size:var(--fs-label);}
 :is(#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) .rank-detail-avg{font-size:var(--fs-page);}
+/* Bell, show panel, pop-ups, Settings, sign-in (2026-12-18). Same roles. */
+.notif-panel-head{font-size:var(--fs-section);}
+.notif-done,.notif-title{font-size:var(--fs-body);}
+.notif-group,.notif-sub,.notif-time,.notif-empty,.empty{font-size:var(--fs-second);}
+#sd-body .section-label{font-size:var(--fs-section);font-weight:700;text-transform:none;letter-spacing:0;color:var(--charcoal);}
+.cast-name{font-size:var(--fs-second);}
+.cast-role{font-size:var(--fs-label);}
+.rate-sheet-title{font-size:var(--fs-section);}
+.rate-sheet-sub{font-size:var(--fs-second);}
+.fs-title{font-size:var(--fs-page);}
+.fs-show-title{font-size:var(--fs-body);font-weight:700;}
+:is(.fs-tag,.fs-chip,.fs-chosen,.fs-change,.fs-rate-label,.fs-search-label,.fs-skip,.dp-note,.dp-row .fs-chip,.dp-actions .fs-chip,.dwm-why button){font-size:var(--fs-second);}
+.dp-lead{font-size:var(--fs-label);}
+.settings-section-label{font-size:var(--fs-second);text-transform:none;letter-spacing:0;}
+.settings-row-label{font-size:var(--fs-body);}
+.settings-row-sub{font-size:var(--fs-second);}
+:is(.login-about,.login-sub,.login-input){font-size:var(--fs-body);}
+:is(.login-label,.login-note,.login-choice-label,.login-sent-sub,.login-error){font-size:var(--fs-second);}
+.login-label{text-transform:none;letter-spacing:0;}
+.login-choice-title,.login-sent-title{font-size:var(--fs-section);}
+#screen-settings .page-title{font-size:var(--fs-page);}
+.btn-oauth{font-size:var(--fs-body);}
 </style>
 </head>
 <body>
@@ -1379,7 +1402,7 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
           <div class="login-note" style="margin-bottom:-8px;">We'll send you a 6-digit code. No password needed.</div>
         </div>
         <div class="login-note">By continuing, you agree to our <a href="/terms.html" target="_blank" style="color:var(--burnt);">Terms of Use</a> and <a href="/privacy.html" target="_blank" style="color:var(--burnt);">Privacy Policy</a>.</div>
-        <button type="button" onclick="showReviewerLogin()" style="display:block;margin:14px auto 0;background:none;border:none;font-family:var(--sans);font-size:13px;color:var(--muted);opacity:0.7;cursor:pointer;text-decoration:underline;">Reviewer sign-in</button>
+        <button type="button" onclick="showReviewerLogin()" style="display:block;margin:14px auto 0;background:none;border:none;font-family:var(--sans);font-size:var(--fs-second);color:var(--muted);opacity:0.7;cursor:pointer;text-decoration:underline;">Reviewer sign-in</button>
       </div>
       <div id="login-sent-view" style="display:none;">
         <div class="login-sent">
@@ -1954,7 +1977,7 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
           <button type="button" class="switch" id="pref-daily-prompt" role="switch" aria-checked="true" aria-label="Rating reminders" onclick="toggleDailyPrompt()"></button>
         </div>
       </div>
-      <div style="font-size:13px;color:var(--muted);margin-top:6px;padding-left:4px;">Alerts also show up in the bell at the top of ShowUp.</div>
+      <div style="font-size:var(--fs-second);color:var(--muted);margin-top:6px;padding-left:4px;">Alerts also show up in the bell at the top of ShowUp.</div>
     </div>
 
     <div class="settings-section">
@@ -1971,7 +1994,7 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
             <li>Showtime is now part of Paramount+.</li>
           </ul>
         </details>
-        <div style="font-size:13px;color:var(--muted);margin-top:10px;">Your existing shows will switch to your services the next Monday.</div>
+        <div style="font-size:var(--fs-second);color:var(--muted);margin-top:10px;">Your existing shows will switch to your services the next Monday.</div>
       </div>
     </div>
 
@@ -2062,9 +2085,9 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
       <div class="settings-section-label">About</div>
       <div class="settings-card">
         <div style="padding:16px;">
-          <div style="font-family:var(--serif);font-size:18px;color:var(--burnt);font-weight:700;margin-bottom:6px;">ShowUp</div>
-          <div style="font-size:13px;color:var(--muted);line-height:1.6;">Your living room for great TV. Track what you're watching, save what's next, and share it all with your crowd. Good taste lives here.</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:12px;">Version 1.0. Built with good taste.</div>
+          <div style="font-family:var(--serif);font-size:var(--fs-section);color:var(--burnt);font-weight:700;margin-bottom:6px;">ShowUp</div>
+          <div style="font-size:var(--fs-second);color:var(--muted);line-height:1.6;">Your living room for great TV. Track what you're watching, save what's next, and share it all with your crowd. Good taste lives here.</div>
+          <div style="font-size:var(--fs-second);color:var(--muted);margin-top:12px;">Version 1.0. Built with good taste.</div>
         </div>
       </div>
     </div>
@@ -2074,7 +2097,7 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
       <div class="settings-card">
         <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;">
           <img src="/tmdb-logo.svg" alt="TMDB" style="width:40px;height:40px;border-radius:6px;flex-shrink:0;" />
-          <div style="font-size:13px;color:var(--muted);line-height:1.6;">Show data and poster art provided by <a href="https://www.themoviedb.org" target="_blank" style="color:var(--burnt);text-decoration:none;">The Movie Database (TMDB)</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming service information provided by <a href="https://www.justwatch.com" target="_blank" style="color:var(--burnt);text-decoration:none;">JustWatch</a>.</div>
+          <div style="font-size:var(--fs-second);color:var(--muted);line-height:1.6;">Show data and poster art provided by <a href="https://www.themoviedb.org" target="_blank" style="color:var(--burnt);text-decoration:none;">The Movie Database (TMDB)</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming service information provided by <a href="https://www.justwatch.com" target="_blank" style="color:var(--burnt);text-decoration:none;">JustWatch</a>.</div>
         </div>
       </div>
     </div>
@@ -4738,7 +4761,7 @@ async function showFriend(id, listsOnly) {
   var listsHTML = fq && !anyFrvShows && !mustItems.length && !top5HTML
     ? '<div class="empty" style="padding:28px 12px;">'+noneLine+'</div>'
     : ''
-    +(fq&&!onItems.length ? '' : '<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Watching</div>'+(fq?'':frvSectionToggleControls(f.id,'on',onItems))+fGrouped(onItems,'w','on'))
+    +(fq&&!onItems.length ? '' : '<div class="frv-sec-head" data-sec="Watching" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+(isSelf?'You&#39;re ':frvSecOwner)+'Watching</div>'+(fq?'':frvSectionToggleControls(f.id,'on',onItems))+fGrouped(onItems,'w','on'))
     +(fq&&!seatAll.length ? '' : '<div class="frv-sec-head" data-sec="To Watch" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'To Watch</div>'+mustHTML+(fq?'':frvSectionToggleControls(f.id,'seat',seatItems))+fGrouped(seatItems,'wl','seat'))
   +(waitingItems.length
     ? '<div class="frv-sec-head" data-sec="Caught Up" style="margin:24px 0 12px;background:var(--fig);color:white;padding:10px 18px;border-radius:8px;font-family:var(--serif);font-size:var(--fs-section);font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;">'+frvSecOwner+'Caught Up</div><div class="frv-sec-sub">Waiting for a new season</div>'+(fq?'':frvSectionToggleControls(f.id,'waiting',waitingItems))+fGrouped(waitingItems,'wl','waiting')
@@ -13167,7 +13190,7 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
       ? '<div class="section-label" style="margin-top:18px;">Ratings in your rooms</div>'
         + '<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;">'
         + rated.map(function(p) {
-            return '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--charcoal);">'
+            return '<div style="display:flex;justify-content:space-between;font-size:var(--fs-second);color:var(--charcoal);">'
               + '<span>' + escAttr(p.name || '') + '</span><span style="color:var(--burnt);font-weight:700;">' + remoteAvgLabel(String(p.rating)) + '</span></div>';
           }).join('')
         + '</div>'
@@ -13175,12 +13198,12 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
     body.innerHTML = '<div style="display:flex;gap:16px;text-align:left;">'
       + poster
       + '<div style="flex:1;min-width:0;">'
-      + '<div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--charcoal);margin-bottom:4px;">' + (d.name || '') + '</div>'
-      + (metaBits ? '<div style="font-size:13px;color:var(--muted);margin-bottom:6px;">' + metaBits + '</div>' : '')
-      + (rating ? '<div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:8px;">' + rating + '</div>' : '')
+      + '<div style="font-family:var(--serif);font-size:var(--fs-section);font-weight:700;color:var(--charcoal);margin-bottom:4px;">' + (d.name || '') + '</div>'
+      + (metaBits ? '<div style="font-size:var(--fs-second);color:var(--muted);margin-bottom:6px;">' + metaBits + '</div>' : '')
+      + (rating ? '<div style="font-size:var(--fs-second);color:var(--muted);font-weight:700;margin-bottom:8px;">' + rating + '</div>' : '')
       + '</div></div>'
       // Description under the poster at full width (was squeezed beside it).
-      + (d.overview ? '<div style="font-size:13px;color:var(--charcoal);line-height:1.5;text-align:left;margin-top:14px;">' + d.overview + '</div>' : '')
+      + (d.overview ? '<div style="font-size:var(--fs-body);color:var(--charcoal);line-height:1.5;text-align:left;margin-top:14px;">' + d.overview + '</div>' : '')
       + friendRatingsHTML
       + castHTML;
     _currentShowDetails = {
