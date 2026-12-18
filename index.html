@@ -1152,7 +1152,7 @@ body.look-lounge .lg-row .friend-count{margin-top:2px;font-size:13px;font-weight
    THE ONLY text sizes to use: page title 28, section 20, body 17 (Apple's
    default reading size), secondary 14, label 12. Bold is for titles and names.
    Screens move over a few at a time; done: Watching, To Watch, Binged, rooms,
-   friend pages. */
+   friend pages, Find Shows + its four lists. */
 :root{--fs-page:28px;--fs-section:20px;--fs-body:17px;--fs-second:14px;--fs-label:12px;}
 .cprev-text{flex:1;min-width:0;font-size:13px;color:var(--charcoal);line-height:1.35;}
 .fr-name{font-size:13px;font-weight:600;color:var(--charcoal);}
@@ -1205,6 +1205,22 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 #conversations-list .type-comment .btn-more-react{grid-column:3;grid-row:1 / span 2;align-self:center;}
 /* Names beside remotes: plain words, one shared column so the remotes line up. */
 #friend-detail-view :is(.lr-rating-owner,.fr-chevron,.fr-name){font-size:var(--fs-second) !important;font-weight:600 !important;text-transform:none;letter-spacing:0;width:88px;min-width:88px;}
+/* Find Shows + Hot Right Now, Prime Time, The Full Lineup, Show Talk hub (2026-12-18).
+   Same roles as rooms: show names 17 bold, details 14, small tags 12. */
+#room-picker-view :is(.tastemakers-banner-title){font-size:var(--fs-body);font-weight:700;}
+#room-picker-view :is(.tastemakers-banner-sub,.find-poster-title){font-size:var(--fs-second);}
+#room-picker-view .find-poster-title{font-weight:600;}
+#room-picker-view .find-poster-sub{font-size:var(--fs-label);}
+#room-picker-view .find-chips .pill-btn,.hot-seg button,.hot-seg-4 button{font-size:var(--fs-second);font-weight:600;}
+#room-picker-view .find-chips{gap:5px;}
+#room-picker-view .find-chips .pill-btn{padding:6px 9px;}
+.hot-sub{font-size:var(--fs-second);color:var(--muted);margin:-6px 0 10px;}
+:is(#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) .rank-title-text{font-size:var(--fs-body);font-weight:700;}
+:is(#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) :is(.rank-score-line,.rank-score-line b,.on-list-badge,.dnf-badge,.rank-detail-sub,.rank-detail-name,.name-pill,.rank-your-rating-label,.conversation-time,.fr-note,.fr-disclosure,.lr-unrated){font-size:var(--fs-second);}
+:is(#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) :is(.conversation-text,.react-input,.cprev-text){font-size:var(--fs-body);line-height:1.35;}
+:is(#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) :is(.btn-add-comment,.cprev-more,.btn-recommend,.rank-act-btn){font-size:var(--fs-second);font-weight:600;}
+:is(#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) :is(.rank-platform,.rank-num){font-size:var(--fs-label);}
+:is(#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) .rank-detail-avg{font-size:var(--fs-page);}
 </style>
 </head>
 <body>
@@ -4279,7 +4295,7 @@ function renderShowsByPlatform(q){
   var list=buildShowsByPlatform(q);
   _platformShowsCache=list;
   var el=document.getElementById('friends-grid');
-  var matchLabel='<div style="grid-column:1/-1;font-size:13px;color:var(--muted);margin-bottom:2px;">Showing: <b style="color:var(--burnt);">'+matchedPlatformNames(q).map(escAttr).join(', ')+'</b></div>';
+  var matchLabel='<div style="grid-column:1/-1;font-size:var(--fs-second);color:var(--muted);margin-bottom:2px;">Showing: <b style="color:var(--burnt);">'+matchedPlatformNames(q).map(escAttr).join(', ')+'</b></div>';
   if(!list.length){
     el.innerHTML=matchLabel+'<div class="empty" style="grid-column:1/-1;"><div class="empty-icon"></div>No shows on a platform matching "'+escAttr(q)+'".</div>';
     return;
@@ -5591,7 +5607,7 @@ function renderRoomPickerSearch() {
   }
   _allRoomsSearchCache = list;
   var matchLabel = platformQuery
-    ? '<div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Showing: <b style="color:var(--burnt);">' + matchedPlatformNames(q).map(escAttr).join(', ') + '</b></div>'
+    ? '<div style="font-size:var(--fs-second);color:var(--muted);margin-bottom:8px;">Showing: <b style="color:var(--burnt);">' + matchedPlatformNames(q).map(escAttr).join(', ') + '</b></div>'
     : '';
   if (!list.length) {
     resultsEl.innerHTML = whoRatedHTML || (matchLabel + '<div class="empty"><div class="empty-icon"></div>No shows match "' + escAttr(q) + '".</div>');
@@ -6321,7 +6337,7 @@ function renderFullLineup(){
     + tabBtn('trending', 'Trending') + tabBtn('service', 'By service')
     + tabBtn('new', 'Just premiered') + tabBtn('showup', 'On ShowUp')
     + '</div>';
-  var sub = function(t) { return '<div style="font-size:13px;color:var(--muted);margin:-6px 0 10px;">' + t + '</div>'; };
+  var sub = function(t) { return '<div class="hot-sub">' + t + '</div>'; };
   var html = seg;
   if (_hotTab === 'service') {
     if (!_hotSvc) _hotSvc = _hotServicesOrdered()[0].name;
@@ -6527,7 +6543,7 @@ function renderLineup() {
   list.sort(function(a,b){ return key(a.title).localeCompare(key(b.title)); });
   _lineupListCache = list;
   var matchLabel = isPlatformQuery(q)
-    ? '<div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Showing: <b style="color:var(--burnt);">'+matchedPlatformNames(q).map(escAttr).join(', ')+'</b></div>'
+    ? '<div style="font-size:var(--fs-second);color:var(--muted);margin-bottom:8px;">Showing: <b style="color:var(--burnt);">'+matchedPlatformNames(q).map(escAttr).join(', ')+'</b></div>'
     : '';
   if (!list.length) {
     el.innerHTML = matchLabel + (q
@@ -6732,7 +6748,7 @@ function renderPrimeTimeList() {
   _primeTimeListCache = list;
   var beyondHTML = q ? _beyondListHTML(q, list, 'Prime Time&rsquo;s top 25') : '';
   var matchLabel = isPlatformQuery(q)
-    ? '<div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Showing: <b style="color:var(--burnt);">'+matchedPlatformNames(q).map(escAttr).join(', ')+'</b></div>'
+    ? '<div style="font-size:var(--fs-second);color:var(--muted);margin-bottom:8px;">Showing: <b style="color:var(--burnt);">'+matchedPlatformNames(q).map(escAttr).join(', ')+'</b></div>'
     : '';
   if (!list.length) {
     listEl.innerHTML = matchLabel + (q
@@ -6784,7 +6800,7 @@ window.showPrimeTimeDetail = function(idx){
     var nR=''; for(var n=1;n<=5;n++){nR+='<span style="opacity:'+(n<=Math.round(nAvg)?'1':'0.18')+';display:inline-block;">'+remoteIcon(13,n<=Math.round(nAvg))+'</span>';}
     rows+='<div class="rank-detail-row"><div class="rank-detail-av" style="background:#888">N</div>'
       +'<div class="rank-detail-name">'+neighbors.length+(neighbors.length===1?' neighbor':' neighbors')+'</div>'
-      +'<span style="font-size:13px;color:var(--muted);margin-right:6px;flex-shrink:0;">'+(Math.round(nAvg*10)/10).toFixed(1)+'</span>'
+      +'<span style="font-size:var(--fs-second);color:var(--muted);margin-right:6px;flex-shrink:0;">'+(Math.round(nAvg*10)/10).toFixed(1)+'</span>'
       +'<div style="display:flex;gap:2px;">'+nR+'</div>'
       +'<span class="rank-chev" style="font-size:18px;visibility:hidden;">&rsaquo;</span></div>';
   }
