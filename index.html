@@ -1209,6 +1209,16 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 #friend-detail-view :is(.lr-rating-owner,.fr-chevron,.fr-name){font-size:var(--fs-second) !important;font-weight:600 !important;text-transform:none;letter-spacing:0;width:88px;min-width:88px;}
 /* Find Shows + Hot Right Now, Prime Time, The Full Lineup, Show Talk hub (2026-12-18).
    Same roles as rooms: show names 17 bold, details 14, small tags 12. */
+/* Who-rated rows everywhere (2026-12-20). */
+.rank-detail-name{font-size:var(--fs-second);}
+.rank-detail-name{min-width:0;}
+.rank-detail-name .name-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;}
+.fr-sum-label{font-size:var(--fs-second);font-weight:600;text-transform:none;letter-spacing:0;color:var(--charcoal);white-space:nowrap;}
+.fr-toggle-btn:has(.fr-sum-label){flex-wrap:nowrap;}
+.fr-chevron{font-size:var(--fs-second);}
+.fr-disclosure:has(.fr-individual){width:100%;}
+.fr-individual{width:100%;box-sizing:border-box;}
+.fr-individual .rank-detail-row:last-child{border-bottom:none;}
 #room-picker-view :is(.tastemakers-banner-title){font-size:var(--fs-body);font-weight:700;}
 #room-picker-view :is(.tastemakers-banner-sub,.find-poster-title){font-size:var(--fs-second);}
 #room-picker-view .find-poster-title{font-weight:600;}
@@ -2689,10 +2699,44 @@ window.chooseRateSheet = function(n) {
   if (_sharedTasteFriendId) renderSharedTasteList(_sharedTasteFriendId);
 };
 
-function remoteStatic(rating) {
-  var html='<div style="display:flex;gap:3px;">';
-  for(var n=1;n<=5;n++){html+='<span style="opacity:'+(n<=rating?'1':'0.18')+';display:inline-block;">'+remoteIcon(13,n<=rating)+'</span>';}
+// Remotes for a rating (2026-12-20): an average lights the NEAREST whole
+// remote (4.5 lights 5) everywhere, and VoiceOver reads it as "4 of 5".
+function remoteStatic(rating, size) {
+  var r = Math.round(Number(rating) || 0), sz = size || 13;
+  var html='<div role="img" aria-label="'+r+' of 5 remotes" style="display:flex;gap:'+(sz>=16?2:3)+'px;">';
+  for(var n=1;n<=5;n++){html+='<span aria-hidden="true" style="opacity:'+(n<=r?'1':'0.18')+';display:inline-block;">'+remoteIcon(sz,n<=r)+'</span>';}
   return html+'</div>';
+}
+
+// One way to show who rated a show (2026-12-20). Every who-rated list uses
+// this row: initials circle, name (a pill when you can tap through), their
+// remotes. Tapping a friend's row goes to their copy of the show.
+function raterRowHTML(r, opts) {
+  opts = opts || {};
+  var isNeighbor = r.kind === 'neighbor' || (!r.isMe && r.inNetwork === false);
+  var jump = r.jump || '';
+  if (!jump && !r.isMe && !isNeighbor && r.id)
+    jump = r.showId ? 'jumpToFriendShow(\''+r.id+'\',\''+r.showId+'\',\'They have hidden this one from their room.\')' : 'showFriend(\''+r.id+'\')';
+  if (jump && opts.before) jump = opts.before + jump;
+  var name = r.isMe ? 'You' : (r.name || 'Someone');
+  var initials = r.initials || (r.isMe ? ((state.user && state.user.initials) || 'Y') : isNeighbor ? 'N'
+    : name.split(' ').map(function(x){ return x[0] || ''; }).join('').slice(0, 2).toUpperCase());
+  var color = r.color || (isNeighbor ? '#555555' : _personColor(r.id, r.isMe));
+  var rating = r.widget || (r.rating > 0 ? remoteStatic(r.rating) : '<span class="fr-note">Not yet rated</span>');
+  var pill = jump && !r.isMe;
+  return '<div class="rank-detail-row'+(jump?' rank-detail-row-link':'')+'"'+(jump?' role="button" onclick="'+jump+'"':'')+'>'
+    + '<div class="rank-detail-av" aria-hidden="true" style="background:'+color+'">'+escAttr(initials)+'</div>'
+    + '<div class="rank-detail-name">'+(pill?'<span class="name-pill">'+escAttr(name)+'</span>':escAttr(name))+'</div>'
+    + (r.avgText ? '<span class="fr-note" style="margin-right:6px;flex-shrink:0;">'+r.avgText+'</span>' : '')
+    + rating
+    + '<span class="rank-chev" aria-hidden="true" style="font-size:18px;'+(jump?'':'visibility:hidden;')+'">&rsaquo;</span></div>';
+}
+// People outside your rooms: one grouped row, never names.
+function neighborRowHTML(list) {
+  if (!list || !list.length) return '';
+  var avg = list.reduce(function(a, r){ return a + r.rating; }, 0) / list.length;
+  return raterRowHTML({ kind:'neighbor', name: list.length + (list.length === 1 ? ' neighbor' : ' neighbors'),
+    rating: avg, avgText: (Math.round(avg * 10) / 10).toFixed(1) });
 }
 
 // On a friend's Living Room card, a rating widget wrapped with a small
@@ -2733,7 +2777,7 @@ function friendRatingsFor(title, excludeId, pool) {
     ['watching','watchlist','watched'].forEach(function(lk){
       (src[lk]||[]).forEach(function(s){ if(!match&&s.rating&&(s.title||'').toLowerCase().trim()===key) match=s; });
     });
-    if(match) out.push({name:p.name,rating:match.rating});
+    if(match) out.push({name:p.name,rating:match.rating,id:p.id,isMe:p.name==='You',showId:match.id});
   });
   return out;
 }
@@ -2762,16 +2806,28 @@ function friendRatingsHTML(title, excludeId, pool, roomView) {
     + '<span class="fr-note">'+avg.toFixed(1)+(roomView?' ('+raters.length+')':'')+'</span>'
     + '</button>';
   var individual='<div class="fr-individual" style="display:none;flex-direction:column;gap:3px;margin:6px 0 0 2px;">'
-    + raters.map(function(r){
-        return '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name">'+escAttr(r.name)+'</span>'+remoteStatic(r.rating)+'</div>';
-      }).join('')
+    + raters.map(function(r){ return raterRowHTML(r); }).join('')
     + '</div>';
   return '<div class="fr-disclosure'+(roomView?' fr-aligned':'')+'">'+summaryBtn+individual+'</div>';
+}
+// On a show card the column beside the poster is too narrow for who-rated
+// rows, so the list opens full width under the poster instead (2026-12-20).
+function _liftFoldRows() {
+  document.querySelectorAll('.show-card .show-info .fr-individual').forEach(function(indiv){
+    var card = indiv.closest('.show-card'), wrap = indiv.closest('.fr-disclosure');
+    var top = card && card.querySelector('.show-card-top');
+    if (!top || !wrap) return;
+    if (!indiv.id) indiv.id = 'fri-' + Math.random().toString(36).slice(2);
+    wrap.setAttribute('data-indiv', indiv.id);
+    indiv.style.margin = '8px 0 0';
+    top.parentNode.insertBefore(indiv, top.nextSibling);
+  });
 }
 window.toggleFriendRatingsDisclosure = function(btn, id){
   var wrap = btn.closest('.fr-disclosure');
   if(!wrap) return;
-  var indiv = wrap.querySelector('.fr-individual');
+  _liftFoldRows();
+  var indiv = wrap.querySelector('.fr-individual') || document.getElementById(wrap.getAttribute('data-indiv'));
   var chevron = wrap.querySelector('.fr-arrow') || wrap.querySelector('.fr-chevron');
   var isOpen = indiv.style.display !== 'none';
   indiv.style.display = isOpen ? 'none' : 'flex';
@@ -3346,6 +3402,14 @@ function renderAll(){ renderList('watching'); renderList('watchlist'); renderLis
 var _flashCardId = null;
 // A list on a hidden tab isn't drawn; showTab draws it when that tab opens.
 var _listNeedsRender = {};
+// Remembered-open who-rated lists also open full width after a redraw.
+var _liftFoldQueued = false;
+new MutationObserver(function(){
+  if (_liftFoldQueued) return;
+  if (!document.querySelector('.show-card .show-info .fr-individual')) return;
+  _liftFoldQueued = true;
+  requestAnimationFrame(function(){ _liftFoldQueued = false; _liftFoldRows(); });
+}).observe(document.documentElement, { childList: true, subtree: true });
 function renderList(list) {
   var pane = document.getElementById('tab-'+list);
   if (pane && pane.style.display !== 'block') { _listNeedsRender[list] = true; return; }
@@ -3477,12 +3541,8 @@ function ownCardRatingsHTML(title, list, id, myRating, notWatchedYet) {
     + '<span class="fr-chevron">'+(isOpen?'&#9662;':'&#9656;')+'</span>'
     + summaryInner
     + '</button>';
-  var myRow = '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name">You</span>'
-    + remoteRating(list, id, myRating||0)
-    + '</div>';
-  var friendRows = raters.map(function(r){
-      return '<div style="display:flex;align-items:center;gap:6px;"><span class="fr-name">'+escAttr(r.name)+'</span>'+remoteStatic(r.rating)+'</div>';
-    }).join('');
+  var myRow = raterRowHTML({ isMe: true, widget: remoteRating(list, id, myRating||0) });
+  var friendRows = raters.map(function(r){ return raterRowHTML(r); }).join('');
   var individual = '<div class="fr-individual" style="display:'+(isOpen?'flex':'none')+';flex-direction:column;gap:3px;margin:6px 0 0 2px;">'+myRow+friendRows+'</div>';
   // Nothing to expand when you haven't rated and no friend has: the button says it all.
   if (rateItBtn && !hasFriends) return '<div class="fr-disclosure">'+rateItBtn+'</div>';
@@ -4043,13 +4103,13 @@ function _paintFindRows() {
     }
     lineup = _findLineupPick;
   }
-  fill('lineup', lineup, function(s) { return s.rating_count ? Number(s.avg_rating).toFixed(1) + ' &middot; ' + s.rating_count + ' rated' : 'Not rated yet'; });
+  fill('lineup', lineup, function(s) { return s.rating_count ? Number(s.avg_rating).toFixed(1) + ' &middot; ' + s.rating_count + ' rated' : 'Not yet rated'; });
 }
 window.findOpen = function(kind, i) {
   var s = (_findItems[kind] || [])[i];
   if (!s) return;
   var ratings = (s.raters || []).filter(function(r) { return r.isMe || r.inNetwork; })
-    .map(function(r) { return { name: r.name, rating: r.rating }; });
+    .map(function(r) { return { name: r.name, rating: r.rating, id: r.id, isMe: r.isMe, inNetwork: r.inNetwork, initials: r.initials, showId: r.showId }; });
   openShowDetails(s.tmdb_id, ratings.length ? ratings : undefined);
 };
 
@@ -4067,7 +4127,7 @@ function _recentBingedHTML(f) {
       return '<button type="button" class="find-poster" onclick="openShowDetails(' + parseInt(s.tmdb_id, 10) + (s.rating ? ', [{name:\'' + escAttr(who.replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\',rating:' + (parseFloat(s.rating) || 0) + '}]' : '') + ')">'
         + '<img src="https://image.tmdb.org/t/p/w185' + s.poster_path + '" alt="" loading="lazy" />'
         + '<span class="find-poster-title">' + escAttr(s.title) + '</span>'
-        + '<span class="find-poster-sub">' + (s.rating ? remoteAvgLabel(String(s.rating)) : 'Not rated yet') + '</span></button>';
+        + '<span class="find-poster-sub">' + (s.rating ? remoteAvgLabel(String(s.rating)) : 'Not yet rated') + '</span></button>';
     }).join('') + '</div>';
 }
 
@@ -4264,7 +4324,7 @@ function renderSharedTasteList(friendId){
       : '<div'+thumbClick+'width:72px;height:108px;border-radius:8px;background:var(--olive);flex-shrink:0;margin-right:16px;display:flex;align-items:center;justify-content:center;font-size:18px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
     // Your side opens the same tap-to-rate sheet as your tiles.
     var myR = rateTriggerHTML(s.myRating || 0, "openRateSheet('"+s.myList+"','"+s.myId+"','"+friendId+"')");
-    var theirR = s.theirRating ? remoteStatic(s.theirRating) : '<span style="font-size:13px;color:var(--muted);">Not rated</span>';
+    var theirR = s.theirRating ? remoteStatic(s.theirRating) : '<span class="fr-note">Not yet rated</span>';
     return '<div class="show-card"><div class="show-card-top">'+thumb
       +'<div class="show-info"><div class="show-title">'+escAttr(s.title)+'</div>'
       +(s.platform?'<span class="rank-platform">'+escAttr(s.platform)+'</span>':'')
@@ -4665,9 +4725,9 @@ async function showFriend(id, listsOnly) {
           if (isSelf) {
             ratingBlock = '<div class="lr-rate-line">'+remoteRatingLR(lk==='w'?'watching':'watched', s.id, s.rating, f.id)+'</div>';
           } else {
-            // Always name the owner's row, and say "Not rated yet" rather than
+            // Always name the owner's row, and say "Not yet rated" rather than
             // a row of blank remotes nobody can place.
-            ratingBlock = '<div class="lr-rate-line">'+lrRatingPair(firstNameOf(f.name), s.rating ? remoteStatic(s.rating) : '<span class="lr-unrated">Not rated yet</span>')+'</div>'
+            ratingBlock = '<div class="lr-rate-line">'+lrRatingPair(firstNameOf(f.name), s.rating ? remoteStatic(s.rating) : '<span class="lr-unrated">Not yet rated</span>')+'</div>'
               + (mineExisting ? '<div class="lr-rate-line">'+lrRatingPair('You', remoteRatingLR(mineExisting.list, mineExisting.show.id, mineExisting.show.rating, f.id))+'</div>' : '');
           }
         }
@@ -5375,18 +5435,8 @@ function _personColor(id, isMe) {
 }
 
 function whoRatedRowHTML(r) {
-  var jump = '';
-  if (r.kind === 'friend') jump = 'jumpToFriendShow(\'' + r.id + '\',\'' + r.showId + '\',\'They have hidden this one from their room.\')';
-  if (r.kind === 'me') jump = 'jumpToOwnedShow(event,\'' + r.list + '\',\'' + r.showId + '\')';
-  var initials = r.kind === 'neighbor' ? 'N'
-    : r.kind === 'me' ? ((state.user && state.user.initials) || 'Y')
-    : r.name.split(' ').map(function(x) { return x[0] || ''; }).join('').toUpperCase();
-  var ratingHTML = r.rating > 0 ? remoteStatic(r.rating) : '<span style="font-size:13px;color:var(--muted);">Not rated yet</span>';
-  return '<div class="rank-detail-row' + (jump ? ' rank-detail-row-link' : '') + '"' + (jump ? ' role="button" onclick="' + jump + '"' : '') + '>'
-    + '<div class="rank-detail-av" style="background:' + (r.kind === 'neighbor' ? '#555555' : _personColor(r.id, r.kind === 'me')) + '">' + escAttr(initials) + '</div>'
-    + '<div class="rank-detail-name">' + (r.kind === 'friend' ? '<span class="name-pill">' + escAttr(r.name) + '</span>' : escAttr(r.name)) + '</div>'
-    + ratingHTML
-    + '<span class="rank-chev" style="font-size:18px;' + (jump ? '' : 'visibility:hidden;') + '">&rsaquo;</span></div>';
+  return raterRowHTML({ kind: r.kind, isMe: r.kind === 'me', id: r.id, name: r.name, rating: r.rating, showId: r.showId,
+    jump: r.kind === 'me' ? 'jumpToOwnedShow(event,\'' + r.list + '\',\'' + r.showId + '\')' : '' });
 }
 
 // ---- Show lookup: any show, with thumbnail, Add, and who rated it -----------
@@ -5570,7 +5620,7 @@ window.lookupOpen = function(id) {
   var s = _lookupItems[id];
   if (!s || !s.tmdb_id) return;
   var ratings = s.people.filter(function(p) { return p.kind !== 'neighbor'; })
-    .map(function(p) { return { name: p.name, rating: p.rating }; });
+    .map(function(p) { return { name: p.name, rating: p.rating, id: p.kind === 'friend' ? p.id : null, isMe: p.kind === 'me', showId: p.showId }; });
   openShowDetails(s.tmdb_id, ratings);
 };
 window.lookupAdd = function(id) {
@@ -6454,7 +6504,7 @@ window.showFullLineupDetail = function(idx){
   panel.setAttribute('data-idx', idx);
   var hasRating = s.avg_rating != null;
   var avgNum = hasRating ? Number(s.avg_rating) : 0;
-  var remotes=''; for(var n=1;n<=5;n++){var lit=n<=Math.floor(avgNum);remotes+='<span style="opacity:'+(lit?'1':'0.18')+';display:inline-block;">'+remoteIcon(16,lit)+'</span>';}
+  var remotes=remoteStatic(avgNum,16);
   var thumb=detailPosterHTML(s);
   var ratingLine = hasRating
     ? '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;"><span class="rank-detail-avg">'+avgNum.toFixed(1)+'</span><div style="display:flex;gap:2px;">'+remotes+'</div></div>'
@@ -6588,7 +6638,7 @@ function renderLineup() {
       + '<div class="rank-info">'
       + '<div class="rank-title-text">'+escAttr(s.title)+'</div>'
       + (s.platform && s.platform !== 'None' ? '<div class="rank-meta-line"><span class="rank-platform">'+escAttr(s.platform)+'</span></div>' : '')
-      + (s.rating_count ? rankScoreLineHTML(s.avg_rating, s.rating_count+' rated') : '<div class="rank-score-line"><span>Not rated yet</span></div>')
+      + (s.rating_count ? rankScoreLineHTML(s.avg_rating, s.rating_count+' rated') : '<div class="rank-score-line"><span>Not yet rated</span></div>')
       + rankListBadgeHTML(s)
       + '</div>'
       + '<span class="rank-chev">&rsaquo;</span>'
@@ -6728,7 +6778,7 @@ window.showLineupDetail = function(idx){
   var panel = document.getElementById('lineup-detail-view');
   var hasRating = s.avg_rating != null && s.rating_count > 0;
   var avgNum = hasRating ? Number(s.avg_rating) : 0;
-  var remotes=''; for(var n=1;n<=5;n++){var lit=n<=Math.floor(avgNum);remotes+='<span style="opacity:'+(lit?'1':'0.18')+';display:inline-block;">'+remoteIcon(16,lit)+'</span>';}
+  var remotes=remoteStatic(avgNum,16);
   var ratingLine = hasRating
     ? '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;"><span class="rank-detail-avg">'+avgNum.toFixed(1)+'</span><div style="display:flex;gap:2px;">'+remotes+'</div></div>'
       +'<div class="rank-detail-sub">rated by '+s.rating_count+' across ShowUp</div>'
@@ -6803,31 +6853,15 @@ window.showPrimeTimeDetail = function(idx){
   if(!s)return;
   _primeTimeDetailIdx = idx;
   var panel=document.getElementById('prime-time-detail-view');
-  var remotes=''; for(var n=1;n<=5;n++){var lit=n<=Math.floor(s.avg);remotes+='<span style="opacity:'+(lit?'1':'0.18')+';display:inline-block;">'+remoteIcon(16,lit)+'</span>';}
+  var remotes=remoteStatic(s.avg,16);
   // Named raters (you + anyone in one of your rooms) render individually.
   // Out-of-network raters ("Neighbor") collapse into a single aggregate row
   // so a show rated by 15 strangers doesn't bury your one or two friends.
   var named=s.raters.filter(function(r){return r.isMe || r.inNetwork;});
   var neighbors=s.raters.filter(function(r){return !r.isMe && !r.inNetwork;});
-  var rows=named.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){
-    var rR=''; for(var n=1;n<=5;n++){rR+='<span style="opacity:'+(n<=r.rating?'1':'0.18')+';display:inline-block;">'+remoteIcon(13,n<=r.rating)+'</span>';}
-    var jump = r.showId ? 'jumpToFriendShow(\''+r.id+'\',\''+r.showId+'\',\'They have hidden this one from their room.\')' : 'showFriend(\''+r.id+'\')';
-    var isLink = !r.isMe && r.inNetwork && r.id;
-    // The whole row is the tap target for a friend (not just the name pill).
-    var rowAttr = isLink ? ' class="rank-detail-row rank-detail-row-link" onclick="'+jump+'"' : ' class="rank-detail-row"';
-    var nameHTML = isLink ? '<span class="name-pill">'+escAttr(r.name)+'</span>' : escAttr(r.name);
-    return '<div'+rowAttr+'><div class="rank-detail-av" style="background:'+(r.isMe||r.inNetwork?_personColor(r.id,r.isMe):'#555555')+'">'+escAttr(r.initials||'?')+'</div><div class="rank-detail-name">'+nameHTML+'</div><div style="display:flex;gap:2px;">'+rR+'</div>'
-      +'<span class="rank-chev" style="font-size:18px;'+(isLink?'':'visibility:hidden;')+'">&rsaquo;</span></div>';
-  }).join('');
-  if(neighbors.length){
-    var nAvg=neighbors.reduce(function(a,r){return a+r.rating;},0)/neighbors.length;
-    var nR=''; for(var n=1;n<=5;n++){nR+='<span style="opacity:'+(n<=Math.round(nAvg)?'1':'0.18')+';display:inline-block;">'+remoteIcon(13,n<=Math.round(nAvg))+'</span>';}
-    rows+='<div class="rank-detail-row"><div class="rank-detail-av" style="background:#555555">N</div>'
-      +'<div class="rank-detail-name">'+neighbors.length+(neighbors.length===1?' neighbor':' neighbors')+'</div>'
-      +'<span style="font-size:var(--fs-second);color:var(--muted);margin-right:6px;flex-shrink:0;">'+(Math.round(nAvg*10)/10).toFixed(1)+'</span>'
-      +'<div style="display:flex;gap:2px;">'+nR+'</div>'
-      +'<span class="rank-chev" style="font-size:18px;visibility:hidden;">&rsaquo;</span></div>';
-  }
+  var rows=named.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){ return raterRowHTML(r); }).join('')
+    + neighborRowHTML(neighbors);
+
   var thumb=detailPosterHTML(s);
   panel.innerHTML='<div class="rank-detail">'
     +'<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:4px;">'
@@ -7260,11 +7294,16 @@ function buildShowTalk(){
     // instead of yours).
     if(!shows[key]){
       if(!hasReactions) return;
-      shows[key]={title:s.title,platform:s.platform,poster_path:s.poster_path,tmdb_id:s.tmdb_id,comments:[],ratings:[]};
+      shows[key]={title:s.title,platform:s.platform,poster_path:s.poster_path,tmdb_id:s.tmdb_id,comments:[],ratings:[],raters:[]};
     }
     if(!shows[key].poster_path&&s.poster_path)shows[key].poster_path=s.poster_path;
     if(!shows[key].tmdb_id&&s.tmdb_id)shows[key].tmdb_id=s.tmdb_id;
-    if(s.rating) shows[key].ratings.push(s.rating);
+    if(s.rating){
+      shows[key].ratings.push(s.rating);
+      var rid = owner.type==='self' ? myId : owner.friendId;
+      if(!shows[key].raters.some(function(x){ return x.id===rid; }))
+        shows[key].raters.push({ id: rid, isMe: owner.type==='self', name: owner.type==='self' ? 'You' : nameFor(rid), rating: s.rating, showId: s.id });
+    }
     // Prefer the current user's own copy of the show as the react target;
     // fall back to whichever friend's copy we saw first so the box still works
     // even when the user hasn't added the show themselves.
@@ -7412,7 +7451,7 @@ function showShowTalkDetail(idx){
   var thumb=detailPosterHTML(s);
   var ratingHTML='';
   if(s.avgRating){
-    var remotes=''; for(var n=1;n<=5;n++){var lit=n<=Math.floor(s.avgRating);remotes+='<span style="opacity:'+(lit?'1':'0.18')+';display:inline-block;">'+remoteIcon(16,lit)+'</span>';}
+    var remotes=remoteStatic(s.avgRating,16);
     ratingHTML='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:2px 0 6px;">'+remotes+'<span style="font-size:var(--fs-second);color:var(--muted);">'+s.avgRating.toFixed(1)+' ('+s.ratingCount+' rating'+(s.ratingCount===1?'':'s')+')</span></div>';
   }
   var reactBoxId='showtalk-react-'+idx;
@@ -7429,6 +7468,11 @@ function showShowTalkDetail(idx){
     +'</div></div>'
     +rankDetailActionsHTML(s, 'handleShowTalkAdd('+idx+')')
     +rankYourRatingHTML('st', idx)
+    +((s.raters||[]).length ? '<div class="fr-disclosure" style="margin:0 0 12px;"><button type="button" class="fr-toggle-btn" onclick="toggleFriendRatingsDisclosure(this)">'
+      +'<span class="fr-sum-label">Rated by '+s.raters.length+'</span><span class="fr-chevron">&#9656;</span></button>'
+      +'<div class="fr-individual" style="display:none;flex-direction:column;margin-top:6px;">'
+      +s.raters.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){ return raterRowHTML(r); }).join('')
+      +'</div></div>' : '')
     +reactHTML
     +'<div class="rank-detail-sub">'+s.comments.length+' comment'+(s.comments.length===1?'':'s')+'</div>'
     +rows+'</div>';
@@ -8583,15 +8627,8 @@ function showRankDetail(idx){
   if(!s)return;
   var panel=document.getElementById('rank-detail-panel');
   panel.setAttribute('data-idx', idx);
-  var remotes=''; for(var n=1;n<=5;n++){var lit=n<=Math.floor(s.avg);remotes+='<span style="opacity:'+(lit?'1':'0.18')+';display:inline-block;">'+remoteIcon(16,lit)+'</span>';}
-  var rows=s.raters.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){
-    var rR=''; for(var n=1;n<=5;n++){rR+='<span style="opacity:'+(n<=r.rating?'1':'0.18')+';display:inline-block;">'+remoteIcon(13,n<=r.rating)+'</span>';}
-    var jump = r.showId ? 'jumpToFriendShow(\''+r.id+'\',\''+r.showId+'\',\'They have hidden this one from their room.\')' : 'showFriend(\''+r.id+'\')';
-    var isLink = !r.isMe && r.id;
-    var nameAttr = isLink ? ' class="rank-detail-name rank-detail-name-link" onclick="'+jump+'"' : ' class="rank-detail-name"';
-    var nameHTML = r.isMe ? 'You' : (isLink ? '<span class="name-pill">'+escAttr(r.name)+'</span>' : escAttr(r.name));
-    return '<div class="rank-detail-row"><div class="rank-detail-av" style="background:'+r.color+'">'+r.initials+'</div><div'+nameAttr+'>'+nameHTML+'</div><div style="display:flex;gap:2px;">'+rR+'</div></div>';
-  }).join('');
+  var remotes=remoteStatic(s.avg,16);
+  var rows=s.raters.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){ return raterRowHTML(r); }).join('');
   var thumb=detailPosterHTML(s);
   panel.style.display='block';
   panel.innerHTML='<button type="button" class="bk" onclick="backToRankings()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Friends\u2019 Favorites</span></button>'
@@ -13200,11 +13237,8 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
     var rated = (friendRatings || []).filter(function(p) { return p.rating > 0; });
     var friendRatingsHTML = rated.length
       ? '<div class="section-label" style="margin-top:18px;">Ratings in your rooms</div>'
-        + '<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;">'
-        + rated.map(function(p) {
-            return '<div style="display:flex;justify-content:space-between;font-size:var(--fs-second);color:var(--charcoal);">'
-              + '<span>' + escAttr(p.name || '') + '</span><span style="color:var(--burnt);font-weight:700;">' + remoteAvgLabel(String(p.rating)) + '</span></div>';
-          }).join('')
+        + '<div style="display:flex;flex-direction:column;margin-top:6px;text-align:left;">'
+        + rated.map(function(p) { return raterRowHTML(p, { before: 'closeShowDetails();' }); }).join('')
         + '</div>'
       : '';
     body.innerHTML = '<div style="display:flex;gap:16px;text-align:left;">'
