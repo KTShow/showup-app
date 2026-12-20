@@ -7866,6 +7866,7 @@ function renderLounge(){
   if (draft){ var ta = document.getElementById('lounge-input'); if (ta) ta.value = draft; }
   _renderLoungeRooms();
 
+  _resortLoungePosts();
   var posts = state.lounge.posts || [];
   if (posts.length) _loungeEnsureCatalog();
   if (!posts.length){
@@ -8091,8 +8092,18 @@ window.submitLoungeReply = async function(postId){
   }
 };
 
+// Order (2026-12-20, Tracey): questions posted in the last 7 days stay on top,
+// newest first, even when an older one gets a comment. Older questions go
+// underneath, the one with the newest comment first.
 function _resortLoungePosts(){
-  state.lounge.posts.sort(function(a,b){ return new Date(b.last_activity_at) - new Date(a.last_activity_at); });
+  var weekAgo = Date.now() - 7 * 86400000;
+  function t(x){ return new Date(x).getTime() || 0; }
+  (state.lounge.posts || []).sort(function(a,b){
+    var aNew = t(a.created_at) >= weekAgo, bNew = t(b.created_at) >= weekAgo;
+    if (aNew !== bNew) return aNew ? -1 : 1;
+    if (aNew) return t(b.created_at) - t(a.created_at);
+    return t(b.last_activity_at || b.created_at) - t(a.last_activity_at || a.created_at);
+  });
 }
 
 window.startEditLounge = function(kind, id){
