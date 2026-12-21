@@ -3623,24 +3623,14 @@ function _friendsLineHTML(title, split) {
     if (hit('watching')) groups.watching.push(name);
     else { var w = hit('watched'); if (w && !w.dnf) groups.binged.push(name); else if (hit('watchlist')) groups.saved.push(name); }
   });
-  var names = function(a) {
-    if (a.length === 1) return a[0];
-    if (a.length === 2) return a[0] + ' and ' + a[1];
-    return a[0] + ', ' + a[1] + ' +' + (a.length - 2);
-  };
+  // One line per list, in tab order, named like the tabs (2026-12-20):
+  // "George +4 Watching", "Lora +3 To Watch", "Tracey +2 Binged".
+  var line = function(a, tab) { return a[0] + (a.length > 1 ? ' +' + (a.length - 1) : '') + ' ' + tab; };
   var parts = [];
-  if (split) {
-    // Short card (2026-12-20): one line per group, "George +1 binged it".
-    var shortNames = function(a) { return a[0] + (a.length > 1 ? ' +' + (a.length - 1) : ''); };
-    if (groups.watching.length) parts.push(shortNames(groups.watching) + (groups.watching.length === 1 ? ' is' : ' are') + ' watching');
-    if (groups.binged.length) parts.push(shortNames(groups.binged) + ' binged it');
-    if (groups.saved.length) parts.push(shortNames(groups.saved) + (groups.saved.length === 1 ? ' has' : ' have') + ' it on To Watch');
-    return parts.map(function(t){ return '<div class="card-friends-line">' + escAttr(t) + '</div>'; }).join('');
-  }
-  if (groups.watching.length) parts.push(names(groups.watching) + (groups.watching.length === 1 ? ' is' : ' are') + ' watching');
-  if (groups.binged.length) parts.push(names(groups.binged) + ' binged it');
-  if (groups.saved.length) parts.push(names(groups.saved) + (groups.saved.length === 1 ? ' has' : ' have') + ' it on To Watch');
-  return parts.length ? '<div class="card-friends-line">' + escAttr(parts.join(' · ')) + '</div>' : '';
+  if (groups.watching.length) parts.push(line(groups.watching, 'Watching'));
+  if (groups.saved.length) parts.push(line(groups.saved, 'To Watch'));
+  if (groups.binged.length) parts.push(line(groups.binged, 'Binged'));
+  return parts.map(function(t){ return '<div class="card-friends-line">' + escAttr(t) + '</div>'; }).join('');
 }
 function _cardInfoExtras(s, ratingsHTML) {
   return cardV2On() ? _friendsLineHTML(s.title) + ratingsHTML : recommendBtn(s.id);
