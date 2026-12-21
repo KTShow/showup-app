@@ -1214,6 +1214,7 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 .rank-detail-name{font-size:var(--fs-second);font-weight:700;}
 /* Short card trial (2026-12-20). */
 .sc-card .sc-rate{margin-top:8px;}
+.sc-card .sc-unrated{margin-top:4px;}
 .sc-card .react-area.sc-actions{display:grid;grid-template-columns:1fr 1fr;gap:0;padding-top:0;margin-top:10px;}
 .sc-actions .btn-add-comment,.sc-actions .btn-rec-link{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;min-height:44px;margin:0;padding:0 8px;border:none;border-radius:0;background:none;color:var(--fig);font-family:var(--sans);font-size:var(--fs-second);font-weight:600;cursor:pointer;}
 .sc-actions .btn-rec-link{border-left:1px solid var(--border);}
@@ -3589,6 +3590,11 @@ function buildDNFCard(s) {
     + '<button class="card-menu-item danger" onclick="removeShow(\'watched\',\''+sid+'\');closeCardMenus();">Remove</button>'
     + '</div></div>';
   var otherRatingsDNF=ownCardRatingsHTML(s.title, 'watched', sid, s.rating);
+  if (shortCardsOn()) return buildShortCard(s, 'watched', { cardClass: 'dnf-card', menuHTML: menuHTML, platformRow: platformRow,
+    extraInfo: '<div style="margin-top:3px;font-size:13px;color:var(--muted);">' + s.platform + '</div>',
+    movesHTML: '<button class="btn-start" onclick="startWatchingFromDNF(\''+sid+'\')">'+(s.dnfPaused?'Pick back up':'Start Watching')+'</button>'
+      + (isDocFilm(s) ? '' : '<button class="waiting-season-btn" onclick="moveToWaiting(\'watched\',\''+sid+'\')">Caught Up</button>'),
+    inpId: inpId, submitCall: "submitReact('watched','"+sid+"')" });
   return '<div class="dnf-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
     + '<div class="show-card-top">' + showTile(s)
     + '<div class="show-info"><div class="show-title">' + s.title + (s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'') + '</div>'
@@ -3664,39 +3670,49 @@ window.toggleShortCard = function(sid) {
     var ch = btn.querySelector('.sc-chev'); if (ch) ch.innerHTML = _shortCardOpen[sid] ? '&#9662;' : '&#9656;';
   }
 };
-function buildShortCard(s, list, menuHTML, movesHTML, newSeasonBadge, platformRow, inpId, submitCall) {
-  var sid = s.id;
-  var raters = friendRatingsFor(s.title, state.user ? state.user.id : null);
-  var avg = raters.length ? raters.reduce(function(a,r){return a+r.rating;},0)/raters.length : 0;
-  var nComments = titleCommentsPool(s.title).length;
+// Pieces shared by every short card (own lists + friend pages).
+function _scFriendsRow(sid, raters, title, scope, meRow) {
+  var nComments = titleCommentsPool(title, scope === 'room' ? state.friends : undefined).length;
   var open = !!_shortCardOpen[sid];
-  var openSheet = 'onclick="openRateSheet(\''+list+'\',\''+sid+'\')"';
-  var rate = s.rating
-    ? '<button type="button" class="btn-rate-it btn-rate-change sc-rate" '+openSheet+' aria-label="Your rating is '+s.rating+' of 5. Change it.">'+remoteStatic(s.rating)+'<span>Change</span></button>'
-    : '<button type="button" class="btn-rate-it sc-rate" '+openSheet+'><svg class="lg-ico" aria-hidden="true"><use href="#lg-remote"/></svg>Rate it</button>';
+  var avg = raters.length ? raters.reduce(function(a,r){return a+r.rating;},0)/raters.length : 0;
   var friendsRating = raters.length
     ? '<button type="button" class="sc-summary" aria-expanded="'+(open?'true':'false')+'" onclick="toggleShortCard(\''+sid+'\')">'
       + remoteStatic(avg) + '<span>' + (Math.round(avg*10)/10).toFixed(1) + ' from ' + raters.length + (raters.length === 1 ? ' friend' : ' friends') + '</span>'
       + '<span class="sc-chev" aria-hidden="true">'+(open?'&#9662;':'&#9656;')+'</span></button>'
     : '';
-  var rows = raters.length
-    ? '<div class="sc-more" style="display:'+(open?'block':'none')+'"><div class="sc-raters">'
-      + raterRowHTML({ isMe: true, widget: remoteRating(list, sid, s.rating||0) })
-      + raters.map(function(r){ return raterRowHTML(r); }).join('') + '</div></div>'
-    : '';
   var commentsLink = nComments
-    ? '<button type="button" class="cprev-more" onclick="openShowTalkFor(\''+escAttr(s.title).replace(/'/g,"\\'")+'\',\'all\')">'
+    ? '<button type="button" class="cprev-more" onclick="openShowTalkFor(\''+escAttr(title).replace(/'/g,"\\'")+'\',\''+scope+'\')">'
       + nComments + (nComments === 1 ? ' comment' : ' comments') + ' &rsaquo;</button>'
     : '';
-  return '<div class="show-card sc-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
+  var rows = raters.length
+    ? '<div class="sc-more" style="display:'+(open?'block':'none')+'"><div class="sc-raters">'
+      + (meRow || '') + raters.map(function(r){ return raterRowHTML(r); }).join('') + '</div></div>'
+    : '';
+  return ((friendsRating || commentsLink) ? '<div class="sc-friends-row">' + friendsRating + commentsLink + '</div>' : '') + rows;
+}
+function _scActions(inpId, submitCall, sid) {
+  return '<div class="react-area sc-actions">'+commentBoxHTML(inpId, submitCall, true)
+    + '<button type="button" class="btn-add-comment btn-rec-link" onclick="openRecommendPicker(\'' + sid + '\')"><svg class="lg-ico" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button></div>';
+}
+// o: { menuHTML, movesHTML, newSeasonBadge, platformRow, extraInfo, inpId,
+//      submitCall, notWatchedYet, cardClass }
+function buildShortCard(s, list, o) {
+  var sid = s.id;
+  var raters = friendRatingsFor(s.title, state.user ? state.user.id : null);
+  var openSheet = 'onclick="openRateSheet(\''+list+'\',\''+sid+'\')"';
+  var rate = s.rating
+    ? '<button type="button" class="btn-rate-it btn-rate-change sc-rate" '+openSheet+' aria-label="Your rating is '+s.rating+' of 5. Change it.">'+remoteStatic(s.rating)+'<span>Change</span></button>'
+    : (o.notWatchedYet ? '' : '<button type="button" class="btn-rate-it sc-rate" '+openSheet+'><svg class="lg-ico" aria-hidden="true"><use href="#lg-remote"/></svg>Rate it</button>');
+  // Nothing to rate yet and no friend has: say so in plain words (as before).
+  if (!rate && !raters.length) rate = '<div class="fr-note sc-unrated">Not yet rated</div>';
+  return '<div class="'+(o.cardClass||'show-card')+' sc-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
     + '<div class="show-card-top">'+showTile(s)
-    + '<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+newSeasonBadge+'</div>'
-    + platformRow + _friendsLineHTML(s.title, true) + rate + '</div>'
-    + _cardSide(sid, menuHTML) + '</div>'
-    + ((friendsRating || commentsLink) ? '<div class="sc-friends-row">' + friendsRating + commentsLink + '</div>' : '')
-    + rows
-    + '<div class="show-move">'+movesHTML+'</div>'
-    + '<div class="react-area sc-actions">'+commentBoxHTML(inpId, submitCall, true)+_cardRecLink(sid)+'</div>'
+    + '<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+(o.newSeasonBadge||'')+'</div>'
+    + (o.extraInfo||'') + (o.platformRow||'') + _friendsLineHTML(s.title, true) + rate + '</div>'
+    + _cardSide(sid, o.menuHTML) + '</div>'
+    + _scFriendsRow(sid, raters, s.title, 'all', raterRowHTML({ isMe: true, widget: remoteRating(list, sid, s.rating||0) }))
+    + (o.movesHTML ? '<div class="show-move">'+o.movesHTML+'</div>' : '')
+    + _scActions(o.inpId, o.submitCall, sid)
     + '</div>';
 }
 
@@ -3726,7 +3742,7 @@ function buildWatchingCard(s) {
 
   var newSeasonBadge = s.newSeasonAvailable ? '<span class="new-season-badge" role="button" onclick="tapNewSeasonOnWatching(\''+sid+'\')">New season!</span>' : '';
   if (shortCardsOn()) {
-    return buildShortCard(s, 'watching', menuHTML, primaryHTML+dnfHTML, newSeasonBadge, platformRow, inpId, "submitReact('watching','"+sid+"')");
+    return buildShortCard(s, 'watching', { menuHTML: menuHTML, movesHTML: primaryHTML+dnfHTML, newSeasonBadge: newSeasonBadge, platformRow: platformRow, inpId: inpId, submitCall: "submitReact('watching','"+sid+"')" });
   }
   return '<div class="show-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
     + '<div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+newSeasonBadge+'</div>'+platformRow+_cardInfoExtras(s, otherRatingsW)+'</div>'+_cardSide(sid, menuHTML)+'</div>'
@@ -3754,6 +3770,9 @@ function buildWaitingCard(s) {
   var otherRatingsWait=ownCardRatingsHTML(s.title, 'watchlist', sid, s.rating);
 
   var newSeasonBadge = s.newSeasonAvailable ? '<span class="new-season-badge" role="button" onclick="tapNewSeasonBadge(\''+sid+'\')">New season!</span>' : '';
+  if (shortCardsOn()) return buildShortCard(s, 'watchlist', { menuHTML: menuHTML, newSeasonBadge: newSeasonBadge, platformRow: platformRow,
+    movesHTML: '<button class="resume-watching-btn" onclick="resumeWatching(\''+sid+'\')">Resume Watching</button><button class="didnt-finish-btn" onclick="markDNFFromWaiting(\''+sid+'\')">Didn&#39;t Finish</button>',
+    inpId: inpId, submitCall: "submitReact('watchlist','"+sid+"')" });
   return '<div class="show-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'"><div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+newSeasonBadge+'</div>'+platformRow+_cardInfoExtras(s, otherRatingsWait)+'</div>'+_cardSide(sid, menuHTML)+'</div>'
     + (cardV2On() ? '' : otherRatingsWait)
     + '<div class="show-move"><button class="resume-watching-btn" onclick="resumeWatching(\''+sid+'\')">Resume Watching</button><button class="didnt-finish-btn" onclick="markDNFFromWaiting(\''+sid+'\')">Didn&#39;t Finish</button></div>'
@@ -3783,6 +3802,9 @@ function buildWatchlistCard(s) {
   }
   var otherRatingsList=ownCardRatingsHTML(s.title, 'watchlist', sid, s.rating, true);
   var mustBtn='<button type="button" class="must-watch-btn'+(s.watchNext?' on':'')+'" onclick="toggleWatchNext(\''+sid+'\')" aria-pressed="'+(s.watchNext?'true':'false')+'">'+(s.watchNext?'&#10003; Must Watch':'Must Watch')+'</button>';
+  if (shortCardsOn()) return buildShortCard(s, 'watchlist', { menuHTML: menuHTML, platformRow: platformRow, extraInfo: recommendedBadge, notWatchedYet: true,
+    movesHTML: '<button class="btn-start" onclick="moveToWatching(\''+sid+'\')">Start Watching</button>' + mustBtn,
+    inpId: inpId, submitCall: "submitReact('watchlist','"+sid+"')" });
 
   return '<div class="show-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'"><div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+'</div>'+platformRow+recommendedBadge+_cardInfoExtras(s, otherRatingsList)+'</div>'+_cardSide(sid, menuHTML)+'</div>'
     + (cardV2On() ? '' : otherRatingsList)
@@ -3862,6 +3884,7 @@ function buildBingedCard(s) {
   var reactToggle=commentBoxHTML(inpId, "submitReact('watched','"+sid+"')");
   var platformRow=s.editingPlatform?platformSelect('watched',sid,s.platform):'';
   var otherRatingsB=ownCardRatingsHTML(s.title, 'watched', sid, s.rating);
+  if (shortCardsOn()) return buildShortCard(s, 'watched', { menuHTML: menuHTML, platformRow: platformRow, inpId: inpId, submitCall: "submitReact('watched','"+sid+"')" });
 
   return '<div class="show-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'"><div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+'</div>'+platformRow+_cardInfoExtras(s, otherRatingsB)+'</div>'+_cardSide(sid, menuHTML)+'</div>'
     + (cardV2On() ? '' : otherRatingsB)
@@ -4810,6 +4833,15 @@ async function showFriend(id, listsOnly) {
           ? '<span class="on-list-badge">'+onListBadgeContent(mineExisting)+'</span>'
           : '<button class="btn-add-prominent" onclick="addFromFriendCard(\''+s.id+'\')" title="Add to my list">+ Add</button>';
         var otherRatings=friendRatingsHTML(s.title,f.id,state.friends,!isSelf);
+        if (shortCardsOn()) {
+          var scRaters=friendRatingsFor(s.title,f.id,state.friends);
+          if (!isSelf) scRaters=scRaters.filter(function(r){ return r.name!=='You'; });
+          html+='<div class="show-card sc-card" id="card-'+s.id+'"><div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+'</div>'+(ratingBlock?'<div class="frv-ratings">'+ratingBlock+'</div>':'')+'</div><div class="card-corner">'+corner+'</div></div>'
+            + _scFriendsRow(s.id, scRaters, s.title, 'room', '')
+            + _scActions(inpId, "submitFR('"+f.id+"','"+lk+"','"+s.id+"')", s.id)
+            + '</div>';
+          return;
+        }
         html+='<div class="show-card" id="card-'+s.id+'"><div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+'</div>'+recommendBtn(s.id)+'</div><div class="card-corner">'+corner+'</div></div>'+((ratingBlock||otherRatings)?'<div class="frv-ratings">'+ratingBlock+(otherRatings?'<div style="margin-top:4px;">'+otherRatings+'</div>':'')+'</div>':'')+'<div class="react-area">'+talkPreviewHTML(s.title,state.friends)+reactToggle+'</div></div>';
       });
       html+='</div></div>';
