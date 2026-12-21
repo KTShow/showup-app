@@ -1212,6 +1212,14 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
    Same roles as rooms: show names 17 bold, details 14, small tags 12. */
 /* Who-rated rows everywhere (2026-12-20). */
 .rank-detail-name{font-size:var(--fs-second);font-weight:700;}
+/* Short card trial (2026-12-20). */
+.sc-card .sc-rate{margin-top:8px;}
+.sc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);}
+.sc-summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;background:none;border:none;font-family:var(--sans);font-size:var(--fs-second);font-weight:600;color:var(--charcoal);cursor:pointer;text-align:left;}
+.sc-chev{font-size:var(--fs-label);color:var(--muted);}
+.sc-move{min-height:44px;padding:0 16px;border:1px solid var(--brand);border-radius:8px;background:none;color:var(--brand);font-family:var(--sans);font-size:var(--fs-second);font-weight:600;cursor:pointer;white-space:nowrap;}
+.sc-more .sc-raters{display:flex;flex-direction:column;gap:3px;margin:4px 0 4px;}
+.sc-more .sc-raters .rank-detail-row:last-child{border-bottom:none;}
 .rank-detail-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px;}
 .rank-detail-name .name-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;}
 .fr-sum-label{font-size:var(--fs-second);font-weight:600;text-transform:none;letter-spacing:0;color:var(--charcoal);white-space:nowrap;}
@@ -3632,6 +3640,57 @@ function _cardRecLink(sid) {
   return '<button type="button" class="btn-add-comment btn-rec-link" onclick="openRecommendPicker(\'' + sid + '\')"><svg class="lg-ico" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button>';
 }
 
+// ---- Short card TRIAL (2026-12-20, design audit #2 step 1) ----
+// Admin-only for now. The card answers: what is it, who's watching, what do
+// friends think, your rating; one Move button keeps the daily moves on the
+// card. Tapping the friends line opens the rest (who rated, comments,
+// Add a comment, Recommend) in place; step 2 turns that into one show page.
+function shortCardsOn() { return !!(state.user && state.user.isAdmin); }
+var _shortCardOpen = {};
+window.toggleShortCard = function(sid) {
+  _shortCardOpen[sid] = !_shortCardOpen[sid];
+  var card = document.getElementById('card-' + sid);
+  if (!card) return;
+  var more = card.querySelector('.sc-more'), btn = card.querySelector('.sc-summary');
+  if (more) more.style.display = _shortCardOpen[sid] ? 'block' : 'none';
+  if (btn) {
+    btn.setAttribute('aria-expanded', _shortCardOpen[sid] ? 'true' : 'false');
+    var ch = btn.querySelector('.sc-chev'); if (ch) ch.innerHTML = _shortCardOpen[sid] ? '&#9662;' : '&#9656;';
+  }
+};
+function buildShortCard(s, list, menuHTML, moves, newSeasonBadge, platformRow, inpId, submitCall) {
+  var sid = s.id;
+  var raters = friendRatingsFor(s.title, state.user ? state.user.id : null);
+  var avg = raters.length ? raters.reduce(function(a,r){return a+r.rating;},0)/raters.length : 0;
+  var nComments = titleCommentsPool(s.title).length;
+  var parts = [];
+  if (raters.length) parts.push('Friends ' + (Math.round(avg*10)/10).toFixed(1));
+  if (nComments) parts.push(nComments + (nComments === 1 ? ' comment' : ' comments'));
+  var label = parts.length ? parts.join(' &middot; ') : 'Comments';
+  var open = !!_shortCardOpen[sid];
+  var openSheet = 'onclick="openRateSheet(\''+list+'\',\''+sid+'\')"';
+  var rate = s.rating
+    ? '<button type="button" class="btn-rate-it btn-rate-change sc-rate" '+openSheet+' aria-label="Your rating is '+s.rating+' of 5. Change it.">'+remoteStatic(s.rating)+'<span>Change</span></button>'
+    : '<button type="button" class="btn-rate-it sc-rate" '+openSheet+'><svg class="lg-ico" aria-hidden="true"><use href="#lg-remote"/></svg>Rate it</button>';
+  var moveBtn = moves.length
+    ? '<button type="button" class="sc-move" aria-label="Move '+escAttr(s.title)+' to another list" data-items="'+escAttr(JSON.stringify(moves))+'" onclick="event.stopPropagation();openCommentMenu(this)">Move &#9662;</button>'
+    : '';
+  var rows = raterRowHTML({ isMe: true, widget: remoteRating(list, sid, s.rating||0) })
+    + raters.map(function(r){ return raterRowHTML(r); }).join('');
+  return '<div class="show-card sc-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
+    + '<div class="show-card-top">'+showTile(s)
+    + '<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+newSeasonBadge+'</div>'
+    + platformRow + _friendsLineHTML(s.title) + rate + '</div>'
+    + _cardSide(sid, menuHTML) + '</div>'
+    + '<div class="sc-foot">'
+    + '<button type="button" class="sc-summary" aria-expanded="'+(open?'true':'false')+'" onclick="toggleShortCard(\''+sid+'\')"><span>'+label+'</span><span class="sc-chev" aria-hidden="true">'+(open?'&#9662;':'&#9656;')+'</span></button>'
+    + moveBtn + '</div>'
+    + '<div class="sc-more" style="display:'+(open?'block':'none')+'">'
+    + '<div class="sc-raters">'+rows+'</div>'
+    + '<div class="react-area">'+talkPreviewHTML(s.title)+commentBoxHTML(inpId, submitCall)+_cardRecLink(sid)+'</div>'
+    + '</div></div>';
+}
+
 function buildWatchingCard(s) {
   var sid = s.id;
   // All three status choices are always visible, in this fixed order, as
@@ -3657,6 +3716,12 @@ function buildWatchingCard(s) {
   var otherRatingsW=ownCardRatingsHTML(s.title, 'watching', sid, s.rating);
 
   var newSeasonBadge = s.newSeasonAvailable ? '<span class="new-season-badge" role="button" onclick="tapNewSeasonOnWatching(\''+sid+'\')">New season!</span>' : '';
+  if (shortCardsOn()) {
+    var mv = [{ label: 'Finished', call: "markWatched('"+sid+"')" }];
+    if (!isDocFilm(s)) mv.push({ label: 'Caught Up', call: "markWaiting('"+sid+"')" });
+    mv.push({ label: "Didn't Finish", call: "markDNF('"+sid+"')" });
+    return buildShortCard(s, 'watching', menuHTML, mv, newSeasonBadge, platformRow, inpId, "submitReact('watching','"+sid+"')");
+  }
   return '<div class="show-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
     + '<div class="show-card-top">'+showTile(s)+'<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+newSeasonBadge+'</div>'+platformRow+_cardInfoExtras(s, otherRatingsW)+'</div>'+_cardSide(sid, menuHTML)+'</div>'
     + (cardV2On() ? '' : otherRatingsW)
