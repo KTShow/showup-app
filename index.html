@@ -1214,6 +1214,13 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 .rank-detail-name{font-size:var(--fs-second);font-weight:700;}
 /* Short card trial (2026-12-20). */
 .sc-card .sc-rate{margin-top:8px;}
+.sc-card .react-area.sc-actions{display:grid;grid-template-columns:1fr 1fr;gap:0;padding-top:0;margin-top:10px;}
+.sc-actions .btn-add-comment,.sc-actions .btn-rec-link{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;min-height:44px;margin:0;padding:0 8px;border:none;border-radius:0;background:none;color:var(--fig);font-family:var(--sans);font-size:var(--fs-second);font-weight:600;cursor:pointer;}
+.sc-actions .btn-rec-link{border-left:1px solid var(--border);}
+.sc-actions .btn-add-comment:active,.sc-actions .btn-rec-link:active{background:rgba(107,45,78,0.08);}
+.sc-actions .lg-ico{width:18px;height:18px;flex-shrink:0;}
+.sc-actions .inline-react{grid-column:1 / -1;padding-top:8px;}
+.sc-actions:has(.inline-react[style*="flex"]) .btn-rec-link{display:none;}
 .sc-friends-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;}
 .sc-friends-row .cprev-more{margin-left:auto;white-space:nowrap;}
 .sc-summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;white-space:nowrap;background:none;border:none;font-family:var(--sans);font-size:var(--fs-second);font-weight:600;color:var(--charcoal);cursor:pointer;text-align:left;}
@@ -3178,10 +3185,11 @@ function reactionsHTML(reactions, list, showId, friendId) {
 // typed) survives the list re-rendering in the background; Send or Cancel
 // closes it. sendCall is plain JS, e.g. "submitReact('watching','<id>')".
 var _cboxDraft = {};
-function commentBoxHTML(inpId, sendCall) {
+function commentBoxHTML(inpId, sendCall, withIcon) {
   var open = Object.prototype.hasOwnProperty.call(_cboxDraft, inpId);
   return '<div class="cbox">'
-    + '<button type="button" class="btn-add-comment" style="display:'+(open?'none':'inline-flex')+'" onclick="openCommentBox(this,\''+inpId+'\')">Add a comment</button>'
+    + '<button type="button" class="btn-add-comment" style="display:'+(open?'none':'inline-flex')+'" onclick="openCommentBox(this,\''+inpId+'\')">'
+    + (withIcon ? '<svg class="lg-ico" aria-hidden="true"><use href="#lg-talk"/></svg>' : '') + 'Add a comment</button>'
     + '<div class="inline-react" style="display:'+(open?'flex':'none')+';">'
     + '<textarea class="react-input" rows="1" id="'+inpId+'" placeholder="What did you think?" oninput="_cboxDraft[this.id]=this.value">'+(open?escAttr(_cboxDraft[inpId]):'')+'</textarea>'
     + '<button class="btn-send" onclick="'+escAttr('delete _cboxDraft[\''+inpId+'\'];'+sendCall)+'">Send</button>'
@@ -3626,12 +3634,12 @@ function _friendsLineHTML(title, split) {
     var shortNames = function(a) { return a[0] + (a.length > 1 ? ' +' + (a.length - 1) : ''); };
     if (groups.watching.length) parts.push(shortNames(groups.watching) + (groups.watching.length === 1 ? ' is' : ' are') + ' watching');
     if (groups.binged.length) parts.push(shortNames(groups.binged) + ' binged it');
-    if (groups.saved.length) parts.push(shortNames(groups.saved) + ' saved it');
+    if (groups.saved.length) parts.push(shortNames(groups.saved) + (groups.saved.length === 1 ? ' has' : ' have') + ' it on To Watch');
     return parts.map(function(t){ return '<div class="card-friends-line">' + escAttr(t) + '</div>'; }).join('');
   }
   if (groups.watching.length) parts.push(names(groups.watching) + (groups.watching.length === 1 ? ' is' : ' are') + ' watching');
   if (groups.binged.length) parts.push(names(groups.binged) + ' binged it');
-  if (groups.saved.length) parts.push(names(groups.saved) + ' saved it');
+  if (groups.saved.length) parts.push(names(groups.saved) + (groups.saved.length === 1 ? ' has' : ' have') + ' it on To Watch');
   return parts.length ? '<div class="card-friends-line">' + escAttr(parts.join(' · ')) + '</div>' : '';
 }
 function _cardInfoExtras(s, ratingsHTML) {
@@ -3698,7 +3706,7 @@ function buildShortCard(s, list, menuHTML, movesHTML, newSeasonBadge, platformRo
     + ((friendsRating || commentsLink) ? '<div class="sc-friends-row">' + friendsRating + commentsLink + '</div>' : '')
     + rows
     + '<div class="show-move">'+movesHTML+'</div>'
-    + '<div class="react-area">'+commentBoxHTML(inpId, submitCall)+_cardRecLink(sid)+'</div>'
+    + '<div class="react-area sc-actions">'+commentBoxHTML(inpId, submitCall, true)+_cardRecLink(sid)+'</div>'
     + '</div>';
 }
 
