@@ -3657,7 +3657,7 @@ function _cardRecLink(sid) {
 // friends think, your rating; one Move button keeps the daily moves on the
 // card. Tapping the friends line opens the rest (who rated, comments,
 // Add a comment, Recommend) in place; step 2 turns that into one show page.
-function shortCardsOn() { return !!(state.user && state.user.isAdmin); }
+function shortCardsOn() { return true; } // on for everyone 2026-12-20
 var _shortCardOpen = {};
 window.toggleShortCard = function(sid) {
   _shortCardOpen[sid] = !_shortCardOpen[sid];
