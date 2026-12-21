@@ -4630,7 +4630,9 @@ async function logImpressions(friendId, showIds) {
 // room's crew view even when you were never in a room.
 var _friendDetailReturn = null;
 function _isShown(elId){ var el=document.getElementById(elId); return !!el && el.style.display!=='none'; }
+var _pendingFriendReturn = null; // set by a jump from Watching / To Watch / Binged
 function captureFriendDetailReturn(){
+  if (_pendingFriendReturn) { _friendDetailReturn = _pendingFriendReturn; _pendingFriendReturn = null; return; }
   // Already inside the friend detail (a re-render, e.g. after rating a card,
   // or a friend->friend hop): keep the original return target.
   if (_isShown('friend-detail-view')) return;
@@ -4880,6 +4882,21 @@ function backToFriends(){
   var r = _friendDetailReturn;
   _friendDetailReturn = null;
   document.getElementById('friend-detail-view').style.display='none';
+
+  // Came from your own list: back to that list, where you were (2026-12-20).
+  if (r && r.kind === 'tab') {
+    state.lastViewedFriend = null;
+    document.querySelectorAll('.tab-pane').forEach(function(t){ t.style.display = 'none'; });
+    document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+    document.getElementById('tab-' + r.tab).style.display = 'block';
+    var tb = document.getElementById('btab-' + r.tab);
+    if (tb) tb.classList.add('active');
+    window._lastTab = r.tab;
+    if (_listNeedsRender[r.tab]) renderList(r.tab);
+    window.scrollTo(0, r.scrollY || 0);
+    if (typeof _updateBackToTop === 'function') _updateBackToTop();
+    return;
+  }
 
   if (r && r.kind === 'prime-time') {
     hideLivingRoomTopPanels();
@@ -7635,6 +7652,10 @@ window.jumpToFriendShow = async function(friendId, showId, notFoundMsg){
   // friend's page lives in the Living Room tab: switch to it first (2026-12-20).
   var lrPane = document.getElementById('tab-living-room');
   if (lrPane && lrPane.style.display !== 'block') {
+    var fromTab = window._lastTab;
+    if (fromTab === 'watching' || fromTab === 'watchlist' || fromTab === 'watched')
+      _pendingFriendReturn = { kind:'tab', tab: fromTab, scrollY: window.scrollY,
+        label: { watching:'Watching', watchlist:'To Watch', watched:'Binged' }[fromTab] };
     document.querySelectorAll('.tab-pane').forEach(function(t){ t.style.display = 'none'; });
     document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
     lrPane.style.display = 'block';
