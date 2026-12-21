@@ -7631,6 +7631,18 @@ window.replyToShowTalkComment = function(idx, ci){
 // see that message.
 window.jumpToFriendShow = async function(friendId, showId, notFoundMsg){
   _frvQuery = ''; // a leftover search would hide the show being jumped to
+  // From Watching / To Watch / Binged (a who-rated row on your own card) the
+  // friend's page lives in the Living Room tab: switch to it first (2026-12-20).
+  var lrPane = document.getElementById('tab-living-room');
+  if (lrPane && lrPane.style.display !== 'block') {
+    document.querySelectorAll('.tab-pane').forEach(function(t){ t.style.display = 'none'; });
+    document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+    lrPane.style.display = 'block';
+    lrPane.classList.remove('find-mode');
+    var lrBtn = document.getElementById('btab-living-room');
+    if (lrBtn) lrBtn.classList.add('active');
+    window._lastTab = 'living-room';
+  }
   await showFriend(friendId);
   if (showId) scrollToShowCard(showId, notFoundMsg);
 };
