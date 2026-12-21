@@ -319,8 +319,9 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .who-rated-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px 6px;margin-bottom:10px;box-shadow:var(--shadow);}
 .who-rated-title{font-size:17px;font-weight:700;color:var(--charcoal);line-height:1.25;}
 .who-rated-summary{font-size:13px;color:var(--muted);margin:2px 0 6px;}
-.name-pill{display:inline-block;background:var(--burnt);color:#fff;font-weight:700;padding:2px 9px;border-radius:11px;transition:opacity 0.15s;}
-.name-pill:hover{opacity:0.82;}
+/* Names are plain bold text, never a pill (2026-12-20): the circle beside it and
+   the row's arrow already say who and that it can be tapped. */
+.name-pill{display:inline;background:none;color:var(--charcoal);font-weight:700;padding:0;border-radius:0;}
 .room-ticker{background:var(--olive);border-radius:var(--radius);padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);cursor:pointer;transition:opacity 0.2s;}
 .room-ticker:hover{opacity:0.92;}
 .room-ticker-icon{font-size:17px;flex-shrink:0;}
@@ -1210,8 +1211,8 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 /* Find Shows + Hot Right Now, Prime Time, The Full Lineup, Show Talk hub (2026-12-18).
    Same roles as rooms: show names 17 bold, details 14, small tags 12. */
 /* Who-rated rows everywhere (2026-12-20). */
-.rank-detail-name{font-size:var(--fs-second);}
-.rank-detail-name{min-width:0;}
+.rank-detail-name{font-size:var(--fs-second);font-weight:700;}
+.rank-detail-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px;}
 .rank-detail-name .name-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;}
 .fr-sum-label{font-size:var(--fs-second);font-weight:600;text-transform:none;letter-spacing:0;color:var(--charcoal);white-space:nowrap;}
 .fr-toggle-btn:has(.fr-sum-label){flex-wrap:nowrap;}
