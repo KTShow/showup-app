@@ -13335,10 +13335,10 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
   try {
     // Probe TV first; a documentary film is a TMDB "movie" on a separate
     // id namespace, so a 404 here means try /movie.
-    var res = await fetch('https://api.themoviedb.org/3/tv/' + tmdbId + '?api_key=' + TMDB_KEY + '&language=en-US&append_to_response=credits');
+    var res = await fetch('https://api.themoviedb.org/3/tv/' + tmdbId + '?api_key=' + TMDB_KEY + '&language=en-US&append_to_response=credits,watch/providers');
     var isDocFilm = false;
     if (res.status === 404) {
-      res = await fetch('https://api.themoviedb.org/3/movie/' + tmdbId + '?api_key=' + TMDB_KEY + '&language=en-US&append_to_response=credits');
+      res = await fetch('https://api.themoviedb.org/3/movie/' + tmdbId + '?api_key=' + TMDB_KEY + '&language=en-US&append_to_response=credits,watch/providers');
       isDocFilm = true;
     }
     var d = await res.json();
@@ -13353,7 +13353,17 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
       ? (d.production_companies && d.production_companies.length ? d.production_companies[0].name : '')
       : (d.networks && d.networks.length ? d.networks[0].name : '');
     var seasonsBit = (!isDocFilm && d.number_of_seasons) ? (d.number_of_seasons + (d.number_of_seasons === 1 ? ' season' : ' seasons')) : '';
-    var metaBits = [year, genre, network, seasonsBit, d.status].filter(Boolean).join(' • ');
+    // Not the network: that's the channel that made it (BBC, AMC...), which
+    // often isn't where it streams now. Show where it streams in the US,
+    // from TMDB's streaming list (JustWatch data), or nothing (2026-12-22).
+    var metaBits = [year, genre, seasonsBit, d.status].filter(Boolean).join(' • ');
+    var wp = d['watch/providers'] && d['watch/providers'].results && d['watch/providers'].results.US;
+    var streamSvcs = [];
+    if (wp) (wp.flatrate || []).concat(wp.free || []).concat(wp.ads || []).forEach(function(pr) {
+      var m = mapProviderToPlatform(pr.provider_name);
+      if (m && streamSvcs.indexOf(m) === -1) streamSvcs.push(m);
+    });
+    var streamLine = streamSvcs.length ? 'Streams on ' + streamSvcs.map(escAttr).join(', ') : '';
     // TMDB's own score, labeled so it isn't mistaken for a ShowUp remote rating.
     var rating = d.vote_average ? 'TMDB ' + d.vote_average.toFixed(1) + '/10' : '';
     var cast = (d.credits && d.credits.cast) ? d.credits.cast.slice(0, 8) : [];
@@ -13382,6 +13392,7 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
       + '<div style="flex:1;min-width:0;">'
       + '<div style="font-family:var(--serif);font-size:var(--fs-section);font-weight:700;color:var(--charcoal);margin-bottom:4px;">' + (d.name || '') + '</div>'
       + (metaBits ? '<div style="font-size:var(--fs-second);color:var(--muted);margin-bottom:6px;">' + metaBits + '</div>' : '')
+      + (streamLine ? '<div style="font-size:var(--fs-second);color:var(--charcoal);margin-bottom:6px;">' + streamLine + '</div>' : '')
       + (rating ? '<div style="font-size:var(--fs-second);color:var(--muted);font-weight:700;margin-bottom:8px;">' + rating + '</div>' : '')
       + '</div></div>'
       // Description under the poster at full width (was squeezed beside it).
