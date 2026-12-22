@@ -138,6 +138,36 @@ html{-webkit-tap-highlight-color:transparent;}
 @keyframes notifUp{from{transform:translateY(100%);}to{transform:none;}}
 @keyframes notifFade{from{opacity:0;}to{opacity:1;}}
 @media (prefers-reduced-motion:reduce){.notif-panel,.notif-backdrop{animation:none;}}
+/* One show page (design audit #12, 2026-12-22): the show panel as a sheet
+   from the bottom, same shape as the bell sheet. Admin-only trial. */
+#sd-box{background:var(--cream);border-radius:20px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.2);position:relative;box-sizing:border-box;}
+.sp-head{display:none;}
+#sd-overlay.sd-sheet{align-items:flex-end;padding:0;animation:notifFade 0.2s ease;}
+#sd-overlay.sd-sheet #sd-box{position:fixed;top:calc(var(--safe-top) + 14px);left:0;right:0;bottom:0;max-width:none;max-height:none;width:auto;border-radius:14px 14px 0 0;padding:0 18px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,0.18);overscroll-behavior:contain;animation:notifUp 0.28s cubic-bezier(0.2,0.8,0.2,1);}
+@media (min-width:600px){#sd-overlay.sd-sheet #sd-box{left:50%;width:560px;margin-left:-280px;}}
+@media (prefers-reduced-motion:reduce){#sd-overlay.sd-sheet,#sd-overlay.sd-sheet #sd-box{animation:none;}}
+#sd-overlay.sd-sheet .sp-head{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:2;background:var(--cream);padding:12px 0 4px;}
+#sd-overlay.sd-sheet .sd-x{display:none;}
+#sd-overlay.sd-sheet #sd-body{padding:0;}
+.sp-title{font-family:var(--serif);font-size:var(--fs-section);font-weight:700;color:var(--charcoal);margin-bottom:4px;}
+.sp-meta{font-size:var(--fs-second);color:var(--muted);margin-bottom:6px;}
+.sp-stream{font-size:var(--fs-second);color:var(--charcoal);}
+.sp-sec{font-family:var(--serif);font-size:var(--fs-section);font-weight:700;color:var(--charcoal);margin:26px 0 10px;text-align:left;}
+.sp-you{display:flex;flex-direction:column;gap:12px;text-align:left;}
+.sp-you-rate{display:flex;align-items:center;gap:10px;font-size:var(--fs-second);color:var(--muted);}
+.sp-btns{display:flex;gap:10px;}
+.sp-btns button{flex:1;min-height:44px;border-radius:10px;font-family:var(--sans);font-size:var(--fs-second);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.sp-btn-main{background:var(--terra);color:white;border:none;}
+.sp-btn-sec{background:none;color:var(--brand);border:1px solid var(--brand);}
+.sp-avg{display:flex;align-items:center;gap:10px;}
+.sp-avg .rank-detail-avg{font-size:var(--fs-page);}
+.sp-avg-sub{font-size:var(--fs-second);color:var(--muted);margin:2px 0 8px;text-align:left;}
+.sp-rows{display:flex;flex-direction:column;text-align:left;}
+.sp-rows .rank-detail-name{font-size:var(--fs-second);}
+.sp-none{font-size:var(--fs-second);color:var(--muted);text-align:left;}
+.sp-about{font-size:var(--fs-body);color:var(--charcoal);line-height:1.5;text-align:left;}
+.sp-tmdb{font-size:var(--fs-second);color:var(--muted);margin-top:10px;text-align:left;}
+.sp-label{font-size:var(--fs-second);font-weight:700;color:var(--charcoal);margin:16px 0 8px;text-align:left;}
 .notif-panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;font-size:22px;background:var(--cream);z-index:2;}
 .notif-done{position:relative;background:none;border:none;color:var(--fig);font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;padding:6px 0 6px 12px;}
 .notif-done::before{content:"";position:absolute;inset:-6px -6px -6px 0;}
@@ -1365,8 +1395,9 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 
 <!-- SHOW DETAILS MODAL -->
 <div id="sd-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:600;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;" onclick="if(event.target===this) closeShowDetails();">
-  <div style="background:var(--cream);border-radius:20px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.2);position:relative;">
-    <button aria-label="Close" onclick="closeShowDetails()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">&#x2715;</button>
+  <div id="sd-box" role="dialog" aria-label="Show">
+    <div class="sp-head"><button type="button" class="notif-done" onclick="closeShowDetails()">Done</button></div>
+    <button class="sd-x" aria-label="Close" onclick="closeShowDetails()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;">&#x2715;</button>
     <div id="sd-body" style="text-align:center;padding:30px 0;color:var(--muted);font-size:14px;">Loading...</div>
     <button id="sd-add-btn" onclick="openAddPicker()" style="display:none;width:100%;margin-top:18px;background:var(--terra);color:white;border:none;border-radius:10px;padding:12px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">+ Add show</button>
     <button id="sd-rec-btn" onclick="recommendFromDetails()" style="display:none;width:100%;margin-top:8px;align-items:center;justify-content:center;gap:6px;background:none;color:var(--brand);border:1px solid var(--brand);border-radius:10px;padding:11px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;"><svg class="lg-ico" style="width:18px;height:18px;" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button>
@@ -3429,6 +3460,7 @@ new MutationObserver(function(){
   requestAnimationFrame(function(){ _liftFoldQueued = false; _liftFoldRows(); });
 }).observe(document.documentElement, { childList: true, subtree: true });
 function renderList(list) {
+  _spRefreshSoon();
   var pane = document.getElementById('tab-'+list);
   if (pane && pane.style.display !== 'block') { _listNeedsRender[list] = true; return; }
   _listNeedsRender[list] = false;
@@ -13331,6 +13363,9 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
   var recBtn = document.getElementById('sd-rec-btn');
   if (recBtn) recBtn.style.display = 'none';
   _currentShowDetails = null;
+  _spLast = null;
+  overlay.classList.toggle('sd-sheet', showPageOn());
+  if (showPageOn()) { document.documentElement.style.overflow = 'hidden'; var bx = document.getElementById('sd-box'); if (bx) bx.scrollTop = 0; }
   overlay.style.display = 'flex';
   try {
     // Probe TV first; a documentary film is a TMDB "movie" on a separate
@@ -13408,6 +13443,12 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
       number_of_seasons: isDocFilm ? null : releasedSeasonCount(d), show_status: d.status || null,
       overview: d.overview || null, vote_average: d.vote_average || null,
     };
+    if (showPageOn()) {
+      _spLast = { tmdbId: tmdbId, d: d, poster: poster, metaBits: metaBits, streamLine: streamLine,
+        tmdbScore: rating, castHTML: castHTML, passed: friendRatings || [], opts: opts || {}, scope: _spScope() };
+      _spRender();
+      return;
+    }
     if (addBtn && _currentShowDetails.title && !(opts && opts.noAdd)) {
       var onList = findMyShowByTitle(_currentShowDetails.title);
       var onKey = onList && (onList.show.dnf ? 'dnf' : (onList.show.waitingForSeason ? 'waiting' : onList.list));
@@ -13433,9 +13474,93 @@ document.addEventListener('click', function(e) {
 window.closeShowDetails = function() {
   var overlay = document.getElementById('sd-overlay');
   if (overlay) overlay.style.display = 'none';
+  if (overlay && overlay.classList.contains('sd-sheet')) document.documentElement.style.overflow = '';
   closeAddPicker();
   _currentShowDetails = null;
+  _spLast = null;
 };
+
+// ---- One show page (design audit #12, step 1, 2026-12-22) ----
+// The show panel as a sheet with fixed sections, same order everywhere:
+// the show, You (list + rating + Recommend), Ratings, About.
+// Comments join in step 4. Admin-only until every step passes.
+function showPageOn() { return !!(state.user && state.user.isAdmin); }
+var _spLast = null, _spTimer = null;
+// Inside a room: that room's people. Anywhere else: all your rooms.
+function _spScope() {
+  var lr = document.getElementById('tab-living-room');
+  var inRoom = !!(lr && lr.style.display === 'block' && !lr.classList.contains('find-mode') && state.currentRoomId);
+  return inRoom ? 'room' : 'all';
+}
+function _spRefreshSoon() {
+  if (!_spLast) return;
+  clearTimeout(_spTimer);
+  _spTimer = setTimeout(function() { if (_spLast) _spRender(); }, 0);
+}
+function _spRender() {
+  var L = _spLast, body = document.getElementById('sd-body');
+  if (!L || !body) return;
+  var d = L.d, title = d.name || '';
+  var box = document.getElementById('sd-box'), keepScroll = box ? box.scrollTop : 0;
+
+  // You: which list it's on (Move) or Add, your rating, Recommend.
+  var you = '';
+  if (!L.opts.noAdd) {
+    var mine = findMyShowByTitle(title);
+    var rateBtn = '';
+    if (mine) {
+      var notWatchedYet = mine.list === 'watchlist' && !mine.show.waitingForSeason;
+      var my = mine.show.rating || 0;
+      var sheet = 'onclick="openRateSheet(\'' + mine.list + '\',\'' + mine.show.id + '\',\'\')"';
+      rateBtn = my
+        ? '<div class="sp-you-rate">Your rating <button type="button" class="btn-rate-it btn-rate-change" ' + sheet + ' aria-label="Your rating is ' + my + ' of 5. Change it.">' + remoteStatic(my) + '<span>Change</span></button></div>'
+        : (notWatchedYet ? '' : '<div class="sp-you-rate"><button type="button" class="btn-rate-it" ' + sheet + '><svg class="lg-ico" aria-hidden="true"><use href="#lg-remote"/></svg>Rate it</button></div>');
+    }
+    var onKey = mine && (mine.show.dnf ? 'dnf' : (mine.show.waitingForSeason ? 'waiting' : mine.list));
+    you = '<div class="sp-sec">You</div><div class="sp-you">' + rateBtn
+      + '<div class="sp-btns">'
+      + '<button type="button" class="' + (mine ? 'sp-btn-sec' : 'sp-btn-main') + '" onclick="openAddPicker()">' + (mine ? 'On ' + ADD_DEST_DISPLAY_LABELS[onKey] + ' · Move' : '+ Add show') + '</button>'
+      + '<button type="button" class="sp-btn-sec" onclick="recommendFromDetails()"><svg class="lg-ico" style="width:18px;height:18px;" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button>'
+      + '</div></div>';
+  }
+
+  // Ratings: the same rows as everywhere else (raterRowHTML), people in
+  // your rooms by name, anyone else grouped as neighbors.
+  var pool = L.scope === 'room' ? state.friends : state.allFriendsAcrossRooms;
+  var named = friendRatingsFor(title, null, pool).filter(function(r) { return r.rating > 0; })
+    .sort(function(a, b) { return (b.isMe ? 1 : 0) - (a.isMe ? 1 : 0) || b.rating - a.rating; });
+  var neighbors = (L.passed || []).filter(function(r) { return r.rating > 0 && !r.isMe && r.inNetwork === false; });
+  var all = named.concat(neighbors);
+  var ratings = '<div class="sp-sec">Ratings ' + (L.scope === 'room' ? 'in this room' : 'in your rooms') + '</div>';
+  if (all.length) {
+    var avg = all.reduce(function(a, r) { return a + Number(r.rating); }, 0) / all.length;
+    ratings += '<div class="sp-avg"><span class="rank-detail-avg">' + avg.toFixed(1) + '</span>' + remoteStatic(avg, 16) + '</div>'
+      + '<div class="sp-avg-sub">rated by ' + all.length + '</div>'
+      + '<div class="sp-rows">' + named.map(function(r) { return raterRowHTML(r, { before: 'closeShowDetails();' }); }).join('')
+      + neighborRowHTML(neighbors) + '</div>';
+  } else {
+    ratings += '<div class="sp-none">Not yet rated</div>';
+  }
+
+  var about = (d.overview || L.tmdbScore || L.castHTML)
+    ? '<div class="sp-sec">About</div>'
+      + (d.overview ? '<div class="sp-about">' + d.overview + '</div>' : '')
+      + (L.tmdbScore ? '<div class="sp-tmdb">' + L.tmdbScore + '</div>' : '')
+      + L.castHTML.replace('<div class="section-label" style="margin-top:18px;">Cast</div>', '<div class="sp-label">Cast</div>')
+    : '';
+
+  body.innerHTML = '<div style="display:flex;gap:16px;text-align:left;">' + L.poster
+    + '<div style="flex:1;min-width:0;">'
+    + '<div class="sp-title">' + escAttr(title) + '</div>'
+    + (L.metaBits ? '<div class="sp-meta">' + L.metaBits + '</div>' : '')
+    + (L.streamLine ? '<div class="sp-stream">' + L.streamLine + '</div>' : '')
+    + '</div></div>'
+    + you + ratings + about;
+  var addBtn = document.getElementById('sd-add-btn'), recBtn = document.getElementById('sd-rec-btn');
+  if (addBtn) addBtn.style.display = 'none';
+  if (recBtn) recBtn.style.display = 'none';
+  if (box) box.scrollTop = keepScroll;
+}
 
 // ============================================================
 // ADD-DESTINATION PICKER (from show details, own shows or a
