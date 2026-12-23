@@ -159,15 +159,14 @@ html{-webkit-tap-highlight-color:transparent;}
 .sp-btns button{flex:1;min-height:44px;border-radius:10px;font-family:var(--sans);font-size:var(--fs-second);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
 .sp-btn-main{background:var(--terra);color:white;border:none;}
 .sp-btn-sec{background:none;color:var(--brand);border:1px solid var(--brand);}
-.sp-avg{display:flex;align-items:center;gap:10px;}
-.sp-avg .rank-detail-avg{font-size:var(--fs-page);}
-.sp-avg-sub{font-size:var(--fs-second);color:var(--muted);margin:2px 0 8px;text-align:left;}
+.sp-avg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:var(--fs-second);color:var(--muted);}
+.sp-avg .rank-detail-avg{font-size:var(--fs-section);}
 .sp-rows{display:flex;flex-direction:column;text-align:left;}
 .sp-rows .rank-detail-name{font-size:var(--fs-second);}
 .sp-none{font-size:var(--fs-second);color:var(--muted);text-align:left;}
-.sp-about{font-size:var(--fs-body);color:var(--charcoal);line-height:1.5;text-align:left;}
-.sp-tmdb{font-size:var(--fs-second);color:var(--muted);margin-top:10px;text-align:left;}
-.sp-label{font-size:var(--fs-second);font-weight:700;color:var(--charcoal);margin:16px 0 8px;text-align:left;}
+.sp-about{font-size:var(--fs-body);color:var(--charcoal);line-height:1.5;text-align:left;margin-top:14px;}
+.sp-you{margin-top:18px;}
+.sp-tmdb{font-size:var(--fs-second);color:var(--muted);font-weight:700;margin-top:6px;text-align:left;}
 .notif-panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;font-size:22px;background:var(--cream);z-index:2;}
 .notif-done{position:relative;background:none;border:none;color:var(--fig);font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;padding:6px 0 6px 12px;}
 .notif-done::before{content:"";position:absolute;inset:-6px -6px -6px 0;}
@@ -13503,7 +13502,9 @@ function _spRender() {
   var d = L.d, title = d.name || '';
   var box = document.getElementById('sd-box'), keepScroll = box ? box.scrollTop : 0;
 
-  // You: which list it's on (Move) or Add, your rating, Recommend.
+  // Order (her phone look, 2026-12-23): the show with TMDB and the ShowUp
+  // average beside the poster, the description right under it, your rating
+  // and moves (no heading), the other people's ratings, then cast.
   var you = '';
   if (!L.opts.noAdd) {
     var mine = findMyShowByTitle(title);
@@ -13517,45 +13518,48 @@ function _spRender() {
         : (notWatchedYet ? '' : '<div class="sp-you-rate"><button type="button" class="btn-rate-it" ' + sheet + '><svg class="lg-ico" aria-hidden="true"><use href="#lg-remote"/></svg>Rate it</button></div>');
     }
     var onKey = mine && (mine.show.dnf ? 'dnf' : (mine.show.waitingForSeason ? 'waiting' : mine.list));
-    you = '<div class="sp-sec">You</div><div class="sp-you">' + rateBtn
+    you = '<div class="sp-you">' + rateBtn
       + '<div class="sp-btns">'
       + '<button type="button" class="' + (mine ? 'sp-btn-sec' : 'sp-btn-main') + '" onclick="openAddPicker()">' + (mine ? 'On ' + ADD_DEST_DISPLAY_LABELS[onKey] + ' · Move' : '+ Add show') + '</button>'
       + '<button type="button" class="sp-btn-sec" onclick="recommendFromDetails()"><svg class="lg-ico" style="width:18px;height:18px;" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button>'
       + '</div></div>';
   }
 
-  // Ratings: the same rows as everywhere else (raterRowHTML), people in
-  // your rooms by name, anyone else grouped as neighbors.
+  // Ratings: the same rows as everywhere else (raterRowHTML). The average
+  // counts you; the rows leave you out when your rating is shown above.
   var pool = L.scope === 'room' ? state.friends : state.allFriendsAcrossRooms;
   var named = friendRatingsFor(title, null, pool).filter(function(r) { return r.rating > 0; })
-    .sort(function(a, b) { return (b.isMe ? 1 : 0) - (a.isMe ? 1 : 0) || b.rating - a.rating; });
+    .sort(function(a, b) { return b.rating - a.rating; });
   var neighbors = (L.passed || []).filter(function(r) { return r.rating > 0 && !r.isMe && r.inNetwork === false; });
   var all = named.concat(neighbors);
-  var ratings = '<div class="sp-sec">Ratings ' + (L.scope === 'room' ? 'in this room' : 'in your rooms') + '</div>';
+  var showsMine = !!you && named.some(function(r) { return r.isMe; });
+  var others = showsMine ? named.filter(function(r) { return !r.isMe; }) : named;
+  var avgLine = '';
   if (all.length) {
     var avg = all.reduce(function(a, r) { return a + Number(r.rating); }, 0) / all.length;
-    ratings += '<div class="sp-avg"><span class="rank-detail-avg">' + avg.toFixed(1) + '</span>' + remoteStatic(avg, 16) + '</div>'
-      + '<div class="sp-avg-sub">rated by ' + all.length + '</div>'
-      + '<div class="sp-rows">' + named.map(function(r) { return raterRowHTML(r, { before: 'closeShowDetails();' }); }).join('')
+    avgLine = '<div class="sp-avg">' + remoteStatic(avg, 16) + '<span class="rank-detail-avg">' + avg.toFixed(1) + '</span><span>rated by ' + all.length + '</span></div>';
+  }
+  var ratings = '';
+  if (others.length || neighbors.length) {
+    ratings = '<div class="sp-sec">Ratings ' + (L.scope === 'room' ? 'in this room' : 'in your rooms') + '</div>'
+      + '<div class="sp-rows">' + others.map(function(r) { return raterRowHTML(r, { before: 'closeShowDetails();' }); }).join('')
       + neighborRowHTML(neighbors) + '</div>';
-  } else {
-    ratings += '<div class="sp-none">Not yet rated</div>';
+  } else if (!all.length) {
+    avgLine = '<div class="sp-avg">Not yet rated</div>';
   }
 
-  var about = (d.overview || L.tmdbScore || L.castHTML)
-    ? '<div class="sp-sec">About</div>'
-      + (d.overview ? '<div class="sp-about">' + d.overview + '</div>' : '')
-      + (L.tmdbScore ? '<div class="sp-tmdb">' + L.tmdbScore + '</div>' : '')
-      + L.castHTML.replace('<div class="section-label" style="margin-top:18px;">Cast</div>', '<div class="sp-label">Cast</div>')
-    : '';
+  var cast = L.castHTML ? '<div class="sp-sec">Cast</div>' + L.castHTML.replace('<div class="section-label" style="margin-top:18px;">Cast</div>', '') : '';
 
   body.innerHTML = '<div style="display:flex;gap:16px;text-align:left;">' + L.poster
     + '<div style="flex:1;min-width:0;">'
     + '<div class="sp-title">' + escAttr(title) + '</div>'
     + (L.metaBits ? '<div class="sp-meta">' + L.metaBits + '</div>' : '')
     + (L.streamLine ? '<div class="sp-stream">' + L.streamLine + '</div>' : '')
+    + (L.tmdbScore ? '<div class="sp-tmdb">' + L.tmdbScore + '</div>' : '')
+    + avgLine
     + '</div></div>'
-    + you + ratings + about;
+    + (d.overview ? '<div class="sp-about">' + d.overview + '</div>' : '')
+    + you + ratings + cast;
   var addBtn = document.getElementById('sd-add-btn'), recBtn = document.getElementById('sd-rec-btn');
   if (addBtn) addBtn.style.display = 'none';
   if (recBtn) recBtn.style.display = 'none';
