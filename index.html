@@ -794,9 +794,9 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,bod
 .watch-next-section{border-radius:var(--cr-c,10px);}
 .watch-next-header.saved-later-header{margin-top:22px;}
 .watch-next-header.wn-click{cursor:pointer;}
-/* Caught Up bar stays put while you're in that section, like a friend's page (2026-12-23). */
-#tab-watchlist .waiting-section>.watch-next-header{position:sticky;top:calc(var(--safe-top) + var(--nav-h) + var(--own-tb-h, 0px));z-index:4;}
-body.quiet-heads #tab-watchlist .waiting-section>.watch-next-header{background:var(--sand);border-bottom:1px solid var(--border);}
+/* Caught Up, Paused and Didn't Finish bars stay put while you're in that section, like a friend's page (2026-12-23). */
+#tab-watchlist .waiting-section>.watch-next-header,#tab-watched .dnf-section>.dnf-header{position:sticky;top:calc(var(--safe-top) + var(--nav-h) + var(--own-tb-h, 0px));z-index:4;}
+body.quiet-heads #tab-watchlist .waiting-section>.watch-next-header,body.quiet-heads #tab-watched .dnf-section>.dnf-header{background:var(--sand);border-bottom:1px solid var(--border);}
 .show-move .must-watch-btn.on{background:rgba(196,98,45,0.1);border-color:var(--terra);color:var(--terra);}
 .dwm-why{display:flex;gap:8px;justify-content:center;margin:-10px 0 20px;}
 .dwm-why button{flex:1;min-height:40px;border:1px solid var(--border);border-radius:var(--cr-c,10px);background:none;color:var(--charcoal);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;}
@@ -3384,8 +3384,10 @@ window.setAllFriendCategories = function(fid, collapse){
 // over it. CSS .frv-sec-head; this only measures the name bar so the plum bar
 // sits right under it (Text size setting changes its height).
 function updateFriendSectionLabel() {
-  // Your own To Watch: the Caught Up bar sits under the sticky Collapse all bar, if there is one.
+  // Your own To Watch / Binged: the Caught Up, Paused and Didn't Finish bars
+  // sit under the sticky Collapse all bar, if there is one.
   var tw = document.getElementById('tab-watchlist');
+  if (!tw || !tw.offsetParent) tw = document.getElementById('tab-watched');
   if (tw && tw.offsetParent) {
     var tb = tw.querySelector('.section-toggle-all--sticky');
     var th = (tb && tb.offsetParent ? tb.offsetHeight : 0) + 'px';
