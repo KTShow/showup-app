@@ -80,6 +80,8 @@ body{font-family:var(--sans);background:var(--sand);color:var(--charcoal);min-he
    cards and buttons 8, sheets and pop-ups 14, round for avatars and pills; one card
    shadow, one shadow for things that float, none on buttons and labels. */
 body.calm{--radius:8px;--radius-btn:8px;--cr-c:8px;--cr-s:14px;--sh-b:none;--sh-c:var(--shadow);--sh-f:0 8px 28px rgba(0,0,0,0.16);}
+/* Step 2 (2026-12-23): service names are plain text, not green pills. Pills stay for status only. */
+body.calm .rank-platform,body.calm :is(#friends-view,#friend-detail-view,#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) .rank-platform{background:none;color:var(--muted);padding:0;border-radius:0;font-size:var(--fs-second);font-weight:600;}
 .screen{display:none;flex-direction:column;min-height:100vh;}
 .screen.active{display:flex;}
 
