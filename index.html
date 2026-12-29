@@ -76,7 +76,7 @@ body.room-worldcup{--sand:#DFF0D0;--sand-dark:#CDDDBC;--terra:#1A8C2C;--burnt:#1
 
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--sans);background:var(--sand);color:var(--charcoal);min-height:100vh;--radius:10px;--radius-btn:8px;}
-/* Calmer corners and shadows (design audit #3 step 1, 2026-12-23), admin-only trial:
+/* Calmer corners and shadows (design audit #3 step 1, 2026-12-23; everyone 2026-12-29):
    cards and buttons 8, sheets and pop-ups 14, round for avatars and pills; one card
    shadow, one shadow for things that float, none on buttons and labels. */
 body.calm{--radius:8px;--radius-btn:8px;--cr-c:8px;--cr-s:14px;--sh-b:none;--sh-c:var(--shadow);--sh-f:0 8px 28px rgba(0,0,0,0.16);}
@@ -9574,7 +9574,7 @@ function applyLook() {
 }
 // ---- Quiet section headers (admin-only preview, 2026-11-17) ----
 var QUIET_HEADS_KEY = 'showup_quiet_heads';
-function calmOn() { return !!(state.user && state.user.isAdmin); } // design audit #3 step 1 trial, admin-only (2026-12-23)
+function calmOn() { return true; } // design audit #3, on for everyone 2026-12-29
 function quietHeadsOn() { return true; } // on for everyone 2026-11-17 (admin switch removed)
 window.toggleQuietHeads = function() {
   if (!state.user || !state.user.isAdmin) return;
