@@ -3710,8 +3710,8 @@ function _cardRecLink(sid) {
 // Add a comment, Recommend) in place; step 2 turns that into one show page.
 function shortCardsOn() { return true; } // on for everyone 2026-12-20
 // Your own tile inside a room uses the same cards as your tabs, with friends'
-// ratings and comments kept to that room. Admin-only trial (2026-12-29).
-function selfRoomCardsOn() { return !!(state.user && state.user.isAdmin); }
+// ratings and comments kept to that room (2026-12-29).
+function selfRoomCardsOn() { return !!state.user; } // on for everyone 2026-12-29
 var _ownCardRoom = false; // true only while one of those cards is being built
 function _ownCardInRoom(s, list) {
   _ownCardRoom = true;
@@ -13532,8 +13532,8 @@ window.closeShowDetails = function() {
 // ---- One show page (design audit #12, step 1, 2026-12-22) ----
 // The show panel as a sheet with fixed sections, same order everywhere:
 // the show, You (list + rating + Recommend), Ratings, About.
-// Comments join in step 4. Admin-only until every step passes.
-function showPageOn() { return !!(state.user && state.user.isAdmin); }
+// Comments join in step 4.
+function showPageOn() { return true; } // on for everyone 2026-12-29
 var _spLast = null, _spTimer = null;
 // Inside a room: that room's people. Anywhere else: all your rooms.
 function _spScope() {
