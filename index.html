@@ -3795,10 +3795,10 @@ function _scActions(inpId, submitCall, sid) {
   return '<div class="react-area sc-actions">'+commentBoxHTML(inpId, submitCall, true)
     + '<button type="button" class="btn-add-comment btn-rec-link" onclick="openRecommendPicker(\'' + sid + '\')"><svg class="lg-ico" aria-hidden="true"><use href="#lg-target"/></svg>Recommend</button></div>';
 }
-// Tidier ratings (2026-12-29, admin-only trial): You and Friends lined up right
+// Tidier ratings (2026-12-29): You and Friends lined up right
 // under the title, who has the show on its own line below the poster, so the
 // ratings sit in the same place however many friends have it.
-function tidyRatesOn() { return !!(state.user && state.user.isAdmin); }
+function tidyRatesOn() { return true; } // on for everyone 2026-12-29
 function _scTidyParts(s, list, o, raters, pool) {
   var sid = s.id, open = !!_shortCardOpen[sid], scope = _ownCardRoom ? 'room' : 'all';
   var sheet = 'onclick="openRateSheet(\''+list+'\',\''+sid+'\')"';
