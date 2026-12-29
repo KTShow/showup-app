@@ -82,6 +82,17 @@ body{font-family:var(--sans);background:var(--sand);color:var(--charcoal);min-he
 body.calm{--radius:8px;--radius-btn:8px;--cr-c:8px;--cr-s:14px;--sh-b:none;--sh-c:var(--shadow);--sh-f:0 8px 28px rgba(0,0,0,0.16);}
 /* Step 2 (2026-12-23): service names are plain text, not green pills. Pills stay for status only. */
 body.calm .rank-platform,body.calm :is(#friends-view,#friend-detail-view,#room-picker-view,#prime-time-view,#full-lineup-view,#lineup-view,#showtalk-hub-view) .rank-platform{background:none;color:var(--muted);padding:0;border-radius:0;font-size:var(--fs-second);font-weight:600;}
+/* Step 3 (2026-12-29): small controls are bold plum words, not pills; Send, Save, Post and
+   Reply get the same corners as other buttons. Pills stay for things you pick from. The
+   borders stay (clear) so nothing moves, and the 44pt tap areas are unchanged. */
+body.calm .section-toggle-all>span,body.calm .btn-shared-taste,body.calm .fav-edit,body.calm #screen-tellmore .nav-back,body.calm .btn-cancel{background:none;border-color:transparent;box-shadow:none;color:var(--fig);font-weight:700;}
+body.calm .section-toggle-all>span:hover{color:var(--burnt);border-color:transparent;}
+body.calm .btn-shared-taste,body.calm .fav-edit{position:relative;padding-left:6px;padding-right:6px;}
+body.calm .btn-shared-taste::before,body.calm .fav-edit::before{content:"";position:absolute;top:50%;left:-4px;right:-4px;height:44px;transform:translateY(-50%);}
+body.calm .btn-send,body.calm .lounge-reply-btn{border-radius:var(--radius-btn);}
+body.calm .section-toggle-all>span:last-child{margin-right:-12px;}
+body.calm .fav-edit{margin-right:-7px;}
+body.calm #screen-tellmore .nav-back{margin-right:-15px;}
 .screen{display:none;flex-direction:column;min-height:100vh;}
 .screen.active{display:flex;}
 
