@@ -229,7 +229,8 @@ html{-webkit-tap-highlight-color:transparent;}
 #friends-view > .page-title{margin-bottom:14px;}
 .page-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
 
-.add-form{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px;box-shadow:var(--shadow);}
+/* On the page, not in a card above cards (design audit #3 step 4, 2026-12-29). */
+.add-form{padding:0 0 16px;margin-bottom:12px;border-bottom:1px solid var(--border);}
 .form-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
 .form-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px;}
 .form-group label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
@@ -320,12 +321,14 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .react-av{width:22px;height:22px;border-radius:50%;color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .react-bubble{background:var(--sand-dark);border-radius:var(--cr-c,10px);padding:4px 10px;font-size:13px;}
 .react-bubble b{color:var(--burnt);font-size:13px;display:block;}
-/* Comment boxes: full-width box that grows with what you type (up to ~5
+/* Comment boxes: full-width box that grows with what you type (up to ~10
    lines, then scrolls -- autoGrowReactInput), 16px so it's readable and iOS
    doesn't zoom in; Send/Cancel sit on their own row underneath. */
 .inline-react{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;}
-.react-input{flex:1 1 100%;box-sizing:border-box;background:white;border:1px solid var(--border);border-radius:var(--cr-c,14px);padding:8px 12px;font-family:var(--sans);font-size:16px;line-height:1.35;color:var(--charcoal);outline:none;resize:none;overflow-y:hidden;min-height:40px;max-height:132px;display:block;}
+.react-input{flex:1 1 100%;box-sizing:border-box;background:white;border:1px solid var(--border);border-radius:var(--cr-c,14px);padding:8px 12px;font-family:var(--sans);font-size:16px;line-height:1.35;color:var(--charcoal);outline:none;resize:none;overflow-y:hidden;min-height:44px;max-height:min(40vh,240px);display:block;}
 .react-input:focus{border-color:var(--terra);}
+/* Anything you type into is at least 16px, so you can read it as you go. */
+:is(#ob-first,#ob-last,#pr-first,#pr-last,#fs-search,#w-platform-other,#wl-platform-other,#wd-platform-other,#dnf-platform-other,#bt5-title,#t5p-title,#binged-top5-platform-other,#top5-platform-other,#create-room-name,#announcement-edit-message,#announcement-edit-emoji){font-size:16px !important;}
 .btn-send{background:var(--terra);color:white;border:none;border-radius:20px;padding:9px 18px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer;}
 .btn-cancel{background:none;border:1px solid var(--border);border-radius:20px;padding:6px 10px;font-size:13px;color:var(--muted);cursor:pointer;font-family:var(--sans);}
 .inline-react .btn-cancel{padding:9px 14px;min-height:38px;font-size:14px;}
@@ -394,7 +397,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .toggle-sub{font-size:13px;font-weight:400;line-height:1.25;margin-top:-2px;}
 .lr-toggle-btn.active{background:var(--fig);color:white;border-color:var(--fig);}
 /* --- The Lounge --- */
-.lounge-composer{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:16px;}
+.lounge-composer{padding:0 0 14px;border-bottom:1px solid var(--border);margin-bottom:16px;}
 .lounge-compose-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
 .lounge-rooms-line{font-size:13px;color:var(--muted);}
 .lounge-rooms-list{margin-top:6px;border-top:1px solid var(--border);}
@@ -402,7 +405,7 @@ body.card-v2 .btn-rec-link .lg-ico{display:block;width:16px;height:16px;color:va
 .lounge-room-row input{width:18px;height:18px;accent-color:var(--burnt);flex-shrink:0;margin:0;}
 .lounge-room-row.is-current{cursor:default;}
 .lounge-room-here{font-size:13px;color:var(--muted);}
-.lounge-textarea{width:100%;box-sizing:border-box;background:white;border:1px solid var(--border);border-radius:var(--cr-c,10px);padding:9px 12px;font-family:var(--sans);font-size:13px;color:var(--charcoal);outline:none;resize:vertical;min-height:44px;line-height:1.45;}
+.lounge-textarea{width:100%;box-sizing:border-box;background:white;border:1px solid var(--border);border-radius:var(--cr-c,10px);padding:9px 12px;font-family:var(--sans);font-size:16px;color:var(--charcoal);outline:none;resize:none;overflow-y:hidden;min-height:66px;max-height:min(40vh,240px);line-height:1.4;}
 .lounge-post{background:var(--cream);border:1px solid var(--border);border-left:3px solid var(--fig);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px;}
 .lounge-post.is-new{background:rgba(196,98,45,0.07);}
 .lounge-head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}
@@ -809,6 +812,9 @@ body.quiet-heads :is(#tab-watching,#tab-watchlist,#tab-watched) .dnf-section,bod
 .watch-next-section{border-radius:var(--cr-c,10px);}
 .watch-next-header.saved-later-header{margin-top:22px;}
 .watch-next-header.wn-click{cursor:pointer;}
+/* On a friend's page these sit right under a plum bar, so they're plain headings. */
+#friend-detail-view .watch-next-header{background:none;color:var(--fig);padding:6px 2px 8px;border-bottom:1px solid var(--border);border-radius:0;}
+#friend-detail-view .watch-next-header .wn-sub{color:var(--muted);}
 /* Caught Up, Paused and Didn't Finish bars stay put while you're in that section, like a friend's page (2026-12-23). */
 #tab-watchlist .waiting-section>.watch-next-header,#tab-watched .dnf-section>.dnf-header{position:sticky;top:calc(var(--safe-top) + var(--nav-h) + var(--own-tb-h, 0px));z-index:4;}
 body.quiet-heads #tab-watchlist .waiting-section>.watch-next-header,body.quiet-heads #tab-watched .dnf-section>.dnf-header{background:var(--sand);border-bottom:1px solid var(--border);}
@@ -1413,14 +1419,14 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 
 <!-- DONE WATCHING MODAL -->
 <div id="dwm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:600;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
-  <div style="background:white;border-radius:var(--cr-s,20px);padding:28px 24px;max-width:360px;width:100%;text-align:center;box-shadow:var(--sh-f,0 12px 48px rgba(0,0,0,0.2));position:relative;">
+  <div style="background:white;border-radius:var(--cr-s,20px);padding:28px 24px;max-width:360px;width:100%;max-height:100%;overflow-y:auto;box-sizing:border-box;text-align:center;box-shadow:var(--sh-f,0 12px 48px rgba(0,0,0,0.2));position:relative;">
     <div id="dwm-emoji" style="font-size:36px;margin-bottom:6px;">🍿</div>
     <div id="dwm-heading" style="font-family:var(--serif);font-size:21px;font-weight:700;color:var(--burnt);margin-bottom:4px;">You binged it!</div>
     <div id="dwm-title" style="font-size:14px;color:var(--muted);margin-bottom:22px;"></div>
     <div id="dwm-why" class="dwm-why" style="display:none;"><button type="button" data-why="no" onclick="dwmWhy(false)">Not for me</button><button type="button" data-why="paused" onclick="dwmWhy(true)">Paused, I&#39;ll go back</button></div>
     <div style="font-size:13px;font-weight:700;color:var(--charcoal);margin-bottom:12px;" id="dwm-rate-label">How many remotes?</div>
     <div id="dwm-remotes" style="display:flex;justify-content:center;gap:10px;margin-bottom:22px;"></div>
-    <input id="dwm-comment" placeholder="Leave a comment for friends... (optional)" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:var(--cr-c,10px);padding:11px 14px;font-family:var(--sans);font-size:13px;color:var(--charcoal);outline:none;margin-bottom:16px;" />
+    <textarea id="dwm-comment" class="react-input" rows="2" placeholder="Leave a comment for friends... (optional)" style="width:100%;min-height:62px;margin-bottom:16px;text-align:left;"></textarea>
     <button onclick="submitDoneWatching()" style="background:var(--terra);color:white;border:none;border-radius:var(--cr-c,10px);padding:13px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-bottom:8px;">Save</button>
     <button onclick="skipDoneWatching()" style="background:none;border:none;color:var(--muted);font-family:var(--sans);font-size:13px;cursor:pointer;width:100%;min-height:44px;">Skip rating</button>
     <button id="dwm-cancel-btn" onclick="cancelDoneWatching()" title="Wrong button? Put it back" style="display:none;background:none;border:1.5px solid var(--border);border-radius:var(--cr-c,10px);color:var(--charcoal);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;width:100%;min-height:44px;margin-top:4px;">Cancel</button>
@@ -2346,7 +2352,7 @@ function renderTop5() {
       : '<div' + clickAttr + ' style="width:48px;height:72px;border-radius:var(--cr-c,6px);background:var(--olive);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
     var upVis = i === 0 ? 'visibility:hidden;' : '';
     var downVis = i === shows.length - 1 ? 'visibility:hidden;' : '';
-    return '<div style="display:flex;align-items:center;gap:8px;background:var(--sand);border-radius:8px;padding:8px 12px;">'
+    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">'
       + '<span style="font-size:13px;font-weight:800;color:var(--fig);min-width:18px;">' + (i+1) + '</span>'
       + thumb
       + '<div style="flex:1;min-width:0;">'
@@ -2398,7 +2404,7 @@ function renderBingedTop5() {
       : '<div' + clickAttr + ' style="width:48px;height:72px;border-radius:var(--cr-c,6px);background:var(--olive);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;"><svg class="lg-ph" aria-hidden="true"><use href="#lg-tv"/></svg></div>';
     var upVis = i === 0 ? 'visibility:hidden;' : '';
     var downVis = i === shows.length - 1 ? 'visibility:hidden;' : '';
-    return '<div style="display:flex;align-items:center;gap:8px;background:var(--sand);border-radius:8px;padding:8px 12px;">'
+    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">'
       + '<span style="font-size:13px;font-weight:800;color:var(--fig);min-width:18px;">' + (i+1) + '</span>'
       + thumb
       + '<div style="flex:1;min-width:0;">'
@@ -3056,19 +3062,40 @@ window.editCardComment = function(reactionId){
   var inp = visible && visible.querySelector('.react-input');
   if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 };
-// Comment boxes grow to fit what's typed (CSS max-height caps it at ~5
-// lines, then it scrolls). Delegated so every .react-input gets it; focusin
-// covers edit boxes that open pre-filled.
+// Every multi-line box grows to fit what's typed (CSS max-height caps it at
+// ~10 lines, then it scrolls), so you can always see what you wrote. Also when
+// one opens pre-filled or is redrawn with a draft in it (2026-12-29).
 function autoGrowReactInput(el){
+  if (!el.getClientRects().length) return;
   el.style.height='auto';
-  el.style.height=el.scrollHeight+2+'px';
-  el.style.overflowY = el.scrollHeight > 130 ? 'auto' : 'hidden';
+  var full = el.scrollHeight + 2;
+  el.style.height = full + 'px';
+  var capped = full > el.offsetHeight + 1;
+  el.style.overflowY = capped ? 'auto' : 'hidden';
+  if (capped && el === document.activeElement && el.selectionEnd === el.value.length) el.scrollTop = el.scrollHeight;
 }
 ['input','focusin'].forEach(function(ev){
   document.addEventListener(ev, function(e){
-    if (e.target && e.target.classList && e.target.classList.contains('react-input')) autoGrowReactInput(e.target);
+    if (e.target && e.target.tagName === 'TEXTAREA') autoGrowReactInput(e.target);
   });
 });
+var _growQueued = false;
+function _growFilledSoon() {
+  if (_growQueued) return;
+  _growQueued = true;
+  requestAnimationFrame(function(){
+    _growQueued = false;
+    document.querySelectorAll('textarea').forEach(function(t){ if (t.value || t.style.height) autoGrowReactInput(t); });
+  });
+}
+new MutationObserver(function(list){
+  for (var i = 0; i < list.length; i++) for (var k = 0; k < list[i].addedNodes.length; k++) {
+    var n = list[i].addedNodes[k];
+    if (n.nodeType === 1 && (n.tagName === 'TEXTAREA' || n.querySelector('textarea'))) { _growFilledSoon(); return; }
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+// Send, Cancel and closing a pop-up empty the box: shrink it back.
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('button')) _growFilledSoon(); });
 window.cancelCardCommentEdit = function(reactionId){
   document.querySelectorAll('.cprev-line[data-rid="'+reactionId+'"]').forEach(function(el){
     if (el.hasAttribute('data-orig')) { el.innerHTML = el.getAttribute('data-orig'); el.removeAttribute('data-orig'); }
@@ -15153,7 +15180,7 @@ bootstrap();
     <div class="invite-modal-title"><span id="rec-picker-lead">Recommend </span><span id="rec-picker-title"></span><span id="rec-picker-tail"></span></div>
     <div class="invite-modal-sub" id="rec-picker-sub">Who should see this? Tap as many as you want.</div>
     <div id="rec-picker-friends" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:200px;overflow-y:auto;"></div>
-    <textarea id="rec-picker-note" placeholder="Add a note (optional): why they'd like it" style="width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--sans);font-size:13px;color:var(--charcoal);resize:none;margin-bottom:14px;" rows="2"></textarea>
+    <textarea id="rec-picker-note" class="react-input" placeholder="Add a note (optional): why they'd like it" style="width:100%;min-height:62px;margin-bottom:14px;" rows="2"></textarea>
     <div style="display:flex;gap:10px;">
       <button class="btn-invite-copy" id="rec-picker-send-btn" onclick="sendRecommendation()" style="flex:1;">Send</button>
       <button class="btn-invite-close" id="rec-picker-close-btn" onclick="closeRecommendPicker()" style="flex:1;">Cancel</button>
