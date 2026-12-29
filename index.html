@@ -900,7 +900,8 @@ body.quiet-heads #tab-watchlist .waiting-section>.watch-next-header,body.quiet-h
 .detail-note-btns{display:flex;gap:8px;margin-top:6px;}
 .detail-note-saved{flex-basis:100%;margin-top:8px;font-size:13px;color:var(--muted);}
 /* "Your rating" / "Seen it? Rate it" row in Prime Time + Hot Right Now detail. */
-.rank-your-rating{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 14px;padding:10px 12px;background:rgba(196,98,45,0.06);border-radius:var(--cr-c,10px);}
+.rank-your-rating{margin:0 0 14px;}
+.detail-raters{margin-top:6px;}
 .rank-your-rating-label{font-size:13px;font-weight:700;color:var(--charcoal);}
 .remote-btn-lg{background:none;border:none;cursor:pointer;min-width:40px;min-height:40px;padding:4px;display:inline-flex;align-items:center;justify-content:center;}
 .btn-remove-friend{background:none;border:1px solid rgba(192,57,43,0.3);color:var(--danger);border-radius:var(--cr-c,6px);padding:5px 12px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;}
@@ -1280,10 +1281,11 @@ body :is(#tab-watching,#tab-watchlist,#tab-watched) .show-move > button{padding-
 .sc-actions .inline-react{grid-column:1 / -1;padding-top:8px;}
 .sc-actions:has(.inline-react[style*="flex"]) .btn-rec-link{display:none;}
 .sc-rates{margin-top:4px;}
-.sc-rates button{position:relative;display:flex;align-items:center;gap:8px;min-height:36px;width:100%;padding:0;background:none;border:none;font-family:var(--sans);font-size:var(--fs-second);font-weight:600;color:var(--charcoal);text-align:left;white-space:nowrap;cursor:pointer;}
+.sc-rates :is(button,.sc-row){position:relative;display:flex;align-items:center;gap:8px;min-height:36px;width:100%;padding:0;background:none;border:none;font-family:var(--sans);font-size:var(--fs-second);font-weight:600;color:var(--charcoal);text-align:left;white-space:nowrap;cursor:pointer;}
 .sc-rates button::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;}
 .sc-rates button:first-child::before{top:-8px;}
 .sc-rates button:last-child::before{bottom:-8px;}
+.sc-rates .sc-row{cursor:default;}
 .sc-rates .sc-lbl{width:52px;flex-shrink:0;font-weight:400;color:var(--muted);}
 .sc-rates .sc-act{color:var(--fig);font-weight:700;}
 .sc-who-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px;}
@@ -2751,8 +2753,10 @@ window.openRateSheet = function(list, id, viewingId) {
   var show = (state[list]||[]).find(function(x){ return x.id === id; });
   if (!show) return;
   _rateSheet = { list: list, id: id, viewingId: viewingId, current: show.rating || 0 };
+  _drawRateSheet(show.title, _rateSheet.current);
+};
+function _drawRateSheet(title, cur) {
   closeRateSheet();
-  var cur = _rateSheet.current;
   var btns = '';
   for (var n = 1; n <= 5; n++) {
     btns += '<button type="button" class="rate-sheet-btn" aria-label="'+n+' of 5" style="opacity:'+(n<=cur?'1':'0.3')+'" onclick="chooseRateSheet('+n+')">'+remoteIcon(26, n<=cur)+'</button>';
@@ -2762,7 +2766,7 @@ window.openRateSheet = function(list, id, viewingId) {
   ov.className = 'rate-sheet-overlay';
   ov.onclick = function(e){ if (e.target === ov) closeRateSheet(); };
   ov.innerHTML = '<div class="rate-sheet" role="dialog" aria-label="Rate this show">'
-    + '<div class="rate-sheet-title">'+escAttr(show.title)+'</div>'
+    + '<div class="rate-sheet-title">'+escAttr(title)+'</div>'
     + '<div class="rate-sheet-sub">'+(cur ? 'Your rating: '+cur+' of 5' : 'How many remotes?')+'</div>'
     + '<div class="rate-sheet-row">'+btns+'</div>'
     + '<div class="rate-sheet-actions">'
@@ -2770,7 +2774,7 @@ window.openRateSheet = function(list, id, viewingId) {
     + '<button type="button" class="rate-sheet-cancel" onclick="closeRateSheet()">Cancel</button>'
     + '</div></div>';
   document.body.appendChild(ov);
-};
+}
 window.closeRateSheet = function() {
   var el = document.getElementById('rate-sheet');
   if (el) el.remove();
@@ -2782,7 +2786,8 @@ window.chooseRateSheet = function(n) {
   // rate() toggles: same value = clear. Clear = send the current value.
   var send = n === 0 ? r.current : n;
   if (!send || (n !== 0 && n === r.current)) return;
-  if (r.viewingId) rateFromLivingRoomCard(r.list, r.id, send, r.viewingId);
+  if (r.detail) (r.detail.mine ? rateFromDetail : seenItRate)(r.detail.kind, r.detail.idx, send);
+  else if (r.viewingId) rateFromLivingRoomCard(r.list, r.id, send, r.viewingId);
   else rate(r.list, r.id, send);
   if (_sharedTasteFriendId) renderSharedTasteList(_sharedTasteFriendId);
 };
@@ -6469,23 +6474,65 @@ function _rankCacheFor(kind) {
     : kind === 'st' ? _showTalkListCache
     : _fullLineupListCache;
 }
+// You and Friends lined up, like your cards (2026-12-29). Lists that pool all
+// of ShowUp say "ShowUp" instead of "Friends". Who rated it opens from that
+// row; Friends' Favorites and Prime Time start with it open.
+var _detailRatersOpen = {};
+function _detailGroup(kind, s) {
+  if (kind === 'st' || kind === 'ff') {
+    var fr = (s.raters || []).filter(function(r) { return !r.isMe && r.rating > 0; }).sort(function(a, b) { return b.rating - a.rating; });
+    if (!fr.length) return null;
+    return { label: 'Friends', avg: fr.reduce(function(a, r) { return a + Number(r.rating); }, 0) / fr.length, count: fr.length,
+      rows: fr.map(function(r) { return raterRowHTML(r); }).join('') };
+  }
+  if (kind === 'pt') {
+    var named = s.raters.filter(function(r) { return !r.isMe && r.inNetwork; }).sort(function(a, b) { return b.rating - a.rating; });
+    return { label: 'ShowUp', avg: s.avg, count: s.count,
+      rows: named.map(function(r) { return raterRowHTML(r); }).join('') + neighborRowHTML(s.raters.filter(function(r) { return !r.isMe && !r.inNetwork; })) };
+  }
+  if (s.avg_rating == null || !(s.rating_count > 0)) return null;
+  return { label: 'ShowUp', avg: Number(s.avg_rating), count: Number(s.rating_count), rows: '' };
+}
 function rankYourRatingHTML(kind, idx) {
   var s = _rankCacheFor(kind)[idx];
   if (!s) return '';
   var mine = findMyShowByTitle(s.title);
   var current = mine && mine.show ? (mine.show.rating || 0) : 0;
-  var fn = mine ? 'rateFromDetail' : 'seenItRate';
-  var btns = '';
-  for (var n = 1; n <= 5; n++) {
-    var lit = n <= current;
-    btns += '<button type="button" class="remote-btn-lg" aria-label="'+n+' remote'+(n>1?'s':'')+'" style="opacity:'+(lit?'1':'0.25')+'" onclick="'+fn+'(\''+kind+'\','+idx+','+n+')">'+remoteIcon(24,lit)+'</button>';
+  var act = current ? 'Change' : (mine ? 'Rate it' : 'Seen it? Rate it');
+  var you = '<button type="button" onclick="openDetailRateSheet(\''+kind+'\','+idx+')" aria-label="'+(current ? 'Your rating is '+current+' of 5. Change it.' : act)+'"><span class="sc-lbl">You</span>'
+    + remoteStatic(current) + '<span class="sc-act">' + act + '</span></button>';
+  var g = _detailGroup(kind, s), group = '', list = '';
+  if (g) {
+    var key = kind + ':' + s.title;
+    var open = _detailRatersOpen[key] === undefined ? (kind === 'ff' || kind === 'pt') : _detailRatersOpen[key];
+    var inner = '<span class="sc-lbl">' + g.label + '</span>' + remoteStatic(g.avg) + '<span>' + Number(g.avg).toFixed(1) + ' (' + g.count + ')</span>';
+    group = g.rows
+      ? '<button type="button" aria-expanded="' + open + '" onclick="toggleDetailRaters(this,\'' + kind + '\',' + idx + ')">' + inner + '<span class="sc-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></button>'
+      : '<div class="sc-row">' + inner + '</div>';
+    if (g.rows) list = '<div class="detail-raters" style="display:' + (open ? 'block' : 'none') + ';">' + g.rows + '</div>';
   }
   return '<div class="rank-your-rating" data-kind="'+kind+'" data-idx="'+idx+'">'
-    + '<span class="rank-your-rating-label">'+(mine ? 'Your rating' : 'Seen it? Rate it')+'</span>'
-    + '<div style="display:flex;gap:2px;">'+btns+'</div>'
+    + '<div class="sc-rates">' + you + group + '</div>' + list
     + _detailNoteHTML(kind, idx, s, mine, current)
     + '</div>';
 }
+window.toggleDetailRaters = function(btn, kind, idx) {
+  var s = _rankCacheFor(kind)[idx], list = btn.closest('.rank-your-rating').querySelector('.detail-raters');
+  if (!s || !list) return;
+  var open = list.style.display === 'none';
+  _detailRatersOpen[kind + ':' + s.title] = open;
+  list.style.display = open ? 'block' : 'none';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.querySelector('.sc-chev').innerHTML = open ? '&#9662;' : '&#9656;';
+};
+window.openDetailRateSheet = function(kind, idx) {
+  var s = _rankCacheFor(kind)[idx];
+  if (!s) return;
+  var mine = findMyShowByTitle(s.title);
+  var cur = mine && mine.show ? (mine.show.rating || 0) : 0;
+  _rateSheet = { detail: { kind: kind, idx: idx, mine: !!mine }, current: cur };
+  _drawRateSheet(s.title, cur);
+};
 
 // Right after you rate from a detail view, offer a note for your friends
 // there and then (it saves as a normal comment on your own card) instead of
@@ -6783,13 +6830,10 @@ window.showFullLineupDetail = function(idx){
   if(!s)return;
   var panel=document.getElementById('full-lineup-detail-view');
   panel.setAttribute('data-idx', idx);
-  var hasRating = s.avg_rating != null;
-  var avgNum = hasRating ? Number(s.avg_rating) : 0;
-  var remotes=remoteStatic(avgNum,16);
+  var hasRating = s.avg_rating != null && s.rating_count > 0;
   var thumb=detailPosterHTML(s);
   var ratingLine = hasRating
-    ? '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;"><span class="rank-detail-avg">'+avgNum.toFixed(1)+'</span><div style="display:flex;gap:2px;">'+remotes+'</div></div>'
-      +'<div class="rank-detail-sub">rated by '+s.rating_count+' across ShowUp</div>'
+    ? ''
     : '<div class="rank-detail-sub">'+((s.trending && !s.people) ? 'Not on ShowUp yet. Be the first!' : 'Not yet rated by anyone on ShowUp.')+'</div>';
   if (s.people) {
     // Friends by name (everyone, no "+N more"), then anyone outside your
@@ -6801,7 +6845,7 @@ window.showFullLineupDetail = function(idx){
     var listLine = fNames.length
       ? 'On lists: <b>'+escAttr(fNames.join(', '))+'</b>'+(others ? ' &middot; '+others+(others===1?' neighbor':' neighbors') : '')
       : 'On '+s.people+(s.people==1?' list':' lists')+' on ShowUp';
-    ratingLine += '<div class="rank-detail-sub" style="margin-top:-8px;">'+listLine+'</div>';
+    ratingLine += '<div class="rank-detail-sub"'+(hasRating?'':' style="margin-top:-8px;"')+'>'+listLine+'</div>';
   }
   panel.innerHTML='<div class="rank-detail">'
     +'<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:4px;">'
@@ -7058,11 +7102,8 @@ window.showLineupDetail = function(idx){
   if (!s) return;
   var panel = document.getElementById('lineup-detail-view');
   var hasRating = s.avg_rating != null && s.rating_count > 0;
-  var avgNum = hasRating ? Number(s.avg_rating) : 0;
-  var remotes=remoteStatic(avgNum,16);
   var ratingLine = hasRating
-    ? '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;"><span class="rank-detail-avg">'+avgNum.toFixed(1)+'</span><div style="display:flex;gap:2px;">'+remotes+'</div></div>'
-      +'<div class="rank-detail-sub">rated by '+s.rating_count+' across ShowUp</div>'
+    ? ''
     : '<div class="rank-detail-sub">Not yet rated by anyone on ShowUp.</div>';
   panel.innerHTML = '<div class="rank-detail">'
     + '<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:4px;">'
@@ -7134,15 +7175,6 @@ window.showPrimeTimeDetail = function(idx){
   if(!s)return;
   _primeTimeDetailIdx = idx;
   var panel=document.getElementById('prime-time-detail-view');
-  var remotes=remoteStatic(s.avg,16);
-  // Named raters (you + anyone in one of your rooms) render individually.
-  // Out-of-network raters ("Neighbor") collapse into a single aggregate row
-  // so a show rated by 15 strangers doesn't bury your one or two friends.
-  var named=s.raters.filter(function(r){return r.isMe || r.inNetwork;});
-  var neighbors=s.raters.filter(function(r){return !r.isMe && !r.inNetwork;});
-  var rows=named.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){ return raterRowHTML(r); }).join('')
-    + neighborRowHTML(neighbors);
-
   var thumb=detailPosterHTML(s);
   panel.innerHTML='<div class="rank-detail">'
     +'<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:4px;">'
@@ -7153,12 +7185,7 @@ window.showPrimeTimeDetail = function(idx){
     +'</div></div>'
     +rankDetailActionsHTML(s, 'handlePrimeTimeAdd('+idx+')')
     +rankYourRatingHTML('pt', idx)
-    +'<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;">'
-    +'<span class="rank-detail-avg">'+s.avg.toFixed(1)+'</span>'
-    +'<div style="display:flex;gap:2px;">'+remotes+'</div>'
-    +'</div>'
-    +'<div class="rank-detail-sub">rated by '+s.count+' across ShowUp</div>'
-    +rows+'</div>';
+    +'</div>';
   document.getElementById('prime-time-list-view').style.display='none';
   var searchWrap=document.getElementById('prime-time-search-wrap');
   if(searchWrap)searchWrap.style.display='none';
@@ -7730,11 +7757,6 @@ function showShowTalkDetail(idx){
       +'</div>'+actionBtns+'</div>';
   }).join('');
   var thumb=detailPosterHTML(s);
-  var ratingHTML='';
-  if(s.avgRating){
-    var remotes=remoteStatic(s.avgRating,16);
-    ratingHTML='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:2px 0 6px;">'+remotes+'<span style="font-size:var(--fs-second);color:var(--muted);">'+s.avgRating.toFixed(1)+' ('+s.ratingCount+' rating'+(s.ratingCount===1?'':'s')+')</span></div>';
-  }
   var reactBoxId='showtalk-react-'+idx;
   var reactHTML='<div class="inline-react" style="margin:4px 0 12px;"><textarea class="react-input" rows="1" id="'+reactBoxId+'" placeholder="What did you think?"></textarea><button class="btn-send" onclick="submitShowTalkReact('+idx+')">Send</button><button class="btn-cancel" onclick="document.getElementById(&quot;'+reactBoxId+'&quot;).value=\'\'">Cancel</button></div>';
   panel.style.display='block';
@@ -7745,15 +7767,9 @@ function showShowTalkDetail(idx){
     +'<div style="flex:1;min-width:0;">'
     +'<div class="rank-detail-title">'+escAttr(s.title)+'</div>'
     +(s.platform?'<span class="rank-platform" style="margin:0 0 6px 0;display:inline-block;">'+escAttr(s.platform)+'</span>':'')
-    +ratingHTML
     +'</div></div>'
     +rankDetailActionsHTML(s, 'handleShowTalkAdd('+idx+')')
     +rankYourRatingHTML('st', idx)
-    +((s.raters||[]).length ? '<div class="fr-disclosure" style="margin:0 0 12px;"><button type="button" class="fr-toggle-btn" onclick="toggleFriendRatingsDisclosure(this)">'
-      +'<span class="fr-sum-label">Rated by '+s.raters.length+'</span><span class="fr-chevron">&#9656;</span></button>'
-      +'<div class="fr-individual" style="display:none;flex-direction:column;margin-top:6px;">'
-      +s.raters.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){ return raterRowHTML(r); }).join('')
-      +'</div></div>' : '')
     +reactHTML
     +'<div class="rank-detail-sub">'+s.comments.length+' comment'+(s.comments.length===1?'':'s')+'</div>'
     +rows+'</div>';
@@ -8926,8 +8942,6 @@ function showRankDetail(idx){
   if(!s)return;
   var panel=document.getElementById('rank-detail-panel');
   panel.setAttribute('data-idx', idx);
-  var remotes=remoteStatic(s.avg,16);
-  var rows=s.raters.slice().sort(function(a,b){return (b.isMe?1:0)-(a.isMe?1:0)||b.rating-a.rating;}).map(function(r){ return raterRowHTML(r); }).join('');
   var thumb=detailPosterHTML(s);
   panel.style.display='block';
   panel.innerHTML='<button type="button" class="bk" onclick="backToRankings()"><span class="bk-chev" aria-hidden="true">&#8249;</span><span class="bk-txt">Friends\u2019 Favorites</span></button>'
@@ -8940,12 +8954,7 @@ function showRankDetail(idx){
     +'</div></div>'
     +rankDetailActionsHTML(s, 'handleRankAdd('+idx+')')
     +rankYourRatingHTML('ff', idx)
-    +'<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;">'
-    +'<span class="rank-detail-avg">'+s.avg.toFixed(1)+'</span>'
-    +'<div style="display:flex;gap:2px;">'+remotes+'</div>'
-    +'</div>'
-    +'<div class="rank-detail-sub">rated by '+s.count+' in the room</div>'
-    +rows+'</div>';
+    +'</div>';
   document.getElementById('rankings-list').style.display='none';
   var searchWrap=document.getElementById('rankings-search-wrap');
   if(searchWrap)searchWrap.style.display='none';
