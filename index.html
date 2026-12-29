@@ -3241,13 +3241,13 @@ window.openCommentBox = function(btn, inpId) {
   btn.style.display = 'none';
   box.querySelector('.inline-react').style.display = 'flex';
   _cboxDraft[inpId] = '';
-  var inp = document.getElementById(inpId);
+  var inp = _visibleById(inpId);
   if (inp) inp.focus();
 };
 window.closeCommentBox = function(btn, inpId) {
   var box = btn.closest('.cbox');
   delete _cboxDraft[inpId];
-  var inp = document.getElementById(inpId);
+  var inp = _visibleById(inpId);
   if (inp) inp.value = '';
   box.querySelector('.inline-react').style.display = 'none';
   box.querySelector('.btn-add-comment').style.display = 'inline-flex';
@@ -3346,10 +3346,11 @@ function resolveFriendById(fid){
   return (state.friends||[]).find(function(x){return x.id===fid;});
 }
 function friendSectionItems(f, sectionKey){
-  if (sectionKey==='on') return (f.watching||[]).filter(function(x){return !x.hidden;});
-  if (sectionKey==='seat') return (f.watchlist||[]).filter(function(x){return !x.hidden&&!x.waitingForSeason;});
-  if (sectionKey==='waiting') return (f.watchlist||[]).filter(function(x){return x.waitingForSeason&&!x.hidden;});
-  if (sectionKey==='binged') return (f.watched||[]).filter(function(x){return !x.dnf&&!x.hidden;});
+  var mine = !!(state.user && f.id===state.user.id && selfRoomCardsOn());
+  if (sectionKey==='on') return (f.watching||[]).filter(function(x){return (mine||!x.hidden);});
+  if (sectionKey==='seat') return (f.watchlist||[]).filter(function(x){return (mine||!x.hidden)&&!x.waitingForSeason;});
+  if (sectionKey==='waiting') return (f.watchlist||[]).filter(function(x){return x.waitingForSeason&&(mine||!x.hidden);});
+  if (sectionKey==='binged') return (f.watched||[]).filter(function(x){return !x.dnf&&(mine||!x.hidden);});
   return [];
 }
 window.toggleFriendSection = function(key, fid){
@@ -3478,6 +3479,7 @@ new MutationObserver(function(){
 }).observe(document.documentElement, { childList: true, subtree: true });
 function renderList(list) {
   _spRefreshSoon();
+  _selfRoomRefreshSoon();
   var pane = document.getElementById('tab-'+list);
   if (pane && pane.style.display !== 'block') { _listNeedsRender[list] = true; return; }
   _listNeedsRender[list] = false;
@@ -3640,7 +3642,7 @@ function buildDNFCard(s) {
     + '</div></div>';
   var otherRatingsDNF=ownCardRatingsHTML(s.title, 'watched', sid, s.rating);
   if (shortCardsOn()) return buildShortCard(s, 'watched', { cardClass: 'dnf-card', menuHTML: menuHTML, platformRow: platformRow,
-    extraInfo: '<div style="margin-top:3px;font-size:13px;color:var(--muted);">' + s.platform + '</div>',
+    extraInfo: '<div style="margin-top:3px;font-size:13px;color:var(--muted);">' + (_ownCardRoom && s.dnfPaused ? '<span class="dnf-badge">Paused</span> ' : '') + s.platform + '</div>',
     movesHTML: '<button class="btn-start" onclick="startWatchingFromDNF(\''+sid+'\')">'+(s.dnfPaused?'Pick back up':'Start Watching')+'</button>'
       + (isDocFilm(s) ? '' : '<button class="waiting-season-btn" onclick="moveToWaiting(\'watched\',\''+sid+'\')">Caught Up</button>'),
     inpId: inpId, submitCall: "submitReact('watched','"+sid+"')" });
@@ -3666,11 +3668,11 @@ function buildDNFCard(s) {
 // beside the poster, Recommend (with its word) next to Add a comment. Every action
 // stays visible. Turn on for everyone by making cardV2On() return true.
 function cardV2On() { return true; } // on for everyone 2026-11-16
-function _friendsLineHTML(title, split) {
+function _friendsLineHTML(title, split, pool) {
   var key = (title || '').toLowerCase().trim();
   if (!key) return '';
   var groups = { watching: [], binged: [], saved: [] };
-  (state.allFriendsAcrossRooms || []).forEach(function(f) {
+  (pool || state.allFriendsAcrossRooms || []).forEach(function(f) {
     if (state.user && f.id === state.user.id) return;
     var hit = function(lk) { return (f[lk] || []).find(function(x) { return !x.hidden && (x.title || '').toLowerCase().trim() === key; }); };
     var name = (f.name || '').split(' ')[0];
@@ -3707,10 +3709,33 @@ function _cardRecLink(sid) {
 // card. Tapping the friends line opens the rest (who rated, comments,
 // Add a comment, Recommend) in place; step 2 turns that into one show page.
 function shortCardsOn() { return true; } // on for everyone 2026-12-20
+// Your own tile inside a room uses the same cards as your tabs, with friends'
+// ratings and comments kept to that room. Admin-only trial (2026-12-29).
+function selfRoomCardsOn() { return !!(state.user && state.user.isAdmin); }
+var _ownCardRoom = false; // true only while one of those cards is being built
+function _ownCardInRoom(s, list) {
+  _ownCardRoom = true;
+  try { return s.dnf ? buildDNFCard(s) : buildCard(s, list); } finally { _ownCardRoom = false; }
+}
+function _selfRoomOpen() {
+  return selfRoomCardsOn() && state.lastViewedFriend === state.user.id && _isShown('friend-detail-view') && _isShown('tab-living-room');
+}
+var _selfRoomTimer = null;
+function _selfRoomRefreshSoon() {
+  if (!_selfRoomOpen()) return;
+  clearTimeout(_selfRoomTimer);
+  _selfRoomTimer = setTimeout(function() { if (_selfRoomOpen()) showFriend(state.user.id, true); }, 0);
+}
+// The same card can also sit in a hidden tab: pick the copy on screen.
+function _visibleById(id) {
+  var all = document.querySelectorAll('[id="' + id + '"]');
+  for (var i = 0; i < all.length; i++) if (all[i].getClientRects().length) return all[i];
+  return all[0] || null;
+}
 var _shortCardOpen = {};
 window.toggleShortCard = function(sid) {
   _shortCardOpen[sid] = !_shortCardOpen[sid];
-  var card = document.getElementById('card-' + sid);
+  var card = _visibleById('card-' + sid);
   if (!card) return;
   var more = card.querySelector('.sc-more'), btn = card.querySelector('.sc-summary');
   if (more) more.style.display = _shortCardOpen[sid] ? 'block' : 'none';
@@ -3747,7 +3772,8 @@ function _scActions(inpId, submitCall, sid) {
 //      submitCall, notWatchedYet, cardClass }
 function buildShortCard(s, list, o) {
   var sid = s.id;
-  var raters = friendRatingsFor(s.title, state.user ? state.user.id : null);
+  var pool = _ownCardRoom ? (state.friends || []) : undefined;
+  var raters = friendRatingsFor(s.title, state.user ? state.user.id : null, pool);
   var openSheet = 'onclick="openRateSheet(\''+list+'\',\''+sid+'\')"';
   var rate = s.rating
     ? '<button type="button" class="btn-rate-it btn-rate-change sc-rate" '+openSheet+' aria-label="Your rating is '+s.rating+' of 5. Change it.">'+remoteStatic(s.rating)+'<span>Change</span></button>'
@@ -3757,9 +3783,9 @@ function buildShortCard(s, list, o) {
   return '<div class="'+(o.cardClass||'show-card')+' sc-card'+(s.hidden?' is-hidden':'')+'" id="card-'+sid+'">'
     + '<div class="show-card-top">'+showTile(s)
     + '<div class="show-info"><div class="show-title">'+s.title+(s.hidden?'<span class="hidden-badge">Hidden from friends</span>':'')+(o.newSeasonBadge||'')+'</div>'
-    + (o.extraInfo||'') + (o.platformRow||'') + _friendsLineHTML(s.title, true) + rate + '</div>'
+    + (o.extraInfo||'') + (o.platformRow||'') + _friendsLineHTML(s.title, true, pool) + rate + '</div>'
     + _cardSide(sid, o.menuHTML) + '</div>'
-    + _scFriendsRow(sid, raters, s.title, 'all', raterRowHTML({ isMe: true, widget: remoteRating(list, sid, s.rating||0) }))
+    + _scFriendsRow(sid, raters, s.title, _ownCardRoom ? 'room' : 'all', raterRowHTML({ isMe: true, widget: remoteRating(list, sid, s.rating||0) }))
     + (o.movesHTML ? '<div class="show-move">'+o.movesHTML+'</div>' : '')
     + _scActions(o.inpId, o.submitCall, sid)
     + '</div>';
@@ -3867,7 +3893,7 @@ var WATCH_NEXT_MAX = 3;
 window.toggleWatchNext = async function(sid) {
   var s = (state.watchlist || []).find(function(x) { return x.id === sid; });
   if (!s) return;
-  var on = !s.watchNext;
+  var on = !s.watchNext, inRoomView = _selfRoomOpen();
   if (on) {
     var count = state.watchlist.filter(function(x) { return x.watchNext && !x.waitingForSeason; }).length;
     if (count >= WATCH_NEXT_MAX) { showToast('Must Watch holds ' + WATCH_NEXT_MAX + ' shows. Tap one to take it off first.'); return; }
@@ -3877,7 +3903,7 @@ window.toggleWatchNext = async function(sid) {
   var before = topEl(), beforeH = before ? before.offsetHeight : 0, fromY = window.scrollY;
   s.watchNext = on;
   renderList('watchlist');
-  var wn = on ? document.querySelector('#watchlist-list .watch-next-section') : null;
+  var wn = on && !inRoomView ? document.querySelector('#watchlist-list .watch-next-section') : null;
   if (wn) {
     var backY = fromY + (wn.offsetHeight - beforeH);
     window.scrollTo(0, Math.max(0, wn.getBoundingClientRect().top + window.scrollY - _navOffset() - 38));
@@ -4829,11 +4855,12 @@ async function showFriend(id, listsOnly) {
     ? { id: state.user.id, name: 'You', city: state.user.city, room: state.user.room, watching: state.watching, watchlist: state.watchlist, watched: state.watched, top5: state.user.top5 }
     : state.friends.find(function(x){return x.id===id;});
   if (!f) return;
-  var frvAnyShows = [f.watching, f.watchlist, f.watched].some(function(l){ return (l||[]).some(function(x){ return !x.hidden; }); });
+  var selfCards = isSelf && selfRoomCardsOn();
+  var frvAnyShows = [f.watching, f.watchlist, f.watched].some(function(l){ return (l||[]).some(function(x){ return selfCards || !x.hidden; }); });
   var fq = frvAnyShows ? _frvQuery.trim() : '';
   if (fq) {
     f = Object.assign({}, f);
-    ['watching', 'watchlist', 'watched'].forEach(function(k){ f[k] = (f[k]||[]).filter(function(s){ return !s.hidden && _frvMatches(s, fq); }); });
+    ['watching', 'watchlist', 'watched'].forEach(function(k){ f[k] = (f[k]||[]).filter(function(s){ return (selfCards || !s.hidden) && _frvMatches(s, fq); }); });
   }
   if (!isSelf && !fq) {
     var visibleIds=[];
@@ -4857,8 +4884,9 @@ async function showFriend(id, listsOnly) {
       var key='frv:'+f.id+':'+sectionKey+':'+svc;
       var isCollapsed=!fq&&_collapsedSections[key]!==false; // matches always show open
       if (flat) html+='<div><div class="shows-grid">'; else
-      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider"'+(fq?'':' role="button" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"')+'><span class="service-divider-text">'+(fq?'':(isCollapsed?'&#9656;':'&#9662;')+' ')+_svcLabel(svc)+' <span class="service-count">'+_ownCount(groups[svc].length)+'</span></span></div>'+(isCollapsed && shelfOn() ? _serviceShelfHTML(groups[svc].filter(function(x){return !x.hidden;})) : '')+'<div class="shows-grid">';
+      html+='<div class="service-group'+(isCollapsed?' collapsed':'')+'" data-ckey="'+key+'" data-cfid="'+f.id+'"><div class="service-divider"'+(fq?'':' role="button" onclick="toggleFriendSection(\''+key+'\',\''+f.id+'\')"')+'><span class="service-divider-text">'+(fq?'':(isCollapsed?'&#9656;':'&#9662;')+' ')+_svcLabel(svc)+' <span class="service-count">'+_ownCount(groups[svc].length)+'</span></span></div>'+(isCollapsed && shelfOn() ? _serviceShelfHTML(groups[svc].filter(function(x){return selfCards||!x.hidden;})) : '')+'<div class="shows-grid">';
       groups[svc].sort(function(a,b){return a.title.localeCompare(b.title);}).forEach(function(s){
+        if (selfCards) { html+=_ownCardInRoom(s, lk==='w'?'watching':lk==='wl'?'watchlist':'watched'); return; }
         var inpId='finp-'+lk+'-'+f.id+'-'+s.id;
         var reactToggle=commentBoxHTML(inpId, "submitFR('"+f.id+"','"+lk+"','"+s.id+"')");
         var mineExisting = isSelf ? null : findMyShowByTitle(s.title);
@@ -4986,6 +5014,7 @@ async function showFriend(id, listsOnly) {
       +(dnfItems.length
         ? '<div class="dnf-section'+(dnfCollapsed?' collapsed':'')+'" data-ckey="'+dnfKey+'" data-cfid="'+f.id+'"><div class="dnf-header"'+(fq?'':' role="button" onclick="toggleFriendSection(\''+dnfKey+'\',\''+f.id+'\')"')+'>'+(fq?'':(dnfCollapsed?'&#9656;':'&#9662;')+' ')+'Didn&#39;t Finish <span class="service-count">('+dnfItems.length+')</span></div>'
           + '<div class="shows-grid">' + dnfItems.sort(function(a,b){return a.title.localeCompare(b.title);}).map(function(s){
+              if (selfCards) return _ownCardInRoom(s, 'watched');
               var inpId='finp-wd-'+f.id+'-'+s.id;
               var reactToggle=commentBoxHTML(inpId, "submitFR('"+f.id+"','wd','"+s.id+"')");
               var dnfMineExisting = isSelf ? null : findMyShowByTitle(s.title);
@@ -11514,7 +11543,9 @@ function openDWM(show, heading, emoji, undo) {
   document.getElementById('dwm-rate-label').textContent = _dwmRating ? 'Your rating. Tap to change it.' : 'How many remotes?';
   var _dwmE = document.getElementById('dwm-emoji');
   _dwmE.textContent = '🍿';
-  _dwmE.style.display = (!emoji || emoji === '🍿') ? '' : 'none'; // popcorn only when you finish a show
+  var _binged = !emoji || emoji === '🍿';
+  _dwmE.style.display = _binged ? '' : 'none'; // popcorn only when you finish a show
+  if (_binged) launchConfetti(); // here, so Finished, + Add and Move all get it (2026-12-29)
   document.getElementById('dwm-heading').textContent = heading || 'You binged it!';
   document.getElementById('dwm-title').textContent = show.title;
   document.getElementById('dwm-comment').value = '';
@@ -11574,7 +11605,6 @@ window.markWatched = async function(id) {
   var show = state.watching.splice(idx, 1)[0];
   show.status = 'watched';
   state.watched.push(show);
-  launchConfetti();
   renderList('watching'); renderList('watched');
   try { await updateShowStatus(id, 'watched', { moved_to_binged_at: new Date().toISOString() }); } catch(e) { console.error('markWatched error:', e); }
   openDWM(show, null, null, { currentList: 'watched', originalList: 'watching', restoreFields: { status: 'watching' }, dbStatus: 'watching', dbExtra: { moved_to_binged_at: null } });
@@ -11887,7 +11917,7 @@ window.removeShow = async function(list, id) {
 
 window.submitReact = async function(list, id) {
   var s = state[list].find(function(x) { return x.id === id; });
-  var inp = document.getElementById('inp-'+list+'-'+id);
+  var inp = _visibleById('inp-'+list+'-'+id);
   if (!s || !inp || !inp.value.trim()) return;
   var u = state.user;
   var txt = inp.value.trim();
@@ -13417,7 +13447,7 @@ window.openShowDetails = async function(tmdbId, friendRatings, opts) {
       var m = mapProviderToPlatform(pr.provider_name);
       if (m && streamSvcs.indexOf(m) === -1) streamSvcs.push(m);
     });
-    var streamLine = streamSvcs.length ? 'Streams on ' + streamSvcs.map(escAttr).join(', ') : '';
+    var streamLine = streamSvcs.map(escAttr).join(', ');
     // TMDB's own score, labeled so it isn't mistaken for a ShowUp remote rating.
     var rating = d.vote_average ? 'TMDB ' + d.vote_average.toFixed(1) + '/10' : '';
     var cast = (d.credits && d.credits.cast) ? d.credits.cast.slice(0, 8) : [];
@@ -13545,8 +13575,8 @@ function _spRender() {
       + '</div></div>';
   }
 
-  // Ratings: the same rows as everywhere else (raterRowHTML). The average
-  // counts you; the rows leave you out when your rating is shown above.
+  // Ratings: the same rows as everywhere else (raterRowHTML). The rows and
+  // the average leave you out when your rating has its own line.
   var pool = L.scope === 'room' ? state.friends : state.allFriendsAcrossRooms;
   var named = friendRatingsFor(title, null, pool).filter(function(r) { return r.rating > 0; })
     .sort(function(a, b) { return b.rating - a.rating; });
@@ -13555,9 +13585,14 @@ function _spRender() {
   var showsMine = !!you && named.some(function(r) { return r.isMe; });
   var others = showsMine ? named.filter(function(r) { return !r.isMe; }) : named;
   var avgLine = '';
-  if (all.length) {
-    var avg = all.reduce(function(a, r) { return a + Number(r.rating); }, 0) / all.length;
-    avgLine = '<div class="sp-avg">' + remoteStatic(avg, 16) + '<span class="rank-detail-avg">' + avg.toFixed(1) + '</span><span>rated by ' + all.length + '</span></div>';
+  // Same number and words as the card you tapped ("4.0 from 1 friend"): your
+  // own rating is on its own line below, so it isn't counted here (2026-12-29).
+  var counted = others.concat(neighbors);
+  if (counted.length) {
+    var avg = counted.reduce(function(a, r) { return a + Number(r.rating); }, 0) / counted.length;
+    var onlyFriends = !neighbors.length && !others.some(function(r) { return r.isMe; });
+    var who = onlyFriends ? (counted.length === 1 ? ' friend' : ' friends') : (counted.length === 1 ? ' person' : ' people');
+    avgLine = '<div class="sp-avg">' + remoteStatic(avg, 16) + '<span class="rank-detail-avg">' + avg.toFixed(1) + '</span><span>from ' + counted.length + who + '</span></div>';
   }
   var ratings = '';
   if (others.length || neighbors.length) {
